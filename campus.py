@@ -336,8 +336,13 @@ def build_preview_spec() -> mujoco.MjSpec:
   spec.visual.headlight.ambient = [0.30, 0.32, 0.34]
   spec.visual.map.znear = 0.0008
   spec.visual.map.zfar = 6.0
-  spec.add_texture(type=mujoco.mjtTexture.mjTEXTURE_SKYBOX, builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
-                   rgb1=[0.28, 0.62, 0.96], rgb2=[0.84, 0.94, 0.99], width=64, height=384)
+  sky_png = os.path.join(TEXTURE_DIR, "shell_sky.png")   # painted sky cube (blender/tex_shell.py)
+  if os.path.isfile(sky_png):
+    spec.add_texture(name="skybox", type=mujoco.mjtTexture.mjTEXTURE_SKYBOX, file=sky_png, gridsize=[6, 1],
+                     gridlayout="RLUDFB......")
+  else:
+    spec.add_texture(type=mujoco.mjtTexture.mjTEXTURE_SKYBOX, builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
+                     rgb1=[0.28, 0.62, 0.96], rgb2=[0.84, 0.94, 0.99], width=64, height=384)
   w = spec.worldbody
   w.add_light(name="sun", pos=[3.5, -3.5, 30], dir=[-0.16, 0.22, -0.96], diffuse=[0.6, 0.58, 0.54],
               castshadow=False, type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL)

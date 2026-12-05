@@ -2445,14 +2445,25 @@ def build_farm_spec(
   spec.visual.rgba.haze = [0.74, 0.88, 0.98, 1.0]
 
   # Bright sunny EPCOT Florida blue skybox visible right through the geodesic glass dome!
-  spec.add_texture(
-      type=mujoco.mjtTexture.mjTEXTURE_SKYBOX,
-      builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
-      rgb1=[0.28, 0.62, 0.96],
-      rgb2=[0.84, 0.94, 0.99],
-      width=64,
-      height=384,
-  )
+  # (painted sky cube with soft clouds from blender/tex_shell.py; falls back to the plain gradient)
+  sky_png = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "textures", "shell_sky.png")
+  if os.path.isfile(sky_png):
+    spec.add_texture(
+        name="skybox",
+        type=mujoco.mjtTexture.mjTEXTURE_SKYBOX,
+        file=sky_png,
+        gridsize=[6, 1],
+        gridlayout="RLUDFB......",
+    )
+  else:
+    spec.add_texture(
+        type=mujoco.mjtTexture.mjTEXTURE_SKYBOX,
+        builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
+        rgb1=[0.28, 0.62, 0.96],
+        rgb2=[0.84, 0.94, 0.99],
+        width=64,
+        height=384,
+    )
 
   # Emissive horticultural LED grow-bar materials (PAR magenta/violet + 4000K white)
   spec.add_material(
