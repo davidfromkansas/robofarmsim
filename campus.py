@@ -143,7 +143,7 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
   su, sv, slen, _, sz = L.SEED_LINE
   for k in range(8):
     P("seed", ("palatial_seed_tray_pulp_12cell", "palatial_seed_tray_pulp_6cell")[k % 2], su - slen / 2 + 0.35 + k * 0.5, sv, sz)
-  P("seed", "table_metal_stainless_a03", -2.9, -3.7, 0, 0.0)
+  P("seed", "table_packing_heavyduty_c01", -2.9, -3.7, 0, 0.0)
   for k in range(4):
     P("seed", first("bottle_laboratory_a01"), -3.3 + 0.2 * k, -3.7, 0.78)
   P("seed", "furniture_workbench_modular_a01", 3.3, -2.3, 0, -H)
@@ -161,12 +161,11 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
           P("propagate", pots[(bi + r + c) % len(pots)], bu + du, float(v), L.NURSERY_TOP_Z, float(rng.uniform(0, 6.28)))
   P("propagate", "humidifier_a01", -3.9, -3.3)
   P("propagate", "humidifier_a01", 3.9, -3.3)
-  P("propagate", "trolley_catering_a01", 1.2, -4.2, 0, 0.1)
+  P("propagate", "trolley_cleaning_a01", 1.2, -4.2, 0, 0.1)
   P("propagate", "digitalSystem_infoKiosk_vertical_a01", -1.2, -4.3, 0, H)
 
   # ---- 3 GROW ---------------------------------------------------------------
   P("grow", "equipment_liftTable_scissorMobile_a01", 5.2, 4.4, 0, 0.3)
-  P("grow", "ladder_rolling_yellow_a02", -5.3, 4.2, 0, -0.3)
   P("grow", "digitalSystem_touchTerminal_standing_a01", 1.3, -4.9)
   P("grow", "ibcTank_a02", -5.0, -0.4)
   P("grow", "ibcTank_a02", 5.0, -0.4)
@@ -209,7 +208,7 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
     P("pack", asset, u, v + 0.9, z, yaw)
   K("table_packing_heavyduty_c02", 0.4, 0.9)
   K("table_packing_heavyduty_c02", 0.4, -1.2)
-  K("conveyor_belt_a08", -1.35, 0.6, 0, H)
+  K("shelve_steel_heavyDuty_a06", -1.35, 0.6, 0, H)
   K("computer_printer_barcode_a01", 1.2, 0.9, 0.99, H)
   K("projectsim_kitchen_scale", -0.3, 0.9, 0.99)
   K("computer_scanner_barcode_a01", 1.2, -1.2, 0.99)
@@ -241,7 +240,7 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
   P("store", "pallet_block_a01", fu + 2.0, L.FORKLIFT_DROP_V - 0.4)
   P("store", "crate_plywood_b01", fu + 2.0, L.FORKLIFT_DROP_V - 0.4, 0.13)
   P("store", "pallet_block_a01", fu + 2.0, L.FORKLIFT_DROP_V - 2.0)
-  P("store", "palletJack_scale_a01", fu - 1.6, L.FORKLIFT_DROP_V - 0.6, 0, 0.2)
+  P("store", "palletJack_lowProfile_a01", fu - 1.6, L.FORKLIFT_DROP_V - 0.6, 0, 0.2)
   P("store", "rail_guard_a09", fu + 1.2, L.FORKLIFT_PICK_V - 2.0, 0, 0.0)
   P("store", "sign_warning_a04", fu - 1.1, L.FORKLIFT_PICK_V - 1.6)
   P("store", "safetyBoard_hseInformation_a01", 4.6, -2.6, 0.6, 0.0)
@@ -250,7 +249,7 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
   crops = [a for a in (
       "food_produce_tomato_b01", "food_produce_bellPepper_b01", "food_produce_bellPepper_c01", "food_produce_bellPepper_d01",
       "food_produce_cucumber_b01", "food_produce_eggplant_b01", "palatial_cabbage", "palatial_napa_cabbage", "food_produce_bocChoy_a02",
-      "palatial_strawberry", "food_produce_squash_a01", "food_produce_carrot_f01", "food_produce_mushroom_c01", "palatial_spinach_bunch",
+      "palatial_strawberry", "food_produce_squash_a01", "food_produce_carrot_f01", "palatial_spinach_bunch",
       "food_produce_tomato_e01", "palatial_tomato_pink", "palatial_tomato_yellow", "food_produce_cornCob_a01", "palatial_endive",
       "food_produce_onion_a01", "food_produce_garlic_bulb_a01", "food_produce_potato_a01", "food_produce_apple_redDelicous_a01",
       "food_produce_lime_a01", "food_produce_mango_a01", "food_produce_peach_a01", "food_produce_pear_a01", "food_produce_tangerine_a01",
@@ -289,7 +288,7 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
   # ---- i ENTRANCE -----------------------------------------------------------
   P("entrance", "palatial_potted_fiddle_fig", -1.5, -4.4)
   P("entrance", "palatial_potted_fiddle_fig", 1.5, -4.4)
-  P("entrance", "digitalSystem_infoKiosk_vertical_a01", 1.3, -3.2, 0, H)
+  P("entrance", "digitalSystem_infoKiosk_vertical_a01", 3.0, -3.2, 0, H)  # clear of the welcome wall title
   return n[0]
 
 
@@ -319,10 +318,11 @@ def campus_cameras() -> list[tuple[str, str, list[float], list[float], float]]:
   ex, ey = L.express_point(3.6)
   cams.append(("cam_express", "Harvest Express Conveyor", [ex + 2.6, ey - 4.6, 2.5], [ex - 0.6, ey, 0.8], 56.0))
   for z in L.ZONES:
-    cx, cy, _ = L.zone_frame(z)
-    # stand on the Loop a little upstream, look into the zone
-    px, py = L.polar(6.4, z.theta + 0.35 * z.span)
-    cams.append((f"cam_zone_{z.key}", f"Zone {z.number}: {z.title.title()}", [px, py, 2.9], [cx, cy, 1.3], 62.0))
+    # stand at the zone's inner downstream corner (the totem is at the upstream one) and look across the zone
+    uc = min(4.2, L.ZONE_R_IN * math.sin(math.radians(z.span / 2)) - 0.9)
+    px, py = L.zone_point(z.key, uc, -4.7)
+    tx, ty = L.zone_point(z.key, -0.25 * uc, 1.0)
+    cams.append((f"cam_zone_{z.key}", f"Zone {z.number}: {z.title.title()}", [px, py, 2.8], [tx, ty, 1.2], 70.0))
   return cams
 
 
