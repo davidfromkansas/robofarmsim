@@ -105,6 +105,24 @@ python render_showcase.py
 
 ---
 
+## Filming the Demo Reel
+
+`tools/film_demo.py` films a 30 second, 1080p reel of the whole lifecycle from a real simulated episode
+(same controller, vision and perturbations as `verify_stations.py`; nothing is staged).
+
+```bash
+python tools/film_demo.py                 # simulate seed 42 once, render every shot, encode /tmp/video/robofarm_demo.mp4
+python tools/film_demo.py record          # re-simulate (do this after changing the sim)
+python tools/film_demo.py events          # print when each item moves, to pick shot times
+python tools/film_demo.py stills --size 960x540 --at 0.05,0.5,0.95   # quick framing check -> contact.png
+python tools/film_demo.py render --shots s4,s5 --name test.mp4        # re-render some shots
+```
+
+The episode state is cached in `--out` (default `/tmp/video`), so shots can be re-framed without re-simulating.
+The edit lives in the `SHOTS` table: video seconds, sim-time keys (speed ramps), caption step and a camera
+function per shot. Filming turns on sun shadows and hides the dome glass for interior shots; the sim itself is untouched.
+Needs `ffmpeg` on the PATH and an offscreen GL (`MUJOCO_GL=egl`, set automatically).
+
 ## Repository Structure
 
 ```text
