@@ -26,7 +26,7 @@ PALETTE: dict[str, dict] = {}
 
 def mat(name: str, rgba, emission: float = 0.0, specular: float = 0.25,
         shininess: float = 0.4, roughness: float | None = None, metallic: float | None = None,
-        tex: str | None = None, tile: float = 1.0) -> str:
+        tex: str | None = None, tile: float = 1.0, uv: str | None = None) -> str:
   """Registers a material (idempotent) and returns its name.
 
   `tex` names a PBR texture set in assets/textures (see blender/texlib.py); the
@@ -44,6 +44,8 @@ def mat(name: str, rgba, emission: float = 0.0, specular: float = 0.25,
     if tex is not None:
       d["tex"] = tex
       d["tile"] = float(tile)
+      if uv is not None:   # uv="mesh": export the UVs passed to Builder.add(uvs=...) instead of box-projecting
+        d["uv"] = uv
     PALETTE[full] = d
   return full
 
@@ -83,10 +85,12 @@ class Builder:
     self.group = "misc"
     self.double = False  # when True every face is emitted two-sided (leaves, thin sheets)
     self._font_cache: dict = {}
+    self._uvs: dict[tuple[str, str], list] = {}   # (collection, material) -> [(vertex offset, uv array)]
 
   # -- low level -------------------------------------------------------------
   def add(self, material: str, verts, faces, frame: Frame | None = None, group: str | None = None,
-          double: bool = False) -> None:
+          double: bool = False, uvs=None) -> None:
+    """uvs: optional per-vertex (u, v) for materials registered with uv="mesh" (leaf / fruit atlases)."""
     v = np.asarray(verts, dtype=np.float64).reshape(-1, 3)
     if double or self.double:
       faces = list(faces) + [tuple(reversed(f)) for f in faces]
@@ -98,6 +102,8 @@ class Builder:
     off = b[2]
     b[0].append(v)
     b[1].extend([tuple(int(i) + off for i in f) for f in faces])
+    if uvs is not None:
+      self._uvs.setdefault(key, []).append((off, np.asarray(uvs, dtype=np.float64).reshape(-1, 2)))
     b[2] += len(v)
 
   # -- primitives (local coords, z up) ----------------------------------------
@@ -267,12 +273,21 @@ class Builder:
       verts = np.vstack(vl)
       me.from_pydata(verts.tolist(), [], fl)
       me.update()
+      if (group, material) in self._uvs:
+        uv = np.zeros((len(verts), 2))
+        for off, a in self._uvs[(group, material)]:
+          uv[off:off + len(a)] = a
+        lay = me.uv_layers.new(name="UVMap")
+        li = np.zeros(len(me.loops), dtype=np.int32)
+        me.loops.foreach_get("vertex_index", li)
+        lay.data.foreach_set("uv", uv[li].ravel())
       ob = bpy.data.objects.new(f"{group}__{material}", me)
       coll.objects.link(ob)
       ob.data.materials.append(get_bl_material(material))
       ob["mj_material"] = material
       ob["mj_group"] = group
     self.buckets.clear()
+    self._uvs.clear()
 
 
 def get_bl_material(name: str):
@@ -318,7 +333,7 @@ def export_scene(out_dir: str, manifest_name: str = "campus_manifest.json", edge
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     bm.normal_update()
     sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.link_faces[0].normal.dot(e.link_faces[1].normal) < cos_lim]
-    if sharp:
+    if sharp and not PALETTE.get(ob["mj_material"], {}).get("smooth"):   # "smooth": organic surfaces keep shared normals
       bmesh.ops.split_edges(bm, edges=sharp)
     bm.verts.ensure_lookup_table()
     fname = f"{ob.name}.obj"
@@ -332,10 +347,47 @@ def export_scene(out_dir: str, manifest_name: str = "campus_manifest.json", edge
       fh.write(f"# {ob.name} (RoboFarm One, exported from Blender {bpy.app.version_string})\n")
       for v in bm.verts:
         fh.write(f"v {v.co.x:.4f} {v.co.y:.4f} {v.co.z:.4f}\n")
-      if tex_tile is None:
+      uv_lay = bm.loops.layers.uv.active
+      mesh_uv = PALETTE.get(mname, {}).get("uv") == "mesh" or (
+          ob.data.materials and ob.data.materials[0] is not None and ob.data.materials[0].get("mj_uv") == "mesh")
+      pal = PALETTE.get(mname, {})
+      smooth, twosided = bool(pal.get("smooth")), bool(pal.get("twosided"))
+      if smooth:
+        # organic surfaces: explicit smooth vertex normals. "twosided" blades also get their faces a second time,
+        # reversed but with the same normals, so the underside is lit like the top (cheap leaf translucency).
+        for v in bm.verts:
+          fh.write(f"vn {v.normal.x:.3f} {v.normal.y:.3f} {v.normal.z:.3f}\n")
+        use_uv = mesh_uv and uv_lay is not None and tex_tile is not None
+        k = 1
+        for f in bm.faces:
+          idx = []
+          for lp in f.loops:
+            vi = lp.vert.index + 1
+            if use_uv:
+              u, w = lp[uv_lay].uv
+              fh.write(f"vt {u:.4f} {w:.4f}\n")
+              idx.append(f"{vi}/{k}/{vi}")
+              k += 1
+            else:
+              idx.append(f"{vi}//{vi}")
+          fh.write("f " + " ".join(idx) + "\n")
+          if twosided:
+            fh.write("f " + " ".join(reversed(idx)) + "\n")
+      elif tex_tile is None:
         for f in bm.faces:
           a, b, c = (v.index + 1 for v in f.verts)
           fh.write(f"f {a} {b} {c}\n")
+      elif mesh_uv and uv_lay is not None:
+        # authored UVs: one UV per face corner from the Blender UV layer
+        k = 1
+        for f in bm.faces:
+          idx = []
+          for lp in f.loops:
+            u, w = lp[uv_lay].uv
+            fh.write(f"vt {u:.4f} {w:.4f}\n")
+            idx.append(f"{lp.vert.index + 1}/{k}")
+            k += 1
+          fh.write("f " + " ".join(idx) + "\n")
       else:
         # box (tri-planar) projection: one UV per face corner, 1 UV unit = `tile` metres
         k = 1
@@ -354,7 +406,7 @@ def export_scene(out_dir: str, manifest_name: str = "campus_manifest.json", edge
     if not entry and bl_m is not None:
       entry = {"rgba": list(bl_m.diffuse_color), "emission": float(bl_m.get("mj_emission", 0.0)),
                "specular": float(bl_m.get("mj_specular", 0.25)), "shininess": float(bl_m.get("mj_shininess", 0.4))}
-      for key in ("roughness", "metallic", "tex", "tile"):
+      for key in ("roughness", "metallic", "tex", "tile", "uv"):
         if bl_m.get(f"mj_{key}") is not None:
           entry[key] = bl_m.get(f"mj_{key}")
     elif bl_m is not None:

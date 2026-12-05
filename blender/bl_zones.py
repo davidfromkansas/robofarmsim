@@ -20,6 +20,7 @@ import numpy as np
 import campus_layout as L
 from bl_campus import GLASS, LED_M, LED_W, SIGN_BG, SIGN_TXT, zframe, zone_mat
 from bl_core import Builder, Frame, mat
+import bl_plants as PL
 
 # ----------------------------------------------------------------------------
 # Materials
@@ -222,19 +223,25 @@ class Acc:
 
   def __init__(self) -> None:
     self.d: dict[str, list] = {}
+    self.uv: dict[str, list] = {}     # material -> [(vertex offset, uv array)] for uv="mesh" materials
 
-  def add(self, material: str, verts, faces, two: bool = False) -> None:
+  def add(self, material: str, verts, faces, two: bool = False, uvs=None) -> None:
     b = self.d.setdefault(material, [[], [], 0])
     v = np.asarray(verts, float).reshape(-1, 3)
+    uv = None if uvs is None else np.asarray(uvs, float).reshape(-1, 2)
     off = b[2]
     b[0].append(v)
     b[1].extend(tuple(i + off for i in f) for f in faces)
     b[2] += len(v)
+    if uv is not None:
+      self.uv.setdefault(material, []).append((off, uv))
     if two:      # back side on its own vertices so both sides get clean normals
       off = b[2]
       b[0].append(v)
       b[1].extend(tuple(i + off for i in reversed(f)) for f in faces)
       b[2] += len(v)
+      if uv is not None:
+        self.uv[material].append((off, uv))
 
   def blob(self, material: str, c, r: float, scale=(1.0, 1.0, 1.0), rot=None) -> None:
     v = _ICO_V * (r * np.asarray(scale, float))
@@ -243,17 +250,38 @@ class Acc:
     self.add(material, v + np.asarray(c, float), _ICO_F)
 
   def flush(self, B: Builder, frame=None) -> None:
-    for m, (vl, fl, _) in self.d.items():
-      B.add(m, np.vstack(vl), fl, frame)
+    for m, (vl, fl, n) in self.d.items():
+      uvs = None
+      if m in self.uv:
+        uvs = np.zeros((n, 2))
+        for off, a in self.uv[m]:
+          uvs[off:off + len(a)] = a
+      B.add(m, np.vstack(vl), fl, frame, uvs=uvs)
     self.d.clear()
+    self.uv.clear()
 
 
 _LEAF_F = [(0, 3, 2), (0, 2, 1), (3, 6, 5, 2), (2, 5, 4, 1)]
 
 
+# flat-tinted leaf materials -> (leaf atlas material, cells to pick from); anything else keeps the plain card
+_LEAF_ATLAS: dict = {}
+
+
 def leaf(acc: Acc, material: str, base, ang: float, length: float, width: float, e0: float, e1: float,
          tip: float = 0.55, cup: float = 0.3, rng=None, ruffle: float = 0.0, roll: float = 0.0) -> None:
-  """A cupped, curled leaf card: 7 verts per side. e0 / e1 = elevation (rad) of the inner / outer half."""
+  """A cupped, curled leaf. e0 / e1 = elevation (rad) of the midrib at the base / tip.
+
+  Leaf-green materials become real blades from bl_plants (curved surface, veined atlas texture, a random
+  colour variant per leaf); other materials keep the simple 7-vertex card.
+  """
+  if material in _LEAF_ATLAS:
+    m, cells = _LEAF_ATLAS[material]
+    r = rng if rng is not None else _LEAF_RNG
+    shape = "lanceolate" if tip < 0.4 else ("obovate" if tip < 0.6 else ("round" if width > 0.85 * length else "ovate"))
+    PL.leaf(acc, m, cells[int(r.integers(0, len(cells)))], base, ang, length, width, e0, e1, shape=shape, cup=cup * 1.2,
+           ruffle=max(ruffle, 0.03), roll=roll + r.uniform(-0.15, 0.15), twist=r.uniform(-0.2, 0.2), rng=r)
+    return
   b = np.asarray(base, float)
   d = np.array([math.cos(ang), math.sin(ang), 0.0])
   s = np.array([-d[1], d[0], 0.0])
@@ -378,6 +406,12 @@ def ball(B: Builder, material: str, c, r: float, n: int = 6, frame=None, sy: flo
 # ----------------------------------------------------------------------------
 # Plants
 # ----------------------------------------------------------------------------
+_LEAF_RNG = np.random.default_rng(4242)
+_LEAF_ATLAS.update({
+    LF_G: (PL.M_LETTUCE, (0, 6, 6)), LF_L: (PL.M_LETTUCE, (3, 6, 4)), LF_D: (PL.M_VINE, (6, 6, 7, 4)), LF_Y: (PL.M_LETTUCE, (5, 4)),
+    LF_R: (PL.M_LETTUCE_RED, (0, 1, 6)), LF_RD: (PL.M_LETTUCE_RED, (2, 7, 3)),
+    LF_V: (PL.M_VINE, (0, 0, 4, 1)), LF_V2: (PL.M_VINE, (4, 0, 2)),
+})
 LETTUCE_KINDS = (
     # outer, mid, heart, cup height factor, ruffle
     (LF_G, LF_L, LF_Y, 1.0, 0.10),      # butterhead
@@ -430,29 +464,13 @@ def bud(acc: Acc, material: str, c, r: float, h: float, rng, n: int = 10) -> Non
 
 
 def lettuce(acc: Acc, base, r: float, rng, kind: int = 0, stage: int = 3) -> None:
-  """Lettuce head from nested leaf whorls. stage 0 (just transplanted) .. 3 (ready to harvest)."""
-  m_out, m_mid, m_in, hf, ruf = LETTUCE_KINDS[kind % 4]
-  b = np.asarray(base, float)
-  if stage == 0:
-    shell(acc, m_mid, b, 4, None, None, r, 0.5 * r * hf, rng, ruf, per=3, notch=0.55)
-    return
-  shell(acc, m_out, b, 5 if stage > 2 else 4, 0.60 * r, 0.16 * r * hf, r, 0.22 * r * hf, rng, ruf, per=4, notch=0.34)
-  if stage >= 2:
-    shell(acc, m_mid, b + (0, 0, 0.012), 4, None, None, 0.70 * r, 0.62 * r * hf, rng, ruf, per=3, notch=0.3)
-  if stage >= 3:
-    shell(acc, m_in, b + (0, 0, 0.02), 3, None, None, 0.42 * r, 0.80 * r * hf, rng, ruf * 0.6, per=3, notch=0.3)
-    bud(acc, m_in, b + (0, 0, 0.02), 0.20 * r, 0.80 * r * hf, rng)
-  else:
-    bud(acc, m_in, b + (0, 0, 0.015), 0.22 * r, 0.5 * r * hf, rng)
+  """Lettuce head grown leaf by leaf (bl_plants). stage 0 (just transplanted) .. 3 (ready to harvest)."""
+  PL.lettuce(acc, base, r, rng, kind, stage)
 
 
-def seedling(acc: Acc, base, s: float, rng, material: str = LF_L, n: int = 2) -> None:  # 14 verts per leaf
-  """Young plug plant: n small leaves on short petioles."""
-  b = np.asarray(base, float)
-  a0 = rng.uniform(0, 6.28)
-  for k in range(n):
-    a = a0 + 2 * math.pi * k / n + rng.uniform(-0.3, 0.3)
-    leaf(acc, material, b, a, s * rng.uniform(0.85, 1.2), s * 0.62, 0.9 + rng.uniform(-0.2, 0.2), 0.05 + rng.uniform(-0.3, 0.3), tip=0.5, cup=0.2)
+def seedling(acc: Acc, base, s: float, rng, material: str = LF_L, n: int = 2) -> None:
+  """Young plug plant: n true leaves on short petioles."""
+  PL.seedling(acc, base, s, rng, n=n, red=material in (LF_R, LF_RD), tone=0 if material == LF_Y else (2 if material in (LF_G, LF_D) else 1))
 
 
 # ----------------------------------------------------------------------------
@@ -527,12 +545,14 @@ def grow_rack(B: Builder, f: Frame, rng, crop0: int = 0, aisle: int = 1, label: 
     stage = (t * 3 + crop0) % 4
     rad = 0.085 + 0.03 * stage
     acc = Acc()
+    PL.LOD = 1 if t in (1, 2) else 0          # eye-level tiers get the detailed heads
     for sv in np.arange(-Ln / 2 + 0.26, Ln / 2 - 0.2, 0.34):
       for su in (-0.21, 0.21):
         pu, pv = su + rng.uniform(-0.012, 0.012), sv + rng.uniform(-0.02, 0.02)
         B.disk(TRAY, (pu, pv), 0.045, z + 0.0135, n=6, frame=f)
         lettuce(acc, (pu, pv, z + 0.016), rad * rng.uniform(0.9, 1.1), rng, kind, stage)
     acc.flush(B, f)
+    PL.LOD = 1
   # rack ID placard + floor bump rail on the Loop end
   sign_plate(B, f.sub(0, -Ln / 2 - 0.035, 0), f"RACK {label}", 2.02, 0.52, 0.16, 0.085, accent=zone_mat(L.ZONE_BY_KEY["grow"], "glow"), t=0.012)
   bump_rail(B, f, (-D / 2 - 0.02, -Ln / 2 - 0.42), (D / 2 + 0.02, -Ln / 2 - 0.42), h=0.30)
@@ -594,15 +614,7 @@ def prism(B: Builder, material: str, profile, v0: float, v1: float, frame=None) 
 
 
 def _tomato_leaf(acc: Acc, node, ang: float, s: float, rng) -> None:
-  d = np.array([math.cos(ang), math.sin(ang), 0.0])
-  droop = rng.uniform(-0.5, -0.1)
-  tipp = node + d * 0.30 * s + (0, 0, 0.02 * s)
-  m = LF_V if rng.random() < 0.6 else LF_V2
-  acc.add(STEM, [node + (0, 0, 0.006), node - (0, 0, 0.006), tipp], [(0, 1, 2)], two=True)
-  leaf(acc, m, tipp, ang, 0.30 * s, 0.17 * s, droop + 0.25, droop - 0.35, tip=0.35, cup=0.25, rng=rng, ruffle=0.08)
-  for t, sc in ((0.50, 1.0), (0.22, 0.8)):
-    for sg in (-1, 1):
-      leaf(acc, m, node + d * 0.30 * t * s * 2 + (0, 0, 0.012 * s), ang + sg * 1.1, 0.22 * s * sc, 0.12 * s * sc, droop + 0.2, droop - 0.4, tip=0.35, cup=0.25, rng=rng, ruffle=0.08)
+  PL.tomato_leaf(acc, node, ang, s, rng)
 
 
 def vine_plant(B: Builder, acc: Acc, f: Frame, v: float, rng, crop: str, z0: float, z1: float) -> None:
@@ -626,48 +638,37 @@ def vine_plant(B: Builder, acc: Acc, f: Frame, v: float, rng, crop: str, z0: flo
         a2 = ang + math.pi + rng.uniform(-0.5, 0.5)
         d = np.array([math.cos(a2), math.sin(a2), 0.0])
         nf = 4 if k < 4 else 3
-        q = [p, p + d * 0.06 + (0, 0, -0.02), p + d * 0.10 + (0, 0, -0.09), p + d * 0.10 + (0, 0, -0.09 - 0.05 * nf)]
-        acc.add(STEM, [q[0], q[1], q[2], q[3], q[0] + (0.004, 0.004, 0), q[1] + (0.004, 0.004, 0), q[2] + (0.005, 0.005, 0), q[3] + (0.004, 0.004, 0)],
-                [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6)], two=True)
-        for j in range(nf):
-          rr = (0.036, 0.035, 0.033, 0.027)[k - 1] * rng.uniform(0.9, 1.08)
-          sgj = 1 if j % 2 else -1
-          c = q[2] + (0, 0, -0.03 - 0.05 * j) + np.array([-d[1], d[0], 0.0]) * sgj * rr * 0.95 + d * rr * (0.3 + 0.5 * (j % 3 == 1))
-          ripe = (k - 1) + 0.35 * j + rng.uniform(-0.3, 0.3)
-          m = F_TOMATO if ripe < 1.3 else (F_TOMATO_O if ripe < 2.1 else F_TOMATO_G)
-          acc.blob(m, c, rr, (1, 1, 0.88))
-          star(acc, LF_V2, c + (0, 0, rr * 0.86), rr * 0.75, 5, 0.35, rng.uniform(0, 1.2), two=False)
-      if k == nn - 2:
-        star(acc, FLOWER_Y, p + (0.05 * side, 0.02, 0.03), 0.028, 5, -0.3)
+        PL.tomato_truss(acc, p, a2, 1.15 - 0.32 * (k - 1), nf, rng)      # ripe at the bottom, green higher up
+      if k >= nn - 3:
+        PL.flower_truss(acc, p, ang + math.pi + rng.uniform(-0.5, 0.5), rng, n=int(rng.integers(2, 5)))
     elif crop == "cucumber":
       d = np.array([math.cos(ang), math.sin(ang), 0.0])
-      tipp = p + d * 0.14 + (0, 0, 0.03)
-      acc.add(STEM, [p + (0, 0, 0.006), p - (0, 0, 0.006), tipp], [(0, 1, 2)], two=True)
-      s = rng.uniform(0.85, 1.2)
-      m = LF_V if k % 3 else LF_V2
-      leaf(acc, m, tipp, ang, 0.40 * s, 0.40 * s, rng.uniform(-0.1, 0.3), rng.uniform(-0.7, -0.2), tip=0.62, cup=0.22, rng=rng, ruffle=0.10)
+      PL.cucumber_leaf(acc, p, ang, rng.uniform(0.85, 1.2) * (1.0 if k < nn - 1 else 0.6), rng)
+      if k % 2:
+        PL.tendril(acc, p, ang + rng.uniform(1.2, 2.0), rng.uniform(0.10, 0.18), rng)
       if 2 <= k <= 6 and k % 2 == 0:
         a2 = ang + math.pi + rng.uniform(-0.6, 0.6)
         d2 = np.array([math.cos(a2), math.sin(a2), 0.0])
         ln = rng.uniform(0.20, 0.30) * (1.0 if k < 6 else 0.6)
         top = p + d2 * 0.07 + (0, 0, -0.03)
-        cp = [top, top + (0, 0, -0.03), top + (0, 0, -0.4 * ln), top + (0, 0, -0.85 * ln), top + (0, 0, -ln)]
-        sweep(B, F_CUKE, [f.pt(*c) for c in cp], [0.008, 0.021, 0.024, 0.022, 0.009], n=10)
+        PL.stem(acc, PL.M_STEM, [p, top], 0.003)
+        PL.cucumber(acc, top, ln, rng.uniform(0.020, 0.025), rng)
         if k == 6:
-          star(acc, FLOWER_Y, cp[-1] + (0, 0, -0.004), 0.03, 5, 0.4)
+          PL.flower(acc, top + (0, 0, -ln - 0.004), 0.03, rng)
+      if k == nn - 2:
+        PL.flower(acc, p + (0.05 * side, 0.02, 0.03), 0.03, rng)
     else:  # pepper
       for a3 in (ang, ang + 2.1, ang + 4.2):
         s = rng.uniform(0.8, 1.15)
-        leaf(acc, LF_V2 if k % 2 else LF_V, p, a3, 0.30 * s, 0.14 * s, rng.uniform(0.0, 0.5), rng.uniform(-0.6, -0.1), tip=0.3, cup=0.22, rng=rng, ruffle=0.06)
+        PL.pepper_leaf(acc, p, a3, s, rng)
       if 2 <= k <= 6 and (k % 2 == 0 or rng.random() < 0.35):
         a2 = ang + math.pi + rng.uniform(-0.6, 0.6)
         c = p + np.array([math.cos(a2), math.sin(a2), 0.0]) * 0.075 + (0, 0, -0.085)
         m = (F_PEPPER_R, F_PEPPER, F_PEPPER, F_PEPPER_G)[min(3, (k // 2 + int(rng.integers(0, 2))) % 4)]
-        acc.blob(m, c, 0.043, (1.0, 0.92, 1.35))
-        star(acc, LF_V2, c + (0, 0, 0.052), 0.03, 5, 0.25, two=False)
+        PL.pepper(acc, c, 0.036 * rng.uniform(0.85, 1.1), {F_PEPPER_G: 0, F_PEPPER: 1, F_PEPPER_R: 2}[m], rng)
         acc.add(STEM, [p, c + (0, 0, 0.055), c + (0.006, 0.006, 0.055)], [(0, 1, 2)], two=True)
       if k == nn - 2:
-        star(acc, FLOWER_W, p + (0.05 * side, 0.02, 0.02), 0.024, 5, -0.2)
+        PL.flower(acc, p + (0.05 * side, 0.02, 0.02), 0.024, rng, white=True)
 
 
 def vine_row(B: Builder, f: Frame, rng, crop: str, row_no: int) -> None:
@@ -772,15 +773,8 @@ def build_zone_care(B: Builder) -> None:
 
 
 def sprout(acc: Acc, base, s: float, rng, material: str = LF_L) -> None:
-  """Cotyledon pair: two tiny double-sided blades."""
-  b = np.asarray(base, float)
-  a = rng.uniform(0, 3.14)
-  d = np.array([math.cos(a), math.sin(a), 0.0]); n = np.array([-d[1], d[0], 0.0])
-  top = b + (0, 0, 0.7 * s)
-  vs = [top]
-  for sg in (-1, 1):
-    vs += [top + sg * d * 0.5 * s + n * 0.22 * s + (0, 0, 0.18 * s), top + sg * d * s + (0, 0, 0.1 * s), top + sg * d * 0.5 * s - n * 0.22 * s + (0, 0, 0.18 * s)]
-  acc.add(material, vs, [(0, 1, 2, 3), (0, 6, 5, 4)], two=True)
+  """Cotyledon pair on a leaning hypocotyl."""
+  PL.sprout(acc, base, s, rng, pale=material == LF_Y)
 
 
 def plug_tray(B: Builder, acc: Acc, f: Frame, c, su: float, sv: float, nu: int, nv: int, rng, age: float) -> None:
@@ -1225,44 +1219,11 @@ def build_zone_reset(B: Builder) -> None:
 # 5 HARVEST: table-top strawberry rows
 # ----------------------------------------------------------------------------
 def _berry(acc: Acc, c, r: float, ripe: bool) -> None:
-  v = _ICO_V.copy()
-  t = (v[:, 2] + 1) / 2                                  # 0 tip .. 1 shoulder
-  v[:, 0] *= r * (0.35 + 0.65 * t ** 0.7); v[:, 1] *= r * (0.35 + 0.65 * t ** 0.7); v[:, 2] *= r * 1.25
-  acc.add(F_BERRY if ripe else F_BERRY_W, v + np.asarray(c, float), _ICO_F)
-  star(acc, LF_D, np.asarray(c, float) + (0, 0, r * 1.18), r * 1.05, 5, 0.25, two=False)
+  PL.strawberry(acc, c, r, ripe, _LEAF_RNG)
 
 
 def strawberry_plant(acc: Acc, base, rng, reach: float = 0.2) -> None:
-  b = np.asarray(base, float)
-  a0 = rng.uniform(0, 6.28)
-  nl = 4
-  for k in range(nl):
-    a = a0 + 2 * math.pi * k / nl + rng.uniform(-0.4, 0.4)
-    d = np.array([math.cos(a), math.sin(a), 0.0])
-    out = rng.uniform(0.07, 0.13)
-    top = b + d * out + (0, 0, rng.uniform(0.10, 0.19))
-    acc.add(STEM, [b + (0, 0, 0.0), b + (0.006, 0.006, 0.0), top], [(0, 1, 2)], two=True)
-    m = (LF_G, LF_D, LF_G, LF_L)[int(rng.integers(0, 4))]
-    s = rng.uniform(0.85, 1.15)
-    for da in (-1.15, 0.0, 1.15):
-      leaf(acc, m, top, a + da, 0.085 * s, 0.075 * s, rng.uniform(-0.1, 0.35), rng.uniform(-0.6, -0.1), tip=0.75, cup=0.3)
-  for side in (-1, 1):
-    n = int(rng.integers(1, 4))
-    if n == 0:
-      continue
-    root = b + (side * 0.06, rng.uniform(-0.03, 0.03), 0.02)
-    edge = np.array([b[0] + side * (reach - 0.03), root[1], b[2] - 0.005])
-    acc.add(STEM, [root, root + (0, 0.005, 0.0), edge + (0, 0.005, 0), edge], [(0, 1, 2, 3)], two=True)
-    for j in range(n):
-      ripe = rng.random() < 0.65
-      r = 0.019 if ripe else 0.014
-      c = edge + (side * (0.012 + 0.02 * j), rng.uniform(-0.07, 0.07), -0.05 - 0.035 * j - 0.03 * rng.random())
-      acc.add(STEM, [edge, edge + (0, 0.004, 0), c + (0, 0, r * 1.2)], [(0, 1, 2)], two=True)
-      _berry(acc, c, r, ripe)
-  if rng.random() < 0.45:
-    c = b + (rng.uniform(-0.08, 0.08), rng.uniform(-0.08, 0.08), rng.uniform(0.12, 0.17))
-    star(acc, FLOWER_W, c, 0.02, 5, -0.15)
-    acc.add(FLOWER_Y, [c + (0.006, 0, 0.004), c + (-0.003, 0.005, 0.004), c + (-0.003, -0.005, 0.004)], [(0, 1, 2)], two=True)
+  PL.strawberry_crown(acc, base, rng, reach)
 
 
 def plastic_crate(B: Builder, f: Frame, c, size, material: str) -> None:
@@ -1457,7 +1418,13 @@ def build_zone_pack(B: Builder) -> None:
   for k in range(14):
     m = (F_TOMATO, F_PEPPER, F_CUKE, F_PEPPER_R, F_TOMATO_O)[k % 5]
     c = fw.pt(rng.uniform(-1.15, 1.15), rng.uniform(-0.36, 0.36), 0.815)
-    acc.blob(m, c, 0.042, scale=(1.0, 1.0, 0.85) if m != F_CUKE else (2.4, 0.7, 0.7))
+    if m in (F_TOMATO, F_TOMATO_O):          # produce bobbing in the wash flume
+      PL.tomato(acc, c, 0.040 * rng.uniform(0.85, 1.1), 1.0 if m == F_TOMATO else 0.5, rng)
+    elif m == F_CUKE:
+      a = rng.uniform(0, 6.28)
+      PL.fruit(acc, PL.M_FRUIT, PL.CUCUMBER, c, 1.0, (0.024, 0.024, 0.11), PL._cuke_profile, axis=(math.cos(a), math.sin(a), 0.05))
+    else:
+      PL.pepper(acc, c, 0.036, 1 if m == F_PEPPER else 2, rng)
   acc.flush(B)
   for su in (-0.55, 0.45):                                                                # spray arches
     pipe(B, STAINLESS, [fw.pt(su, -0.5, 0.83), fw.pt(su, -0.5, 1.28), fw.pt(su, 0.5, 1.28), fw.pt(su, 0.5, 0.83)], 0.018, n=8, bend=0.12)
