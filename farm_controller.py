@@ -222,6 +222,9 @@ class FarmController:
     )
     self._post_step_count = 0
     self._hvls_act_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "hvls_fan_vel")
+    # Zone fleet (SimReady robots + motorized machines around The Loop)
+    from fleet import FleetController
+    self.fleet = FleetController(model)
 
     # All tracked Grade-A fragile produce items (exclude pre-bruised items from robot-bruise count!)
     tracked_produce = (
@@ -422,6 +425,7 @@ class FarmController:
       data.ctrl[g1.leg_acts["right_knee_joint"]] = 0.30
       data.ctrl[g1.leg_acts["right_ankle_pitch_joint"]] = -0.15
 
+    self.fleet.initialize_pose(data)
     mujoco.mj_forward(self.model, data)
 
   def close(self) -> None:
@@ -470,6 +474,7 @@ class FarmController:
     # Gentle tropical conservatory HVLS ceiling fan rotation beneath the geodesic apex oculus
     if self._hvls_act_id >= 0:
       data.ctrl[self._hvls_act_id] = 0.85
+    self.fleet.pre_step(data)
 
     if self.paused_autonomy or data.time < 0.25:
       return

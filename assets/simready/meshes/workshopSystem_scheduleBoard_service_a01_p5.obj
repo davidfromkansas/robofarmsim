@@ -1,0 +1,11 @@
+# NVIDIA SimReady asset workshopSystem_scheduleBoard_service_a01 (converted with Blender 5.3.0)
+v -0.05542 -0.72836 0.00939
+v -0.05542 -0.72836 1.25020
+v -0.05542 0.72836 0.00939
+v -0.05542 0.72836 1.25020
+vt 1.3037 0.9245
+vt 1.3037 0.0158
+vt 2.3706 0.9245
+vt 2.3706 0.0158
+f 2/2 4/4 3/3
+f 2/2 3/3 1/1

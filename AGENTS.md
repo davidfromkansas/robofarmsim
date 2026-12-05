@@ -34,16 +34,19 @@ World frame is Z-up (`BENCH_Z = 0.78 m`, `TRANSFER_Y = +1.70 m`, `BELT_Y = -1.50
   - **Station 6A (Cold-Storage Dock):** Table `(-3.25, -1.65)`.
   - **Station 6B (Wash Bay):** `so101_wash_` (Panda) at `[2.48, 2.28, 0.64]`, wash rollers along `Y = +1.70 m`.
   - *(Note: internal prefix keys `so101_*`, `wxai_*`, `yam_*` are preserved for backward compatibility across `FarmController` state machines even though the attached Menagerie robots are now `5× Franka Emika Panda` and `3× UR5e + Robotiq 2F-85`.)*
-- **Grand Biodome & Perimeter Wings (`R_x = 16.5 m`, `R_y = 14.0 m`, `z_base = 3.20 m`, `z_apex = 11.40 m`):**
-  - Keep decorative props outside `X ∈ [-4.6, +4.4], Y ∈ [-3.0, +3.0]` so the robotics sanctuary remains uncluttered.
-  - North 5-Tier Grow Racks sit at `Y = 5.45 m`; NW Micropropagation Glass Lab at `(-8.20, 6.85)`; NE Mushroom Chamber at `(6.25, 7.65)` & Operator Command Deck at `(1.45..3.25, 7.75)`; West Cold-Chain Warehouse & Fertigation Wing at `X ∈ [-11.5, -5.4]`; East Botanical Showcase Wing at `X ∈ [+5.9, +10.5]`; 3D Gerstner Water Canal sweeps along ellipse `(rx=12.6, ry=9.0, cy=0.20)`.
+- **RoboFarm One campus (round dome, base radius 23 m, apex 13.6 m; constants in `campus_layout.py`):**
+  - Keep decorative props outside `X ∈ [-4.6, +4.4], Y ∈ [-3.0, +3.0]` so the robotics core stays uncluttered. Its floor is left as the plain conservatory floor on purpose (station vision depends on it).
+  - **The Loop** promenade is the ring `r ∈ [7.2, 9.2]`, walked clockwise from the West entrance. Lifecycle zones are wedges at `r ∈ [9.5, 19.6]`; each has a local frame from `campus_layout.zone_frame()` (`+u` clockwise travel, `+v` outward).
+  - Static architecture comes from Blender (`blender/build_campus.py` → `assets/campus/`); geoms are named `cp_*` and are skipped by the static batcher because Blender already merges them per material.
+  - Moving things live in `fleet.py`. They are real bodies with joints and actuators, driven by `FleetController.pre_step` (called from `FarmController.pre_step`). Their meshes are visual only (`contype=0`); only the Harvest Express rollers, guides, deck and crates collide.
+  - The Harvest Express conveyor runs radially from just outside the cold dock (`campus_layout.EXPRESS_START`) to the Harvest Hall arrivals deck.
 
 ---
 
 ## 3. Critical MuJoCo & Rendering Gotchas
 
 - **`spec.compiler.degree = False`:** Always keep this set at the top of `build_farm_spec()`; MjSpec otherwise compiles radian hinge limits (clamshell lids, vine calyx prongs, G1 yaw) as degrees.
-- **Overhead Glass Dome + Directional Shadows:** `biodome_glass_shell` covers the sky overhead. In MuJoCo OpenGL shadow mapping, translucent meshes still cast opaque shadows—keep `castshadow=False` on `sun_key` so sunlight streams cleanly through the glass dome and station vision cameras stay properly illuminated.
+- **Overhead Glass Dome + Directional Shadows:** the campus dome glass (`cp_nobatch_dome_glass__*`) covers the sky overhead. In MuJoCo OpenGL shadow mapping, translucent meshes still cast opaque shadows—keep `castshadow=False` on `sun_key` so sunlight streams cleanly through the glass dome and station vision cameras stay properly illuminated.
 - **Multi-Robot Mesh Name Collisions:** `franka_fr3_duo/assets/` and `franka_emika_panda/assets/` share filenames like `link0_0.obj`. Always run `_apply_robot_mesh_opt(sub, robot_dir)` *before* `parent.attach(sub)` so paths are keyed by `<robot_dir>/<filename>` and deduplicated by `os.path.abspath(mesh.file)`.
 - **Static Batching Cache (`bake_static_batches.py`):** Fingerprints static visual geoms and caches merged `.obj` batches under `assets/baked_static_batches/` (gitignored). If you change static geom transforms or materials, the fingerprint auto-updates and re-bakes cleanly on next compile. Always keep `mesh.maxhullvert = 12` on visual-only batches so `qhull` compiles in milliseconds.
 - **macOS OpenGL Depth Precision:** `vision.py` uses exact RGB ray-plane intersection (`ray_plane_world` for horizontal tables/belts, `ray_yplane_world` for vertical vine trellises at `y = 1.86` and `y = -1.82`) instead of depth unprojection, avoiding macOS Classic OpenGL `ARB_clip_control` depth quantization issues.
@@ -58,7 +61,14 @@ World frame is Z-up (`BENCH_Z = 0.78 m`, `TRANSFER_Y = +1.70 m`, `BELT_Y = -1.50
 ### Adding a New NVIDIA SimReady Asset
 1. Append `(asset_id, gltf_ratio, center_mode, target_height_m, max_verts_per_part, keep_nrm_rgh)` to `CURATED_ASSETS` in `import_simready_assets.py`.
 2. Run `python import_simready_assets.py` (downloads from `codepawl/simready-glb`, decodes `EXT_meshopt_compression` via `@gltf-transform/cli`, merges same-material parts, applies UV-preserving voxel decimation, rotates Y-up → Z-up, and updates `assets/simready/catalog.json`).
-3. Call `_place_simready_asset(world, sr_cat, asset_id, instance_name, (x, y, z), yaw_rad=...)` inside `_add_living_with_the_land_biodome()` in `facility_spec.py`.
+3. Place it with `P(zone, asset_id, u, v, z, yaw)` inside `add_zone_dressing()` in `campus.py`.
+
+Assets that are not in `codepawl/simready-glb` (partner USD packages) go through Blender instead: add them to `simready_manifest.py` and run `python blender/import_simready.py <download_dir> <asset_id>`.
+
+### Editing the Scene in Blender
+1. `python blender/build_campus.py` rebuilds everything from code; `--only zone_grow,signage` rebuilds some groups.
+2. Or open `blender/robofarm_one.blend`, edit by hand, and run `python blender/build_campus.py --from-blend` to re-export `assets/campus/`.
+3. Flat lettering and edge-split normals keep the model small. Check the size of the compiled model after big changes.
 
 ### Modifying Lighting or Produce Textures
 Whenever lighting or fruit textures change, run a quick vision sanity check across all 6 stations (`scan_prop_qc`, `scan_nft_table`, `scan_crop_care`, `scan_selective_harvest`, `scan_conveyor_zone`, `scan_wash_bay` in `vision.py`) and confirm `verify_stations.py` passes with zero NaNs and `RTF >= 1.5x`.
@@ -67,4 +77,4 @@ Whenever lighting or fruit textures change, run a quick vision sanity check acro
 After editing `facility_spec.py`, `sim_plugin.py`, or `viewer_plugin.py`:
 1. Check `GET http://127.0.0.1:<control_port>/_studio/status` reports `"ok": true` for `scene`, `sim_plugin`, and `viewer_plugin`.
 2. Check `GET http://127.0.0.1:8080/model` returns HTTP 200 and remains lightweight (`< 120 MB` / fast download).
-3. Visually inspect rendered camera views (`cam_overview`, `cam_pavilion_hero`, `cam_water_canal`, `cam_aisle`) before finalizing.
+3. Visually inspect rendered camera views (`cam_overview`, `cam_plan`, `cam_zone_*`, `cam_aisle`) before finalizing.

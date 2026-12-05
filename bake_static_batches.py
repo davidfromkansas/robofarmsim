@@ -182,6 +182,9 @@ def bake_static_visual_batches(spec: mujoco.MjSpec) -> dict[str, int]:
     # Skip the single large water mesh & dome glass mesh (already 1 draw call each!)
     if g.name in ("canal_water_3d_surface", "canal_bed_floor", "biodome_glass_shell"):
       continue
+    # Blender-authored campus meshes are already one mesh per material
+    if g.name.startswith("cp_"):
+      continue
     candidates.append(g)
 
   if not candidates:
