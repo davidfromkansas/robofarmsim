@@ -1048,7 +1048,13 @@ class FarmController:
       g1d.set_arms_pose(data, "idle", dt)
       if av:
         self.metrics["collision_avoidance_events"] += 1
-      if self._crate_ready_for_dispatch or data.time > 22.0:
+      # Never reach for the crate while the palletizer's gripper is working inside it (it used to
+      # leave on a fixed timer, collide with the UR5e and drag the crate off the bench). Leave once
+      # the crate holds at least one packed clamshell, or on a late fallback.
+      pallet_clear = self._yam_pallet_phase != "PALLETIZING"
+      if self._crate_ready_for_dispatch or (
+          pallet_clear and (self._yam_pallet_idx >= 1 or data.time > 34.0)
+      ):
         self._g1_disp_phase = "APPROACH_CRATE"
         self._g1_disp_timer = 0.0
     elif ph_d == "APPROACH_CRATE":
