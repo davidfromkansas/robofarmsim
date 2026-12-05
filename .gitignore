@@ -1,0 +1,19 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Large regenerable caches (run import_simready_assets.py / facility_spec.py to regenerate)
+assets/simready/_raw_glb/
+assets/baked_static_batches/
+
+# Optional baked scene export & temp files
+scene.xml
+*.tmp
+*.log

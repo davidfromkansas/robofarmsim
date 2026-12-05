@@ -1,0 +1,70 @@
+# AGENTS.md — Guide for AI Agents & Contributors
+
+This repository implements **RoboFarmSim**, a closed-loop 12-robot Controlled Environment Agriculture (CEA) vertical farm simulation in MuJoCo + MuJoCo Studio. Read this file before modifying physics, robot layouts, SimReady assets, vision thresholds, or Studio plugins.
+
+---
+
+## 1. Core Design Invariants (Do Not Break)
+
+1. **Zero Cheats / Strictly Physical Contact:**
+   - Every produce item, seed plug, seedling, lettuce head, hinged PET clamshell lid, tray, and shipping crate moves strictly via rigid-body MuJoCo contact and motorized `condim=6` roller conveyors.
+   - **Never** add weld constraints, teleport `qpos` during an episode, or read privileged ground-truth body `xpos` where station cameras are expected (controllers localize targets via `vision.py`; `FarmMetadata` catalogs exist for initialization & evaluation grading).
+2. **Keep `MjSpec` Procedural in Python:**
+   - The authoritative scene definition is `build_farm_spec()` in `facility_spec.py` loaded by `sim_plugin.py`. Do not check in a giant hand-edited `scene.xml` as the source of truth (`on_bake` only exports on user demand).
+3. **Preserve 60 FPS WebViewer Performance:**
+   - Keep `spec.option.timestep = 0.004`, `integrator = mjINT_IMPLICITFAST`, `cone = mjCONE_PYRAMIDAL`, `iterations = 24`, `ls_iterations = 8`.
+   - **Never** set `reflectance > 0` on large floor/glass/water materials—in MuJoCo/Filament this triggers a full duplicate planar-reflection render pass per frame and makes browser zoom choppy.
+   - All decorative architectural, botanical, and static SimReady geoms **must** be `contype=0, conaffinity=0, group=2, mass=0.0` with `mesh.inertia = mjMESH_INERTIA_SHELL` so `bake_static_batches.py` automatically merges them by material into single-draw-call meshes.
+4. **Never Call `handle.reload()` Inside Auto-Loop / Reset:**
+   - `handle.reload()` reloads the browser page in MuJoCo Studio WebViewer. Use `SimPlugin._reset_cycle_in_place()` (`mujoco.mj_resetData` + re-instantiating `FarmController`) for episode resets and continuous looping.
+
+---
+
+## 2. Spatial Coordinate Map & Workspace Boundaries
+
+World frame is Z-up (`BENCH_Z = 0.78 m`, `TRANSFER_Y = +1.70 m`, `BELT_Y = -1.50 m`).
+
+- **Protected Active Robotics Core (`X ∈ [-4.4, +3.9]`, `Y ∈ [-2.5, +2.6]`):**
+  - **Central Humanoid Aisle:** `Y ∈ [-0.88, +0.88]` must stay 100% obstacle-free for `g1_dispatch` and `g1_turnaround`.
+  - **Station 1 (Propagation & QC):** Bench `(-3.55, 1.66)`; `so101_loader_` (Panda) at `[-4.12, 1.24, 0.64]`, `so101_qc_` (Panda) at `[-3.12, 2.26, 0.64]`.
+  - **Station 2 (Hydroponic NFT):** Channels around `(-1.30, 1.70)`; `wxai_north_` (Panda) at `[-1.60, 2.34, 0.64]`, `wxai_south_` (Panda) at `[-1.00, 1.16, 0.64]`.
+  - **Station 3 (FR3 Duo Crop Care):** `fr3_care_` at `[0.75, 2.40, 0.0]`, vine trellis plane at `Y = +1.86 m`.
+  - **Station 4 (FR3 Duo Selective Harvest):** `fr3_harvest_` at `[2.85, -2.30, 0.0]`, vine trellis plane at `Y = -1.82 m`.
+  - **Station 5 (High-Speed UR5e Grading/Packing):** Motorized roller conveyor along `Y = -1.50 m` flowing `-X`; `yam_qc_` (`[1.68, -2.08, 0.72]`), `yam_pack_` (`[0.55, -2.08, 0.72]`), `yam_pallet_` (`[-0.36, -2.08, 0.72]`) are **Universal Robots UR5e + Robotiq 2F-85**.
+  - **Station 6A (Cold-Storage Dock):** Table `(-3.25, -1.65)`.
+  - **Station 6B (Wash Bay):** `so101_wash_` (Panda) at `[2.48, 2.28, 0.64]`, wash rollers along `Y = +1.70 m`.
+  - *(Note: internal prefix keys `so101_*`, `wxai_*`, `yam_*` are preserved for backward compatibility across `FarmController` state machines even though the attached Menagerie robots are now `5× Franka Emika Panda` and `3× UR5e + Robotiq 2F-85`.)*
+- **Grand Biodome & Perimeter Wings (`R_x = 16.5 m`, `R_y = 14.0 m`, `z_base = 3.20 m`, `z_apex = 11.40 m`):**
+  - Keep decorative props outside `X ∈ [-4.6, +4.4], Y ∈ [-3.0, +3.0]` so the robotics sanctuary remains uncluttered.
+  - North 5-Tier Grow Racks sit at `Y = 5.45 m`; NW Micropropagation Glass Lab at `(-8.20, 6.85)`; NE Mushroom Chamber at `(6.25, 7.65)` & Operator Command Deck at `(1.45..3.25, 7.75)`; West Cold-Chain Warehouse & Fertigation Wing at `X ∈ [-11.5, -5.4]`; East Botanical Showcase Wing at `X ∈ [+5.9, +10.5]`; 3D Gerstner Water Canal sweeps along ellipse `(rx=12.6, ry=9.0, cy=0.20)`.
+
+---
+
+## 3. Critical MuJoCo & Rendering Gotchas
+
+- **`spec.compiler.degree = False`:** Always keep this set at the top of `build_farm_spec()`; MjSpec otherwise compiles radian hinge limits (clamshell lids, vine calyx prongs, G1 yaw) as degrees.
+- **Overhead Glass Dome + Directional Shadows:** `biodome_glass_shell` covers the sky overhead. In MuJoCo OpenGL shadow mapping, translucent meshes still cast opaque shadows—keep `castshadow=False` on `sun_key` so sunlight streams cleanly through the glass dome and station vision cameras stay properly illuminated.
+- **Multi-Robot Mesh Name Collisions:** `franka_fr3_duo/assets/` and `franka_emika_panda/assets/` share filenames like `link0_0.obj`. Always run `_apply_robot_mesh_opt(sub, robot_dir)` *before* `parent.attach(sub)` so paths are keyed by `<robot_dir>/<filename>` and deduplicated by `os.path.abspath(mesh.file)`.
+- **Static Batching Cache (`bake_static_batches.py`):** Fingerprints static visual geoms and caches merged `.obj` batches under `assets/baked_static_batches/` (gitignored). If you change static geom transforms or materials, the fingerprint auto-updates and re-bakes cleanly on next compile. Always keep `mesh.maxhullvert = 12` on visual-only batches so `qhull` compiles in milliseconds.
+- **macOS OpenGL Depth Precision:** `vision.py` uses exact RGB ray-plane intersection (`ray_plane_world` for horizontal tables/belts, `ray_yplane_world` for vertical vine trellises at `y = 1.86` and `y = -1.82`) instead of depth unprojection, avoiding macOS Classic OpenGL `ARB_clip_control` depth quantization issues.
+- **Panda vs. Robotiq Gripper Polarity:**
+  - Franka Emika Panda `actuator8`: `255.0 = open`, `0.0 = closed`.
+  - Robotiq 2F-85 `fingers_actuator`: `0.0 = open`, `210–220 = closed`.
+
+---
+
+## 4. Common Extension Workflows
+
+### Adding a New NVIDIA SimReady Asset
+1. Append `(asset_id, gltf_ratio, center_mode, target_height_m, max_verts_per_part, keep_nrm_rgh)` to `CURATED_ASSETS` in `import_simready_assets.py`.
+2. Run `python import_simready_assets.py` (downloads from `codepawl/simready-glb`, decodes `EXT_meshopt_compression` via `@gltf-transform/cli`, merges same-material parts, applies UV-preserving voxel decimation, rotates Y-up → Z-up, and updates `assets/simready/catalog.json`).
+3. Call `_place_simready_asset(world, sr_cat, asset_id, instance_name, (x, y, z), yaw_rad=...)` inside `_add_living_with_the_land_biodome()` in `facility_spec.py`.
+
+### Modifying Lighting or Produce Textures
+Whenever lighting or fruit textures change, run a quick vision sanity check across all 6 stations (`scan_prop_qc`, `scan_nft_table`, `scan_crop_care`, `scan_selective_harvest`, `scan_conveyor_zone`, `scan_wash_bay` in `vision.py`) and confirm `verify_stations.py` passes with zero NaNs and `RTF >= 1.5x`.
+
+### Verifying MuJoCo Studio Live Stream
+After editing `facility_spec.py`, `sim_plugin.py`, or `viewer_plugin.py`:
+1. Check `GET http://127.0.0.1:<control_port>/_studio/status` reports `"ok": true` for `scene`, `sim_plugin`, and `viewer_plugin`.
+2. Check `GET http://127.0.0.1:8080/model` returns HTTP 200 and remains lightweight (`< 120 MB` / fast download).
+3. Visually inspect rendered camera views (`cam_overview`, `cam_pavilion_hero`, `cam_water_canal`, `cam_aisle`) before finalizing.

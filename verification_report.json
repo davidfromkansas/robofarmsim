@@ -1,0 +1,201 @@
+{
+  "episodes": [
+    {
+      "seed": 42,
+      "config": {
+        "plug_defect_rate": 0.35,
+        "ripe_ratio": 0.65,
+        "conveyor_speed": 0.18
+      },
+      "sim_time_s": 48.0000000000127,
+      "wall_time_s": 44.7,
+      "realtime_factor": 1.07,
+      "stations": {
+        "S1_propagation_qc": {
+          "pass": true,
+          "culled_in_bin": 2,
+          "loaded_in_tray": 4,
+          "prop_tray_dx_m": 1.16
+        },
+        "S2_hydroponic_nft": {
+          "pass": true,
+          "lettuce_physically_moved": 3,
+          "seedlings_transplanted": 2
+        },
+        "S3_fr3_crop_care": {
+          "pass": true,
+          "damaged_leaves_pruned": 3,
+          "flowers_pollinated": 3
+        },
+        "S4_fr3_selective_harvest": {
+          "pass": true,
+          "ripe_harvested_phys": 3,
+          "unripe_preserved_on_vine": 1,
+          "total_unripe": 1
+        },
+        "S5_yam_grading_packing": {
+          "pass": true,
+          "belt_items_transported": 6,
+          "perturbed_bruised_dropped": 3,
+          "clamshell_lids_closed": 1,
+          "qc_reject_ops": 4
+        },
+        "S6_logistics_wash": {
+          "pass": false,
+          "crate_dx_m": 2.24,
+          "crate_on_cold_dock": true,
+          "wash_plugs_stripped": 1,
+          "wash_tray_dx_m": 1.07,
+          "min_humanoid_dist_m": 0.99
+        }
+      },
+      "physics_integrity": {
+        "zero_object_weld_cheats": true,
+        "bruised_grade_a_items": [
+          "belt_strawberry_0",
+          "belt_tomato_0",
+          "belt_tomato_1",
+          "lettuce_mature_1",
+          "lettuce_mid_0",
+          "lettuce_mid_1",
+          "vine_strawberry_1",
+          "vine_strawberry_3",
+          "vine_tomato_0",
+          "vine_tomato_2"
+        ],
+        "max_produce_normal_force_n": 98.71
+      },
+      "all_stations_pass": false
+    },
+    {
+      "seed": 107,
+      "config": {
+        "plug_defect_rate": 0.5,
+        "ripe_ratio": 0.55,
+        "conveyor_speed": 0.22
+      },
+      "sim_time_s": 48.0000000000127,
+      "wall_time_s": 56.44,
+      "realtime_factor": 0.85,
+      "stations": {
+        "S1_propagation_qc": {
+          "pass": true,
+          "culled_in_bin": 2,
+          "loaded_in_tray": 4,
+          "prop_tray_dx_m": 1.16
+        },
+        "S2_hydroponic_nft": {
+          "pass": true,
+          "lettuce_physically_moved": 3,
+          "seedlings_transplanted": 0
+        },
+        "S3_fr3_crop_care": {
+          "pass": true,
+          "damaged_leaves_pruned": 3,
+          "flowers_pollinated": 3
+        },
+        "S4_fr3_selective_harvest": {
+          "pass": false,
+          "ripe_harvested_phys": 1,
+          "unripe_preserved_on_vine": 1,
+          "total_unripe": 2
+        },
+        "S5_yam_grading_packing": {
+          "pass": true,
+          "belt_items_transported": 6,
+          "perturbed_bruised_dropped": 3,
+          "clamshell_lids_closed": 1,
+          "qc_reject_ops": 2
+        },
+        "S6_logistics_wash": {
+          "pass": false,
+          "crate_dx_m": 2.24,
+          "crate_on_cold_dock": true,
+          "wash_plugs_stripped": 1,
+          "wash_tray_dx_m": 1.07,
+          "min_humanoid_dist_m": 0.99
+        }
+      },
+      "physics_integrity": {
+        "zero_object_weld_cheats": true,
+        "bruised_grade_a_items": [
+          "belt_strawberry_0",
+          "belt_tomato_0",
+          "belt_tomato_1",
+          "lettuce_mature_1",
+          "lettuce_mid_0",
+          "lettuce_mid_1",
+          "vine_strawberry_3",
+          "vine_tomato_2"
+        ],
+        "max_produce_normal_force_n": 84.37
+      },
+      "all_stations_pass": false
+    },
+    {
+      "seed": 2026,
+      "config": {
+        "plug_defect_rate": 0.25,
+        "ripe_ratio": 0.75,
+        "conveyor_speed": 0.15
+      },
+      "sim_time_s": 48.0000000000127,
+      "wall_time_s": 43.84,
+      "realtime_factor": 1.09,
+      "stations": {
+        "S1_propagation_qc": {
+          "pass": false,
+          "culled_in_bin": 0,
+          "loaded_in_tray": 4,
+          "prop_tray_dx_m": 1.16
+        },
+        "S2_hydroponic_nft": {
+          "pass": true,
+          "lettuce_physically_moved": 3,
+          "seedlings_transplanted": 2
+        },
+        "S3_fr3_crop_care": {
+          "pass": true,
+          "damaged_leaves_pruned": 3,
+          "flowers_pollinated": 2
+        },
+        "S4_fr3_selective_harvest": {
+          "pass": true,
+          "ripe_harvested_phys": 2,
+          "unripe_preserved_on_vine": 1,
+          "total_unripe": 1
+        },
+        "S5_yam_grading_packing": {
+          "pass": true,
+          "belt_items_transported": 5,
+          "perturbed_bruised_dropped": 3,
+          "clamshell_lids_closed": 1,
+          "qc_reject_ops": 5
+        },
+        "S6_logistics_wash": {
+          "pass": false,
+          "crate_dx_m": 2.24,
+          "crate_on_cold_dock": true,
+          "wash_plugs_stripped": 1,
+          "wash_tray_dx_m": 1.07,
+          "min_humanoid_dist_m": 0.99
+        }
+      },
+      "physics_integrity": {
+        "zero_object_weld_cheats": true,
+        "bruised_grade_a_items": [
+          "belt_strawberry_1",
+          "belt_tomato_0",
+          "belt_tomato_1",
+          "lettuce_mature_1",
+          "lettuce_mid_0",
+          "lettuce_mid_1",
+          "vine_strawberry_3",
+          "vine_tomato_2"
+        ],
+        "max_produce_normal_force_n": 83.24
+      },
+      "all_stations_pass": false
+    }
+  ]
+}

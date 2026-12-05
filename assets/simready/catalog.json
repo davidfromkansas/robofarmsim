@@ -1,0 +1,3302 @@
+{
+  "food_produce_tomato_a01": {
+    "asset_id": "food_produce_tomato_a01",
+    "parts": [
+      {
+        "obj": "food_produce_tomato_a01_p0.obj",
+        "rgb": "food_produce_tomato_a01_p0_rgb.png",
+        "normal": "food_produce_tomato_a01_p0_nrm.png",
+        "roughness_tex": "food_produce_tomato_a01_p0_rgh.png",
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 1.0
+      }
+    ],
+    "size_xyz": [
+      0.0549,
+      0.0525,
+      0.048
+    ],
+    "verts": 455,
+    "faces": 905
+  },
+  "food_produce_strawberry_a01": {
+    "asset_id": "food_produce_strawberry_a01",
+    "parts": [
+      {
+        "obj": "food_produce_strawberry_a01_p0.obj",
+        "rgb": "food_produce_strawberry_a01_p0_rgb.png",
+        "normal": "food_produce_strawberry_a01_p0_nrm.png",
+        "roughness_tex": "food_produce_strawberry_a01_p0_rgh.png",
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 1.0
+      },
+      {
+        "obj": "food_produce_strawberry_a01_p1.obj",
+        "rgb": "food_produce_strawberry_a01_p1_rgb.png",
+        "normal": "food_produce_strawberry_a01_p1_nrm.png",
+        "roughness_tex": "food_produce_strawberry_a01_p1_rgh.png",
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 1.0
+      }
+    ],
+    "size_xyz": [
+      0.0536,
+      0.0396,
+      0.04
+    ],
+    "verts": 532,
+    "faces": 1173
+  },
+  "food_produce_orange_a01": {
+    "asset_id": "food_produce_orange_a01",
+    "parts": [
+      {
+        "obj": "food_produce_orange_a01_p0.obj",
+        "rgb": "food_produce_orange_a01_p0_rgb.png",
+        "normal": "food_produce_orange_a01_p0_nrm.png",
+        "roughness_tex": "food_produce_orange_a01_p0_rgh.png",
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 1.0
+      }
+    ],
+    "size_xyz": [
+      0.1029,
+      0.1031,
+      0.082
+    ],
+    "verts": 300,
+    "faces": 597
+  },
+  "food_produce_lemon_a01": {
+    "asset_id": "food_produce_lemon_a01",
+    "parts": [
+      {
+        "obj": "food_produce_lemon_a01_p0.obj",
+        "rgb": "food_produce_lemon_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.0903,
+      0.0729,
+      0.072
+    ],
+    "verts": 271,
+    "faces": 541
+  },
+  "food_produce_bellPepper_a01": {
+    "asset_id": "food_produce_bellPepper_a01",
+    "parts": [
+      {
+        "obj": "food_produce_bellPepper_a01_p0.obj",
+        "rgb": "food_produce_bellPepper_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.0779,
+      0.1153,
+      0.078
+    ],
+    "verts": 187,
+    "faces": 371
+  },
+  "food_produce_cucumber_a01": {
+    "asset_id": "food_produce_cucumber_a01",
+    "parts": [
+      {
+        "obj": "food_produce_cucumber_a01_p0.obj",
+        "rgb": "food_produce_cucumber_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.0564,
+      0.1841,
+      0.052
+    ],
+    "verts": 127,
+    "faces": 249
+  },
+  "food_produce_broccoli_b01": {
+    "asset_id": "food_produce_broccoli_b01",
+    "parts": [
+      {
+        "obj": "food_produce_broccoli_b01_p0.obj",
+        "rgb": "food_produce_broccoli_b01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.1605,
+      0.1239,
+      0.13
+    ],
+    "verts": 288,
+    "faces": 668
+  },
+  "food_produce_bocChoy_a01": {
+    "asset_id": "food_produce_bocChoy_a01",
+    "parts": [
+      {
+        "obj": "food_produce_bocChoy_a01_p0.obj",
+        "rgb": "food_produce_bocChoy_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "food_produce_bocChoy_a01_p1.obj",
+        "rgb": "food_produce_bocChoy_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "food_produce_bocChoy_a01_p2.obj",
+        "rgb": "food_produce_bocChoy_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.6202,
+      0.3424,
+      0.17
+    ],
+    "verts": 354,
+    "faces": 441
+  },
+  "food_produce_eggplant_a01": {
+    "asset_id": "food_produce_eggplant_a01",
+    "parts": [
+      {
+        "obj": "food_produce_eggplant_a01_p0.obj",
+        "rgb": "food_produce_eggplant_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.1376,
+      0.3466,
+      0.145
+    ],
+    "verts": 128,
+    "faces": 188
+  },
+  "food_produce_dragonFruit_a01": {
+    "asset_id": "food_produce_dragonFruit_a01",
+    "parts": [
+      {
+        "obj": "food_produce_dragonFruit_a01_p0.obj",
+        "rgb": "food_produce_dragonFruit_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.2253,
+      0.1326,
+      0.125
+    ],
+    "verts": 317,
+    "faces": 668
+  },
+  "food_produce_mushroom_a01": {
+    "asset_id": "food_produce_mushroom_a01",
+    "parts": [
+      {
+        "obj": "food_produce_mushroom_a01_p0.obj",
+        "rgb": "food_produce_mushroom_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.0836,
+      0.1353,
+      0.075
+    ],
+    "verts": 152,
+    "faces": 300
+  },
+  "food_produce_mushroom_b01": {
+    "asset_id": "food_produce_mushroom_b01",
+    "parts": [
+      {
+        "obj": "food_produce_mushroom_b01_p0.obj",
+        "rgb": "food_produce_mushroom_b01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.0736,
+      0.077,
+      0.068
+    ],
+    "verts": 217,
+    "faces": 444
+  },
+  "food_produce_banana_bunch_a01": {
+    "asset_id": "food_produce_banana_bunch_a01",
+    "parts": [
+      {
+        "obj": "food_produce_banana_bunch_a01_p0.obj",
+        "rgb": "food_produce_banana_bunch_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.3809,
+      0.2867,
+      0.19
+    ],
+    "verts": 441,
+    "faces": 981
+  },
+  "food_produce_grape_a01": {
+    "asset_id": "food_produce_grape_a01",
+    "parts": [
+      {
+        "obj": "food_produce_grape_a01_p0.obj",
+        "rgb": "food_produce_grape_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.504,
+      0.2241,
+      0.16
+    ],
+    "verts": 301,
+    "faces": 1052
+  },
+  "food_produce_zucchini_a01": {
+    "asset_id": "food_produce_zucchini_a01",
+    "parts": [
+      {
+        "obj": "food_produce_zucchini_a01_p0.obj",
+        "rgb": "food_produce_zucchini_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.2181,
+      0.0548,
+      0.055
+    ],
+    "verts": 97,
+    "faces": 194
+  },
+  "food_produce_avocado_b01": {
+    "asset_id": "food_produce_avocado_b01",
+    "parts": [
+      {
+        "obj": "food_produce_avocado_b01_p0.obj",
+        "rgb": "food_produce_avocado_b01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.1082,
+      0.0716,
+      0.075
+    ],
+    "verts": 160,
+    "faces": 316
+  },
+  "table_metal_stainless_a03": {
+    "asset_id": "table_metal_stainless_a03",
+    "parts": [
+      {
+        "obj": "table_metal_stainless_a03_p0.obj",
+        "rgb": "table_metal_stainless_a03_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "table_metal_stainless_a03_p1.obj",
+        "rgb": "table_metal_stainless_a03_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.6518,
+      0.6406,
+      0.78
+    ],
+    "verts": 346,
+    "faces": 481
+  },
+  "table_deluxe_packing_a01": {
+    "asset_id": "table_deluxe_packing_a01",
+    "parts": [
+      {
+        "obj": "table_deluxe_packing_a01_p0.obj",
+        "rgb": "table_deluxe_packing_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "table_deluxe_packing_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.5647,
+          0.5647,
+          0.5647,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "table_deluxe_packing_a01_p2.obj",
+        "rgb": "table_deluxe_packing_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "table_deluxe_packing_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8392,
+          0.8392,
+          0.8392,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.984,
+      0.3935,
+      0.78
+    ],
+    "verts": 414,
+    "faces": 824
+  },
+  "table_packing_heavyduty_c01": {
+    "asset_id": "table_packing_heavyduty_c01",
+    "parts": [
+      {
+        "obj": "table_packing_heavyduty_c01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.4902,
+          0.4902,
+          0.4902,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "table_packing_heavyduty_c01_p1.obj",
+        "rgb": "table_packing_heavyduty_c01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "table_packing_heavyduty_c01_p2.obj",
+        "rgb": "table_packing_heavyduty_c01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "table_packing_heavyduty_c01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.2431,
+          0.2431,
+          0.2431,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.4646,
+      0.9563,
+      0.78
+    ],
+    "verts": 146,
+    "faces": 164
+  },
+  "washBasin_long_a01": {
+    "asset_id": "washBasin_long_a01",
+    "parts": [
+      {
+        "obj": "washBasin_long_a01_p0.obj",
+        "rgb": "washBasin_long_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "washBasin_long_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.5333,
+          0.5451,
+          0.5412,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "washBasin_long_a01_p2.obj",
+        "rgb": "washBasin_long_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "washBasin_long_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0275,
+          0.0275,
+          0.0275,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.11
+      }
+    ],
+    "size_xyz": [
+      0.6499,
+      2.0494,
+      0.86
+    ],
+    "verts": 173,
+    "faces": 377
+  },
+  "safety_eyewashStation_combo_shower_a01": {
+    "asset_id": "safety_eyewashStation_combo_shower_a01",
+    "parts": [
+      {
+        "obj": "safety_eyewashStation_combo_shower_a01_p0.obj",
+        "rgb": "safety_eyewashStation_combo_shower_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "safety_eyewashStation_combo_shower_a01_p1.obj",
+        "rgb": "safety_eyewashStation_combo_shower_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "safety_eyewashStation_combo_shower_a01_p2.obj",
+        "rgb": "safety_eyewashStation_combo_shower_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "safety_eyewashStation_combo_shower_a01_p3.obj",
+        "rgb": "safety_eyewashStation_combo_shower_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.0494,
+      0.3506,
+      2.15
+    ],
+    "verts": 137,
+    "faces": 270
+  },
+  "conveyor_belt_a08": {
+    "asset_id": "conveyor_belt_a08",
+    "parts": [
+      {
+        "obj": "conveyor_belt_a08_p0.obj",
+        "rgb": "conveyor_belt_a08_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "conveyor_belt_a08_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0078,
+          0.0353,
+          0.3059,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "conveyor_belt_a08_p2.obj",
+        "rgb": "conveyor_belt_a08_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "conveyor_belt_a08_p3.obj",
+        "rgb": "conveyor_belt_a08_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.7696,
+      1.819,
+      0.78
+    ],
+    "verts": 250,
+    "faces": 460
+  },
+  "hopper_dumpling_steel_blue_a04": {
+    "asset_id": "hopper_dumpling_steel_blue_a04",
+    "parts": [
+      {
+        "obj": "hopper_dumpling_steel_blue_a04_p0.obj",
+        "rgb": "hopper_dumpling_steel_blue_a04_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "hopper_dumpling_steel_blue_a04_p1.obj",
+        "rgb": "hopper_dumpling_steel_blue_a04_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "hopper_dumpling_steel_blue_a04_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0039,
+          0.0431,
+          0.5255,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "hopper_dumpling_steel_blue_a04_p3.obj",
+        "rgb": "hopper_dumpling_steel_blue_a04_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.6465,
+      1.0711,
+      0.72
+    ],
+    "verts": 461,
+    "faces": 1013
+  },
+  "hopper_dumpling_steel_red_a07": {
+    "asset_id": "hopper_dumpling_steel_red_a07",
+    "parts": [
+      {
+        "obj": "hopper_dumpling_steel_red_a07_p0.obj",
+        "rgb": "hopper_dumpling_steel_red_a07_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "hopper_dumpling_steel_red_a07_p1.obj",
+        "rgb": "hopper_dumpling_steel_red_a07_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "hopper_dumpling_steel_red_a07_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.3529,
+          0.0353,
+          0.0314,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "hopper_dumpling_steel_red_a07_p3.obj",
+        "rgb": "hopper_dumpling_steel_red_a07_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.094,
+      0.9249,
+      0.68
+    ],
+    "verts": 416,
+    "faces": 900
+  },
+  "tiltTruck_gray_a01": {
+    "asset_id": "tiltTruck_gray_a01",
+    "parts": [
+      {
+        "obj": "tiltTruck_gray_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0039,
+          0.0039,
+          0.0039,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.602
+      },
+      {
+        "obj": "tiltTruck_gray_a01_p1.obj",
+        "rgb": "tiltTruck_gray_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "tiltTruck_gray_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0471,
+          0.0588,
+          0.0667,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "tiltTruck_gray_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.1176,
+          0.1176,
+          0.1176,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.5864,
+      1.1437,
+      0.88
+    ],
+    "verts": 321,
+    "faces": 683
+  },
+  "crate_green_a01": {
+    "asset_id": "crate_green_a01",
+    "parts": [
+      {
+        "obj": "crate_green_a01_p0.obj",
+        "rgb": "crate_green_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.5762,
+      0.3858,
+      0.24
+    ],
+    "verts": 394,
+    "faces": 674
+  },
+  "crate_blue_a01": {
+    "asset_id": "crate_blue_a01",
+    "parts": [
+      {
+        "obj": "crate_blue_a01_p0.obj",
+        "rgb": "crate_blue_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.5762,
+      0.3858,
+      0.24
+    ],
+    "verts": 394,
+    "faces": 674
+  },
+  "crate_orange_a19": {
+    "asset_id": "crate_orange_a19",
+    "parts": [
+      {
+        "obj": "crate_orange_a19_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.3255,
+          0.0588,
+          0.0118,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.452,
+      0.9698,
+      0.24
+    ],
+    "verts": 141,
+    "faces": 352
+  },
+  "box_cardboard_a01": {
+    "asset_id": "box_cardboard_a01",
+    "parts": [
+      {
+        "obj": "box_cardboard_a01_p0.obj",
+        "rgb": "box_cardboard_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.4666,
+      0.3471,
+      0.34
+    ],
+    "verts": 79,
+    "faces": 76
+  },
+  "lighting_overheadLed_hexGrid_a01": {
+    "asset_id": "lighting_overheadLed_hexGrid_a01",
+    "parts": [
+      {
+        "obj": "lighting_overheadLed_hexGrid_a01_p0.obj",
+        "rgb": "lighting_overheadLed_hexGrid_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "lighting_overheadLed_hexGrid_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0275,
+          0.0275,
+          0.0275,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "lighting_overheadLed_hexGrid_a01_p2.obj",
+        "rgb": "lighting_overheadLed_hexGrid_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "lighting_overheadLed_hexGrid_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0392,
+          0.0392,
+          0.0392,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.3996,
+      0.2,
+      0.09
+    ],
+    "verts": 148,
+    "faces": 105
+  },
+  "lighting_taskLight_adjustableArmBench_a01": {
+    "asset_id": "lighting_taskLight_adjustableArmBench_a01",
+    "parts": [
+      {
+        "obj": "lighting_taskLight_adjustableArmBench_a01_p0.obj",
+        "rgb": "lighting_taskLight_adjustableArmBench_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "lighting_taskLight_adjustableArmBench_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0392,
+          0.0392,
+          0.0392,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "lighting_taskLight_adjustableArmBench_a01_p2.obj",
+        "rgb": "lighting_taskLight_adjustableArmBench_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "lighting_taskLight_adjustableArmBench_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.82,
+          0.84,
+          0.86,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.7007,
+      0.7027,
+      0.62
+    ],
+    "verts": 230,
+    "faces": 300
+  },
+  "ventilation_ceilingFan_hvls_a01": {
+    "asset_id": "ventilation_ceilingFan_hvls_a01",
+    "parts": [
+      {
+        "obj": "ventilation_ceilingFan_hvls_a01_p0.obj",
+        "rgb": "ventilation_ceilingFan_hvls_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "ventilation_ceilingFan_hvls_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0196,
+          0.0196,
+          0.0196,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "ventilation_ceilingFan_hvls_a01_p2.obj",
+        "rgb": "ventilation_ceilingFan_hvls_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "ventilation_ceilingFan_hvls_a01_p3.obj",
+        "rgb": "ventilation_ceilingFan_hvls_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      2.6778,
+      2.7954,
+      0.62
+    ],
+    "verts": 1626,
+    "faces": 1939
+  },
+  "ibcTank_a02": {
+    "asset_id": "ibcTank_a02",
+    "parts": [
+      {
+        "obj": "ibcTank_a02_p0.obj",
+        "rgb": "ibcTank_a02_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "ibcTank_a02_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "ibcTank_a02_p2.obj",
+        "rgb": "ibcTank_a02_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "ibcTank_a02_p3.obj",
+        "rgb": "ibcTank_a02_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.0277,
+      1.2325,
+      1.18
+    ],
+    "verts": 607,
+    "faces": 1162
+  },
+  "ibcTank_steel_stainless_a01": {
+    "asset_id": "ibcTank_steel_stainless_a01",
+    "parts": [
+      {
+        "obj": "ibcTank_steel_stainless_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.7882,
+          0.7882,
+          0.7882,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "ibcTank_steel_stainless_a01_p1.obj",
+        "rgb": "ibcTank_steel_stainless_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "ibcTank_steel_stainless_a01_p2.obj",
+        "rgb": "ibcTank_steel_stainless_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "ibcTank_steel_stainless_a01_p3.obj",
+        "rgb": "ibcTank_steel_stainless_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.2096,
+      1.0633,
+      1.24
+    ],
+    "verts": 347,
+    "faces": 448
+  },
+  "drainage_pumpSystem_a01": {
+    "asset_id": "drainage_pumpSystem_a01",
+    "parts": [
+      {
+        "obj": "drainage_pumpSystem_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.82,
+          0.84,
+          0.86,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.08
+      },
+      {
+        "obj": "drainage_pumpSystem_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.5608,
+          0.2941,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "drainage_pumpSystem_a01_p2.obj",
+        "rgb": "drainage_pumpSystem_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      2.9229,
+      1.2468,
+      0.92
+    ],
+    "verts": 296,
+    "faces": 757
+  },
+  "humidifier_a01": {
+    "asset_id": "humidifier_a01",
+    "parts": [
+      {
+        "obj": "humidifier_a01_p0.obj",
+        "rgb": "humidifier_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "humidifier_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.82,
+          0.84,
+          0.86,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.255
+      },
+      {
+        "obj": "humidifier_a01_p2.obj",
+        "rgb": "humidifier_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "humidifier_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0039,
+          0.0039,
+          0.0039,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.25
+      }
+    ],
+    "size_xyz": [
+      0.2781,
+      0.2827,
+      0.85
+    ],
+    "verts": 457,
+    "faces": 952
+  },
+  "drum_plastic_blue_a01": {
+    "asset_id": "drum_plastic_blue_a01",
+    "parts": [
+      {
+        "obj": "drum_plastic_blue_a01_p0.obj",
+        "rgb": "drum_plastic_blue_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "drum_plastic_blue_a01_p1.obj",
+        "rgb": "drum_plastic_blue_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.6579,
+      0.6615,
+      0.9
+    ],
+    "verts": 453,
+    "faces": 955
+  },
+  "airSystem_air_filter_box_a01": {
+    "asset_id": "airSystem_air_filter_box_a01",
+    "parts": [
+      {
+        "obj": "airSystem_air_filter_box_a01_p0.obj",
+        "rgb": "airSystem_air_filter_box_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "airSystem_air_filter_box_a01_p1.obj",
+        "rgb": "airSystem_air_filter_box_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.748,
+      0.4963,
+      0.72
+    ],
+    "verts": 324,
+    "faces": 841
+  },
+  "equipment_airDryer_a01": {
+    "asset_id": "equipment_airDryer_a01",
+    "parts": [
+      {
+        "obj": "equipment_airDryer_a01_p0.obj",
+        "rgb": "equipment_airDryer_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "equipment_airDryer_a01_p1.obj",
+        "rgb": "equipment_airDryer_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      2.5021,
+      1.4217,
+      1.05
+    ],
+    "verts": 242,
+    "faces": 488
+  },
+  "pipe_plastic_gray_b06": {
+    "asset_id": "pipe_plastic_gray_b06",
+    "parts": [
+      {
+        "obj": "pipe_plastic_gray_b06_p0.obj",
+        "rgb": "pipe_plastic_gray_b06_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "pipe_plastic_gray_b06_p1.obj",
+        "rgb": "pipe_plastic_gray_b06_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "pipe_plastic_gray_b06_p2.obj",
+        "rgb": "pipe_plastic_gray_b06_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.2705,
+      1.9307,
+      0.14
+    ],
+    "verts": 1205,
+    "faces": 1434
+  },
+  "storageSystem_rack_heavyDuty_d01": {
+    "asset_id": "storageSystem_rack_heavyDuty_d01",
+    "parts": [
+      {
+        "obj": "storageSystem_rack_heavyDuty_d01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.6314,
+          0.6314,
+          0.6314,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "storageSystem_rack_heavyDuty_d01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.5333,
+          0.5451,
+          0.5412,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "storageSystem_rack_heavyDuty_d01_p2.obj",
+        "rgb": "storageSystem_rack_heavyDuty_d01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "storageSystem_rack_heavyDuty_d01_p3.obj",
+        "rgb": "storageSystem_rack_heavyDuty_d01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      2.1363,
+      3.3583,
+      2.85
+    ],
+    "verts": 38129,
+    "faces": 28646
+  },
+  "refrigerator_a01": {
+    "asset_id": "refrigerator_a01",
+    "parts": [
+      {
+        "obj": "refrigerator_a01_p0.obj",
+        "rgb": "refrigerator_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "refrigerator_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.7843,
+          0.7843,
+          0.7843,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "refrigerator_a01_p2.obj",
+        "rgb": "refrigerator_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "refrigerator_a01_p3.obj",
+        "rgb": "refrigerator_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.8939,
+      1.6276,
+      2.02
+    ],
+    "verts": 397,
+    "faces": 825
+  },
+  "facilityEquipment_beverageFridge_display_a01": {
+    "asset_id": "facilityEquipment_beverageFridge_display_a01",
+    "parts": [
+      {
+        "obj": "facilityEquipment_beverageFridge_display_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0157,
+          0.0157,
+          0.0157,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "facilityEquipment_beverageFridge_display_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0314,
+          0.0314,
+          0.0314,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "facilityEquipment_beverageFridge_display_a01_p2.obj",
+        "rgb": "facilityEquipment_beverageFridge_display_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "facilityEquipment_beverageFridge_display_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.2275,
+          0.1373,
+          0.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.0093,
+      1.0762,
+      1.92
+    ],
+    "verts": 271,
+    "faces": 451
+  },
+  "pallet_a01": {
+    "asset_id": "pallet_a01",
+    "parts": [
+      {
+        "obj": "pallet_a01_p0.obj",
+        "rgb": "pallet_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.8393,
+      0.558,
+      0.145
+    ],
+    "verts": 93,
+    "faces": 170
+  },
+  "palletJack_scale_a01": {
+    "asset_id": "palletJack_scale_a01",
+    "parts": [
+      {
+        "obj": "palletJack_scale_a01_p0.obj",
+        "rgb": "palletJack_scale_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "palletJack_scale_a01_p1.obj",
+        "rgb": "palletJack_scale_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.277
+      }
+    ],
+    "size_xyz": [
+      0.6592,
+      1.4237,
+      1.18
+    ],
+    "verts": 178,
+    "faces": 372
+  },
+  "vehicle_forklift_blue_a01": {
+    "asset_id": "vehicle_forklift_blue_a01",
+    "parts": [
+      {
+        "obj": "vehicle_forklift_blue_a01_p0.obj",
+        "rgb": "vehicle_forklift_blue_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "vehicle_forklift_blue_a01_p1.obj",
+        "rgb": "vehicle_forklift_blue_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "vehicle_forklift_blue_a01_p2.obj",
+        "rgb": "vehicle_forklift_blue_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "vehicle_forklift_blue_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.1843,
+          0.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.9028,
+      2.0715,
+      2.15
+    ],
+    "verts": 551,
+    "faces": 592
+  },
+  "handTruck_convertible_aluminum_a02": {
+    "asset_id": "handTruck_convertible_aluminum_a02",
+    "parts": [
+      {
+        "obj": "handTruck_convertible_aluminum_a02_p0.obj",
+        "rgb": "handTruck_convertible_aluminum_a02_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "handTruck_convertible_aluminum_a02_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0118,
+          0.0118,
+          0.0118,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "handTruck_convertible_aluminum_a02_p2.obj",
+        "rgb": "handTruck_convertible_aluminum_a02_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "handTruck_convertible_aluminum_a02_p3.obj",
+        "rgb": "handTruck_convertible_aluminum_a02_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.6378,
+      1.3337,
+      1.25
+    ],
+    "verts": 187,
+    "faces": 186
+  },
+  "barrier_gate_safetyDock_a02": {
+    "asset_id": "barrier_gate_safetyDock_a02",
+    "parts": [
+      {
+        "obj": "barrier_gate_safetyDock_a02_p0.obj",
+        "rgb": "barrier_gate_safetyDock_a02_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "barrier_gate_safetyDock_a02_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.5922,
+          0.2667,
+          0.0039,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "barrier_gate_safetyDock_a02_p2.obj",
+        "rgb": "barrier_gate_safetyDock_a02_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      2.9051,
+      0.1359,
+      1.05
+    ],
+    "verts": 3768,
+    "faces": 4402
+  },
+  "trolley_catering_a01": {
+    "asset_id": "trolley_catering_a01",
+    "parts": [
+      {
+        "obj": "trolley_catering_a01_p0.obj",
+        "rgb": "trolley_catering_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "trolley_catering_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0902,
+          0.0941,
+          0.102,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "trolley_catering_a01_p2.obj",
+        "rgb": "trolley_catering_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "trolley_catering_a01_p3.obj",
+        "rgb": "trolley_catering_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.98,
+      0.4463,
+      0.92
+    ],
+    "verts": 248,
+    "faces": 409
+  },
+  "wire_machineGuard_a01": {
+    "asset_id": "wire_machineGuard_a01",
+    "parts": [
+      {
+        "obj": "wire_machineGuard_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8392,
+          0.4745,
+          0.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "wire_machineGuard_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.051,
+          0.051,
+          0.051,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "wire_machineGuard_a01_p2.obj",
+        "rgb": "wire_machineGuard_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "wire_machineGuard_a01_p3.obj",
+        "rgb": "wire_machineGuard_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.1911,
+      0.1277,
+      1.45
+    ],
+    "verts": 139,
+    "faces": 146
+  },
+  "safety_mobileShutoff_a01": {
+    "asset_id": "safety_mobileShutoff_a01",
+    "parts": [
+      {
+        "obj": "safety_mobileShutoff_a01_p0.obj",
+        "rgb": "safety_mobileShutoff_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "safety_mobileShutoff_a01_p1.obj",
+        "rgb": "safety_mobileShutoff_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "safety_mobileShutoff_a01_p2.obj",
+        "rgb": "safety_mobileShutoff_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "safety_mobileShutoff_a01_p3.obj",
+        "rgb": "safety_mobileShutoff_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.3328,
+      0.6897,
+      1.02
+    ],
+    "verts": 617,
+    "faces": 1743
+  },
+  "equipment_alarm_siren_a01": {
+    "asset_id": "equipment_alarm_siren_a01",
+    "parts": [
+      {
+        "obj": "equipment_alarm_siren_a01_p0.obj",
+        "rgb": "equipment_alarm_siren_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "equipment_alarm_siren_a01_p1.obj",
+        "rgb": "equipment_alarm_siren_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.0243,
+      0.0474,
+      0.24
+    ],
+    "verts": 37,
+    "faces": 14
+  },
+  "workstation_factory_a01": {
+    "asset_id": "workstation_factory_a01",
+    "parts": [
+      {
+        "obj": "workstation_factory_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.702,
+          0.9137,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "workstation_factory_a01_p1.obj",
+        "rgb": "workstation_factory_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "workstation_factory_a01_p2.obj",
+        "rgb": "workstation_factory_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "workstation_factory_a01_p3.obj",
+        "rgb": "workstation_factory_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.0305,
+      1.4706,
+      1.55
+    ],
+    "verts": 387,
+    "faces": 609
+  },
+  "robotic_system_console_b01": {
+    "asset_id": "robotic_system_console_b01",
+    "parts": [
+      {
+        "obj": "robotic_system_console_b01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.5333,
+          0.5451,
+          0.5412,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "robotic_system_console_b01_p1.obj",
+        "rgb": "robotic_system_console_b01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "robotic_system_console_b01_p2.obj",
+        "rgb": "robotic_system_console_b01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "robotic_system_console_b01_p3.obj",
+        "rgb": "robotic_system_console_b01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.0818,
+      0.7753,
+      1.42
+    ],
+    "verts": 501,
+    "faces": 730
+  },
+  "monitor_a01": {
+    "asset_id": "monitor_a01",
+    "parts": [
+      {
+        "obj": "monitor_a01_p0.obj",
+        "rgb": "monitor_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "monitor_a01_p1.obj",
+        "rgb": "monitor_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "monitor_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0275,
+          0.0275,
+          0.0275,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.189
+      },
+      {
+        "obj": "monitor_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0392,
+          0.0392,
+          0.0392,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.2478,
+      0.5453,
+      0.44
+    ],
+    "verts": 183,
+    "faces": 343
+  },
+  "digitalSystem_infoKiosk_vertical_a01": {
+    "asset_id": "digitalSystem_infoKiosk_vertical_a01",
+    "parts": [
+      {
+        "obj": "digitalSystem_infoKiosk_vertical_a01_p0.obj",
+        "rgb": "digitalSystem_infoKiosk_vertical_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "digitalSystem_infoKiosk_vertical_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.82,
+          0.84,
+          0.86,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.08
+      }
+    ],
+    "size_xyz": [
+      0.4712,
+      0.9177,
+      1.88
+    ],
+    "verts": 375,
+    "faces": 380
+  },
+  "digitalSystem_touchTerminal_standing_a01": {
+    "asset_id": "digitalSystem_touchTerminal_standing_a01",
+    "parts": [
+      {
+        "obj": "digitalSystem_touchTerminal_standing_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0039,
+          0.0039,
+          0.0039,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "digitalSystem_touchTerminal_standing_a01_p1.obj",
+        "rgb": "digitalSystem_touchTerminal_standing_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "digitalSystem_touchTerminal_standing_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0235,
+          0.0235,
+          0.0235,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "digitalSystem_touchTerminal_standing_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0078,
+          0.0549,
+          0.502,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.4425,
+      0.6786,
+      1.48
+    ],
+    "verts": 704,
+    "faces": 876
+  },
+  "ladder_rolling_yellow_a02": {
+    "asset_id": "ladder_rolling_yellow_a02",
+    "parts": [
+      {
+        "obj": "ladder_rolling_yellow_a02_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.6902,
+          0.3176,
+          0.0157,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "ladder_rolling_yellow_a02_p1.obj",
+        "rgb": "ladder_rolling_yellow_a02_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "ladder_rolling_yellow_a02_p2.obj",
+        "rgb": "ladder_rolling_yellow_a02_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "ladder_rolling_yellow_a02_p3.obj",
+        "rgb": "ladder_rolling_yellow_a02_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.8386,
+      0.9392,
+      1.85
+    ],
+    "verts": 285,
+    "faces": 270
+  },
+  "scaffold_rolling_steel_a01": {
+    "asset_id": "scaffold_rolling_steel_a01",
+    "parts": [
+      {
+        "obj": "scaffold_rolling_steel_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.6392,
+          0.3294,
+          0.0235,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "scaffold_rolling_steel_a01_p1.obj",
+        "rgb": "scaffold_rolling_steel_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "scaffold_rolling_steel_a01_p2.obj",
+        "rgb": "scaffold_rolling_steel_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "scaffold_rolling_steel_a01_p3.obj",
+        "rgb": "scaffold_rolling_steel_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.9018,
+      2.2319,
+      2.15
+    ],
+    "verts": 1190,
+    "faces": 1834
+  },
+  "wasteManagement_recyclingBin_multiStream_a01": {
+    "asset_id": "wasteManagement_recyclingBin_multiStream_a01",
+    "parts": [
+      {
+        "obj": "wasteManagement_recyclingBin_multiStream_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0392,
+          0.0392,
+          0.0392,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "wasteManagement_recyclingBin_multiStream_a01_p1.obj",
+        "rgb": "wasteManagement_recyclingBin_multiStream_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.7915,
+      0.5136,
+      0.94
+    ],
+    "verts": 194,
+    "faces": 497
+  },
+  "bottle_laboratory_a01": {
+    "asset_id": "bottle_laboratory_a01",
+    "parts": [
+      {
+        "obj": "bottle_laboratory_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8471,
+          0.8471,
+          0.8471,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.1
+      },
+      {
+        "obj": "bottle_laboratory_a01_p1.obj",
+        "rgb": "bottle_laboratory_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "bottle_laboratory_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0588,
+          0.0588,
+          0.0588,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "bottle_laboratory_a01_p3.obj",
+        "rgb": "bottle_laboratory_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.093,
+      0.1017,
+      0.22
+    ],
+    "verts": 606,
+    "faces": 1434
+  },
+  "bottle_laboratory_b01": {
+    "asset_id": "bottle_laboratory_b01",
+    "parts": [
+      {
+        "obj": "bottle_laboratory_b01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0392,
+          0.0392,
+          0.0392,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "bottle_laboratory_b01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8549,
+          0.8549,
+          0.8549,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.106
+      },
+      {
+        "obj": "bottle_laboratory_b01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0078,
+          0.4353,
+          0.3569,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.1
+      }
+    ],
+    "size_xyz": [
+      0.0398,
+      0.0396,
+      0.2
+    ],
+    "verts": 147,
+    "faces": 257
+  },
+  "tray_sterilization_instrument_c02": {
+    "asset_id": "tray_sterilization_instrument_c02",
+    "parts": [
+      {
+        "obj": "tray_sterilization_instrument_c02_p0.obj",
+        "rgb": "tray_sterilization_instrument_c02_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "tray_sterilization_instrument_c02_p1.obj",
+        "rgb": "tray_sterilization_instrument_c02_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "tray_sterilization_instrument_c02_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0392,
+          0.0392,
+          0.0392,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "tray_sterilization_instrument_c02_p3.obj",
+        "rgb": "tray_sterilization_instrument_c02_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      0.3807,
+      0.2044,
+      0.07
+    ],
+    "verts": 710,
+    "faces": 827
+  },
+  "trolley_instrument_b01": {
+    "asset_id": "trolley_instrument_b01",
+    "parts": [
+      {
+        "obj": "trolley_instrument_b01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.6431,
+          0.7294,
+          0.7529,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "trolley_instrument_b01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.3176,
+          0.3176,
+          0.3176,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "trolley_instrument_b01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.051,
+          0.051,
+          0.051,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "trolley_instrument_b01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0118,
+          0.0118,
+          0.0118,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.048,
+      0.5744,
+      0.88
+    ],
+    "verts": 2264,
+    "faces": 2701
+  },
+  "cart_equipment_diagnostic_a01": {
+    "asset_id": "cart_equipment_diagnostic_a01",
+    "parts": [
+      {
+        "obj": "cart_equipment_diagnostic_a01_p0.obj",
+        "rgb": "cart_equipment_diagnostic_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "cart_equipment_diagnostic_a01_p1.obj",
+        "rgb": "cart_equipment_diagnostic_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "cart_equipment_diagnostic_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0118,
+          0.0118,
+          0.0118,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      },
+      {
+        "obj": "cart_equipment_diagnostic_a01_p3.obj",
+        "rgb": "cart_equipment_diagnostic_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.52
+      }
+    ],
+    "size_xyz": [
+      1.112,
+      0.5491,
+      1.18
+    ],
+    "verts": 495,
+    "faces": 803
+  }
+}
