@@ -1,0 +1,2183 @@
+{
+ "materials": {
+  "cp_core_bluegrey": {
+   "rgba": [
+    0.4,
+    0.47,
+    0.56,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.4,
+   "shininess": 0.45,
+   "roughness": 0.5,
+   "metallic": 0.2,
+   "tex": "core_powdercoat",
+   "tile": 0.5
+  },
+  "cp_core_dark": {
+   "rgba": [
+    0.17,
+    0.18,
+    0.2,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.35,
+   "shininess": 0.4,
+   "roughness": 0.55,
+   "metallic": 0.3,
+   "tex": "core_powdercoat",
+   "tile": 0.5
+  },
+  "cp_core_galv": {
+   "rgba": [
+    0.74,
+    0.77,
+    0.79,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.5,
+   "shininess": 0.5,
+   "roughness": 0.45,
+   "metallic": 0.8,
+   "tex": "galvanized",
+   "tile": 0.09
+  },
+  "cp_core_paint": {
+   "rgba": [
+    0.8,
+    0.82,
+    0.83,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.4,
+   "shininess": 0.45,
+   "roughness": 0.5,
+   "metallic": 0.2,
+   "tex": "core_powdercoat",
+   "tile": 0.5
+  },
+  "cp_core_perf": {
+   "rgba": [
+    0.76,
+    0.78,
+    0.8,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.45,
+   "shininess": 0.45,
+   "roughness": 0.5,
+   "metallic": 0.7,
+   "tex": "core_perf",
+   "tile": 0.2
+  },
+  "cp_core_rubber": {
+   "rgba": [
+    0.06,
+    0.06,
+    0.07,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.15,
+   "shininess": 0.2,
+   "roughness": 0.8,
+   "tex": "plastic_grain",
+   "tile": 0.2
+  },
+  "cp_core_stainless": {
+   "rgba": [
+    0.8,
+    0.82,
+    0.84,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.75,
+   "shininess": 0.72,
+   "roughness": 0.34,
+   "metallic": 0.9,
+   "tex": "core_stainless",
+   "tile": 0.45
+  },
+  "cp_core_alu": {
+   "rgba": [
+    0.74,
+    0.77,
+    0.8,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.55,
+   "shininess": 0.5,
+   "roughness": 0.5,
+   "metallic": 0.8,
+   "tex": "core_alu",
+   "tile": 0.35
+  },
+  "cp_core_alu_dark": {
+   "rgba": [
+    0.27,
+    0.3,
+    0.34,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.5,
+   "shininess": 0.5,
+   "roughness": 0.5,
+   "metallic": 0.7,
+   "tex": "core_alu",
+   "tile": 0.35
+  },
+  "cp_core_pvc": {
+   "rgba": [
+    0.63,
+    0.65,
+    0.67,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.4,
+   "roughness": 0.6,
+   "tex": "plastic_grain",
+   "tile": 0.3
+  },
+  "cp_core_tank": {
+   "rgba": [
+    0.36,
+    0.38,
+    0.41,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.4,
+   "roughness": 0.6,
+   "tex": "plastic_grain",
+   "tile": 0.3
+  }
+ },
+ "meshes": [
+  {
+   "name": "core_bench_care_bench__cp_core_bluegrey",
+   "obj": "core_bench_care_bench__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_bench_care_bench",
+   "verts": 96,
+   "faces": 60
+  },
+  {
+   "name": "core_bench_care_bench__cp_core_dark",
+   "obj": "core_bench_care_bench__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_bench_care_bench",
+   "verts": 1334,
+   "faces": 768
+  },
+  {
+   "name": "core_bench_care_bench__cp_core_galv",
+   "obj": "core_bench_care_bench__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_bench_care_bench",
+   "verts": 302,
+   "faces": 176
+  },
+  {
+   "name": "core_bench_care_bench__cp_core_paint",
+   "obj": "core_bench_care_bench__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_bench_care_bench",
+   "verts": 192,
+   "faces": 132
+  },
+  {
+   "name": "core_bench_care_bench__cp_core_perf",
+   "obj": "core_bench_care_bench__cp_core_perf.obj",
+   "material": "cp_core_perf",
+   "group": "core_bench_care_bench",
+   "verts": 136,
+   "faces": 80
+  },
+  {
+   "name": "core_bench_care_bench__cp_core_rubber",
+   "obj": "core_bench_care_bench__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_bench_care_bench",
+   "verts": 905,
+   "faces": 500
+  },
+  {
+   "name": "core_bench_care_bench__cp_core_stainless",
+   "obj": "core_bench_care_bench__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bench_care_bench",
+   "verts": 1560,
+   "faces": 916
+  },
+  {
+   "name": "core_bench_cold_dock_table__cp_core_bluegrey",
+   "obj": "core_bench_cold_dock_table__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_bench_cold_dock_table",
+   "verts": 96,
+   "faces": 60
+  },
+  {
+   "name": "core_bench_cold_dock_table__cp_core_dark",
+   "obj": "core_bench_cold_dock_table__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_bench_cold_dock_table",
+   "verts": 1334,
+   "faces": 768
+  },
+  {
+   "name": "core_bench_cold_dock_table__cp_core_galv",
+   "obj": "core_bench_cold_dock_table__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_bench_cold_dock_table",
+   "verts": 300,
+   "faces": 176
+  },
+  {
+   "name": "core_bench_cold_dock_table__cp_core_paint",
+   "obj": "core_bench_cold_dock_table__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_bench_cold_dock_table",
+   "verts": 192,
+   "faces": 132
+  },
+  {
+   "name": "core_bench_cold_dock_table__cp_core_perf",
+   "obj": "core_bench_cold_dock_table__cp_core_perf.obj",
+   "material": "cp_core_perf",
+   "group": "core_bench_cold_dock_table",
+   "verts": 136,
+   "faces": 80
+  },
+  {
+   "name": "core_bench_cold_dock_table__cp_core_rubber",
+   "obj": "core_bench_cold_dock_table__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_bench_cold_dock_table",
+   "verts": 903,
+   "faces": 500
+  },
+  {
+   "name": "core_bench_cold_dock_table__cp_core_stainless",
+   "obj": "core_bench_cold_dock_table__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bench_cold_dock_table",
+   "verts": 1560,
+   "faces": 916
+  },
+  {
+   "name": "core_bench_crate_pickup_table__cp_core_dark",
+   "obj": "core_bench_crate_pickup_table__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_bench_crate_pickup_table",
+   "verts": 732,
+   "faces": 400
+  },
+  {
+   "name": "core_bench_crate_pickup_table__cp_core_perf",
+   "obj": "core_bench_crate_pickup_table__cp_core_perf.obj",
+   "material": "cp_core_perf",
+   "group": "core_bench_crate_pickup_table",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_bench_crate_pickup_table__cp_core_stainless",
+   "obj": "core_bench_crate_pickup_table__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bench_crate_pickup_table",
+   "verts": 1344,
+   "faces": 776
+  },
+  {
+   "name": "core_bench_harvest_bench__cp_core_bluegrey",
+   "obj": "core_bench_harvest_bench__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_bench_harvest_bench",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "core_bench_harvest_bench__cp_core_dark",
+   "obj": "core_bench_harvest_bench__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_bench_harvest_bench",
+   "verts": 1100,
+   "faces": 612
+  },
+  {
+   "name": "core_bench_harvest_bench__cp_core_galv",
+   "obj": "core_bench_harvest_bench__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_bench_harvest_bench",
+   "verts": 48,
+   "faces": 24
+  },
+  {
+   "name": "core_bench_harvest_bench__cp_core_paint",
+   "obj": "core_bench_harvest_bench__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_bench_harvest_bench",
+   "verts": 128,
+   "faces": 88
+  },
+  {
+   "name": "core_bench_harvest_bench__cp_core_perf",
+   "obj": "core_bench_harvest_bench__cp_core_perf.obj",
+   "material": "cp_core_perf",
+   "group": "core_bench_harvest_bench",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_bench_harvest_bench__cp_core_rubber",
+   "obj": "core_bench_harvest_bench__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_bench_harvest_bench",
+   "verts": 324,
+   "faces": 180
+  },
+  {
+   "name": "core_bench_harvest_bench__cp_core_stainless",
+   "obj": "core_bench_harvest_bench__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bench_harvest_bench",
+   "verts": 1464,
+   "faces": 844
+  },
+  {
+   "name": "core_bench_nft_spent_stand__cp_core_dark",
+   "obj": "core_bench_nft_spent_stand__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_bench_nft_spent_stand",
+   "verts": 724,
+   "faces": 400
+  },
+  {
+   "name": "core_bench_nft_spent_stand__cp_core_perf",
+   "obj": "core_bench_nft_spent_stand__cp_core_perf.obj",
+   "material": "cp_core_perf",
+   "group": "core_bench_nft_spent_stand",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_bench_nft_spent_stand__cp_core_stainless",
+   "obj": "core_bench_nft_spent_stand__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bench_nft_spent_stand",
+   "verts": 1344,
+   "faces": 776
+  },
+  {
+   "name": "core_bench_nft_table__cp_core_bluegrey",
+   "obj": "core_bench_nft_table__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_bench_nft_table",
+   "verts": 72,
+   "faces": 48
+  },
+  {
+   "name": "core_bench_nft_table__cp_core_dark",
+   "obj": "core_bench_nft_table__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_bench_nft_table",
+   "verts": 904,
+   "faces": 512
+  },
+  {
+   "name": "core_bench_nft_table__cp_core_galv",
+   "obj": "core_bench_nft_table__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_bench_nft_table",
+   "verts": 108,
+   "faces": 80
+  },
+  {
+   "name": "core_bench_nft_table__cp_core_paint",
+   "obj": "core_bench_nft_table__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_bench_nft_table",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_bench_nft_table__cp_core_perf",
+   "obj": "core_bench_nft_table__cp_core_perf.obj",
+   "material": "cp_core_perf",
+   "group": "core_bench_nft_table",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_bench_nft_table__cp_core_rubber",
+   "obj": "core_bench_nft_table__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_bench_nft_table",
+   "verts": 144,
+   "faces": 80
+  },
+  {
+   "name": "core_bench_nft_table__cp_core_stainless",
+   "obj": "core_bench_nft_table__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bench_nft_table",
+   "verts": 1440,
+   "faces": 848
+  },
+  {
+   "name": "core_bench_packing_bench__cp_core_bluegrey",
+   "obj": "core_bench_packing_bench__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_bench_packing_bench",
+   "verts": 48,
+   "faces": 24
+  },
+  {
+   "name": "core_bench_packing_bench__cp_core_dark",
+   "obj": "core_bench_packing_bench__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_bench_packing_bench",
+   "verts": 2152,
+   "faces": 1224
+  },
+  {
+   "name": "core_bench_packing_bench__cp_core_galv",
+   "obj": "core_bench_packing_bench__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_bench_packing_bench",
+   "verts": 96,
+   "faces": 48
+  },
+  {
+   "name": "core_bench_packing_bench__cp_core_paint",
+   "obj": "core_bench_packing_bench__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_bench_packing_bench",
+   "verts": 256,
+   "faces": 176
+  },
+  {
+   "name": "core_bench_packing_bench__cp_core_rubber",
+   "obj": "core_bench_packing_bench__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_bench_packing_bench",
+   "verts": 648,
+   "faces": 360
+  },
+  {
+   "name": "core_bench_packing_bench__cp_core_stainless",
+   "obj": "core_bench_packing_bench__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bench_packing_bench",
+   "verts": 1968,
+   "faces": 1128
+  },
+  {
+   "name": "core_bench_prop_bench__cp_core_bluegrey",
+   "obj": "core_bench_prop_bench__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_bench_prop_bench",
+   "verts": 96,
+   "faces": 60
+  },
+  {
+   "name": "core_bench_prop_bench__cp_core_dark",
+   "obj": "core_bench_prop_bench__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_bench_prop_bench",
+   "verts": 1336,
+   "faces": 768
+  },
+  {
+   "name": "core_bench_prop_bench__cp_core_galv",
+   "obj": "core_bench_prop_bench__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_bench_prop_bench",
+   "verts": 298,
+   "faces": 176
+  },
+  {
+   "name": "core_bench_prop_bench__cp_core_paint",
+   "obj": "core_bench_prop_bench__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_bench_prop_bench",
+   "verts": 192,
+   "faces": 132
+  },
+  {
+   "name": "core_bench_prop_bench__cp_core_perf",
+   "obj": "core_bench_prop_bench__cp_core_perf.obj",
+   "material": "cp_core_perf",
+   "group": "core_bench_prop_bench",
+   "verts": 136,
+   "faces": 80
+  },
+  {
+   "name": "core_bench_prop_bench__cp_core_rubber",
+   "obj": "core_bench_prop_bench__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_bench_prop_bench",
+   "verts": 902,
+   "faces": 500
+  },
+  {
+   "name": "core_bench_prop_bench__cp_core_stainless",
+   "obj": "core_bench_prop_bench__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bench_prop_bench",
+   "verts": 1560,
+   "faces": 916
+  },
+  {
+   "name": "core_bench_prop_return_stand__cp_core_dark",
+   "obj": "core_bench_prop_return_stand__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_bench_prop_return_stand",
+   "verts": 728,
+   "faces": 400
+  },
+  {
+   "name": "core_bench_prop_return_stand__cp_core_perf",
+   "obj": "core_bench_prop_return_stand__cp_core_perf.obj",
+   "material": "cp_core_perf",
+   "group": "core_bench_prop_return_stand",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_bench_prop_return_stand__cp_core_stainless",
+   "obj": "core_bench_prop_return_stand__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bench_prop_return_stand",
+   "verts": 1344,
+   "faces": 776
+  },
+  {
+   "name": "core_bench_wash_infeed_bench__cp_core_bluegrey",
+   "obj": "core_bench_wash_infeed_bench__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_bench_wash_infeed_bench",
+   "verts": 72,
+   "faces": 48
+  },
+  {
+   "name": "core_bench_wash_infeed_bench__cp_core_dark",
+   "obj": "core_bench_wash_infeed_bench__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_bench_wash_infeed_bench",
+   "verts": 900,
+   "faces": 512
+  },
+  {
+   "name": "core_bench_wash_infeed_bench__cp_core_galv",
+   "obj": "core_bench_wash_infeed_bench__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_bench_wash_infeed_bench",
+   "verts": 106,
+   "faces": 80
+  },
+  {
+   "name": "core_bench_wash_infeed_bench__cp_core_paint",
+   "obj": "core_bench_wash_infeed_bench__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_bench_wash_infeed_bench",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_bench_wash_infeed_bench__cp_core_perf",
+   "obj": "core_bench_wash_infeed_bench__cp_core_perf.obj",
+   "material": "cp_core_perf",
+   "group": "core_bench_wash_infeed_bench",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_bench_wash_infeed_bench__cp_core_rubber",
+   "obj": "core_bench_wash_infeed_bench__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_bench_wash_infeed_bench",
+   "verts": 144,
+   "faces": 80
+  },
+  {
+   "name": "core_bench_wash_infeed_bench__cp_core_stainless",
+   "obj": "core_bench_wash_infeed_bench__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bench_wash_infeed_bench",
+   "verts": 1440,
+   "faces": 848
+  },
+  {
+   "name": "core_bench_wash_outfeed_stand__cp_core_dark",
+   "obj": "core_bench_wash_outfeed_stand__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_bench_wash_outfeed_stand",
+   "verts": 730,
+   "faces": 400
+  },
+  {
+   "name": "core_bench_wash_outfeed_stand__cp_core_perf",
+   "obj": "core_bench_wash_outfeed_stand__cp_core_perf.obj",
+   "material": "cp_core_perf",
+   "group": "core_bench_wash_outfeed_stand",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_bench_wash_outfeed_stand__cp_core_stainless",
+   "obj": "core_bench_wash_outfeed_stand__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bench_wash_outfeed_stand",
+   "verts": 1344,
+   "faces": 776
+  },
+  {
+   "name": "core_bin_12x11__cp_core_stainless",
+   "obj": "core_bin_12x11__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bin_12x11",
+   "verts": 768,
+   "faces": 432
+  },
+  {
+   "name": "core_bin_12x12__cp_core_stainless",
+   "obj": "core_bin_12x12__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bin_12x12",
+   "verts": 768,
+   "faces": 432
+  },
+  {
+   "name": "core_bin_16x14__cp_core_stainless",
+   "obj": "core_bin_16x14__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_bin_16x14",
+   "verts": 768,
+   "faces": 432
+  },
+  {
+   "name": "core_cold_portal__cp_core_alu",
+   "obj": "core_cold_portal__cp_core_alu.obj",
+   "material": "cp_core_alu",
+   "group": "core_cold_portal",
+   "verts": 96,
+   "faces": 56
+  },
+  {
+   "name": "core_cold_portal__cp_core_alu_dark",
+   "obj": "core_cold_portal__cp_core_alu_dark.obj",
+   "material": "cp_core_alu_dark",
+   "group": "core_cold_portal",
+   "verts": 288,
+   "faces": 168
+  },
+  {
+   "name": "core_cold_portal__cp_core_bluegrey",
+   "obj": "core_cold_portal__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_cold_portal",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "core_cold_portal__cp_core_dark",
+   "obj": "core_cold_portal__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_cold_portal",
+   "verts": 192,
+   "faces": 132
+  },
+  {
+   "name": "core_cold_portal__cp_core_galv",
+   "obj": "core_cold_portal__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_cold_portal",
+   "verts": 144,
+   "faces": 72
+  },
+  {
+   "name": "core_cold_portal__cp_core_stainless",
+   "obj": "core_cold_portal__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_cold_portal",
+   "verts": 912,
+   "faces": 576
+  },
+  {
+   "name": "core_conv_harvest_belt__cp_core_alu_dark",
+   "obj": "core_conv_harvest_belt__cp_core_alu_dark.obj",
+   "material": "cp_core_alu_dark",
+   "group": "core_conv_harvest_belt",
+   "verts": 192,
+   "faces": 96
+  },
+  {
+   "name": "core_conv_harvest_belt__cp_core_bluegrey",
+   "obj": "core_conv_harvest_belt__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_conv_harvest_belt",
+   "verts": 504,
+   "faces": 420
+  },
+  {
+   "name": "core_conv_harvest_belt__cp_core_dark",
+   "obj": "core_conv_harvest_belt__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_conv_harvest_belt",
+   "verts": 1480,
+   "faces": 900
+  },
+  {
+   "name": "core_conv_harvest_belt__cp_core_galv",
+   "obj": "core_conv_harvest_belt__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_conv_harvest_belt",
+   "verts": 1104,
+   "faces": 592
+  },
+  {
+   "name": "core_conv_harvest_belt__cp_core_paint",
+   "obj": "core_conv_harvest_belt__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_conv_harvest_belt",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_conv_harvest_belt__cp_core_rubber",
+   "obj": "core_conv_harvest_belt__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_conv_harvest_belt",
+   "verts": 144,
+   "faces": 80
+  },
+  {
+   "name": "core_conv_harvest_belt__cp_core_stainless",
+   "obj": "core_conv_harvest_belt__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_conv_harvest_belt",
+   "verts": 7552,
+   "faces": 4280
+  },
+  {
+   "name": "core_conv_transfer_belt__cp_core_alu_dark",
+   "obj": "core_conv_transfer_belt__cp_core_alu_dark.obj",
+   "material": "cp_core_alu_dark",
+   "group": "core_conv_transfer_belt",
+   "verts": 192,
+   "faces": 96
+  },
+  {
+   "name": "core_conv_transfer_belt__cp_core_bluegrey",
+   "obj": "core_conv_transfer_belt__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_conv_transfer_belt",
+   "verts": 504,
+   "faces": 420
+  },
+  {
+   "name": "core_conv_transfer_belt__cp_core_dark",
+   "obj": "core_conv_transfer_belt__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_conv_transfer_belt",
+   "verts": 776,
+   "faces": 476
+  },
+  {
+   "name": "core_conv_transfer_belt__cp_core_galv",
+   "obj": "core_conv_transfer_belt__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_conv_transfer_belt",
+   "verts": 456,
+   "faces": 244
+  },
+  {
+   "name": "core_conv_transfer_belt__cp_core_paint",
+   "obj": "core_conv_transfer_belt__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_conv_transfer_belt",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_conv_transfer_belt__cp_core_rubber",
+   "obj": "core_conv_transfer_belt__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_conv_transfer_belt",
+   "verts": 144,
+   "faces": 80
+  },
+  {
+   "name": "core_conv_transfer_belt__cp_core_stainless",
+   "obj": "core_conv_transfer_belt__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_conv_transfer_belt",
+   "verts": 2488,
+   "faces": 1416
+  },
+  {
+   "name": "core_conv_wash_belt__cp_core_alu_dark",
+   "obj": "core_conv_wash_belt__cp_core_alu_dark.obj",
+   "material": "cp_core_alu_dark",
+   "group": "core_conv_wash_belt",
+   "verts": 192,
+   "faces": 96
+  },
+  {
+   "name": "core_conv_wash_belt__cp_core_bluegrey",
+   "obj": "core_conv_wash_belt__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_conv_wash_belt",
+   "verts": 504,
+   "faces": 420
+  },
+  {
+   "name": "core_conv_wash_belt__cp_core_dark",
+   "obj": "core_conv_wash_belt__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_conv_wash_belt",
+   "verts": 840,
+   "faces": 520
+  },
+  {
+   "name": "core_conv_wash_belt__cp_core_galv",
+   "obj": "core_conv_wash_belt__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_conv_wash_belt",
+   "verts": 456,
+   "faces": 244
+  },
+  {
+   "name": "core_conv_wash_belt__cp_core_paint",
+   "obj": "core_conv_wash_belt__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_conv_wash_belt",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_conv_wash_belt__cp_core_rubber",
+   "obj": "core_conv_wash_belt__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_conv_wash_belt",
+   "verts": 144,
+   "faces": 80
+  },
+  {
+   "name": "core_conv_wash_belt__cp_core_stainless",
+   "obj": "core_conv_wash_belt__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_conv_wash_belt",
+   "verts": 2344,
+   "faces": 1336
+  },
+  {
+   "name": "core_fan_mount__cp_core_dark",
+   "obj": "core_fan_mount__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_fan_mount",
+   "verts": 306,
+   "faces": 168
+  },
+  {
+   "name": "core_fan_mount__cp_core_galv",
+   "obj": "core_fan_mount__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_fan_mount",
+   "verts": 36,
+   "faces": 32
+  },
+  {
+   "name": "core_fan_mount__cp_core_paint",
+   "obj": "core_fan_mount__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_fan_mount",
+   "verts": 832,
+   "faces": 656
+  },
+  {
+   "name": "core_fan_mount__cp_core_stainless",
+   "obj": "core_fan_mount__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_fan_mount",
+   "verts": 300,
+   "faces": 288
+  },
+  {
+   "name": "core_hopper_stand__cp_core_bluegrey",
+   "obj": "core_hopper_stand__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_hopper_stand",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_hopper_stand__cp_core_dark",
+   "obj": "core_hopper_stand__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_hopper_stand",
+   "verts": 256,
+   "faces": 156
+  },
+  {
+   "name": "core_hopper_stand__cp_core_galv",
+   "obj": "core_hopper_stand__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_hopper_stand",
+   "verts": 240,
+   "faces": 132
+  },
+  {
+   "name": "core_hopper_stand__cp_core_rubber",
+   "obj": "core_hopper_stand__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_hopper_stand",
+   "verts": 72,
+   "faces": 40
+  },
+  {
+   "name": "core_hopper_stand__cp_core_stainless",
+   "obj": "core_hopper_stand__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_hopper_stand",
+   "verts": 352,
+   "faces": 248
+  },
+  {
+   "name": "core_nft_plumbing__cp_core_bluegrey",
+   "obj": "core_nft_plumbing__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_nft_plumbing",
+   "verts": 96,
+   "faces": 64
+  },
+  {
+   "name": "core_nft_plumbing__cp_core_dark",
+   "obj": "core_nft_plumbing__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_nft_plumbing",
+   "verts": 408,
+   "faces": 296
+  },
+  {
+   "name": "core_nft_plumbing__cp_core_galv",
+   "obj": "core_nft_plumbing__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_nft_plumbing",
+   "verts": 48,
+   "faces": 36
+  },
+  {
+   "name": "core_nft_plumbing__cp_core_paint",
+   "obj": "core_nft_plumbing__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_nft_plumbing",
+   "verts": 64,
+   "faces": 44
+  },
+  {
+   "name": "core_nft_plumbing__cp_core_pvc",
+   "obj": "core_nft_plumbing__cp_core_pvc.obj",
+   "material": "cp_core_pvc",
+   "group": "core_nft_plumbing",
+   "verts": 1032,
+   "faces": 712
+  },
+  {
+   "name": "core_nft_plumbing__cp_core_rubber",
+   "obj": "core_nft_plumbing__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_nft_plumbing",
+   "verts": 180,
+   "faces": 96
+  },
+  {
+   "name": "core_nft_plumbing__cp_core_stainless",
+   "obj": "core_nft_plumbing__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_nft_plumbing",
+   "verts": 128,
+   "faces": 88
+  },
+  {
+   "name": "core_nft_plumbing__cp_core_tank",
+   "obj": "core_nft_plumbing__cp_core_tank.obj",
+   "material": "cp_core_tank",
+   "group": "core_nft_plumbing",
+   "verts": 448,
+   "faces": 268
+  },
+  {
+   "name": "core_pedestal_panda__cp_core_bluegrey",
+   "obj": "core_pedestal_panda__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_pedestal_panda",
+   "verts": 40,
+   "faces": 28
+  },
+  {
+   "name": "core_pedestal_panda__cp_core_dark",
+   "obj": "core_pedestal_panda__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_pedestal_panda",
+   "verts": 244,
+   "faces": 144
+  },
+  {
+   "name": "core_pedestal_panda__cp_core_galv",
+   "obj": "core_pedestal_panda__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_pedestal_panda",
+   "verts": 696,
+   "faces": 392
+  },
+  {
+   "name": "core_pedestal_panda__cp_core_paint",
+   "obj": "core_pedestal_panda__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_pedestal_panda",
+   "verts": 272,
+   "faces": 200
+  },
+  {
+   "name": "core_pedestal_panda__cp_core_rubber",
+   "obj": "core_pedestal_panda__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_pedestal_panda",
+   "verts": 207,
+   "faces": 112
+  },
+  {
+   "name": "core_pedestal_panda__cp_core_stainless",
+   "obj": "core_pedestal_panda__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_pedestal_panda",
+   "verts": 464,
+   "faces": 314
+  },
+  {
+   "name": "core_pedestal_ur5e__cp_core_bluegrey",
+   "obj": "core_pedestal_ur5e__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_pedestal_ur5e",
+   "verts": 40,
+   "faces": 28
+  },
+  {
+   "name": "core_pedestal_ur5e__cp_core_dark",
+   "obj": "core_pedestal_ur5e__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_pedestal_ur5e",
+   "verts": 244,
+   "faces": 144
+  },
+  {
+   "name": "core_pedestal_ur5e__cp_core_galv",
+   "obj": "core_pedestal_ur5e__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_pedestal_ur5e",
+   "verts": 696,
+   "faces": 392
+  },
+  {
+   "name": "core_pedestal_ur5e__cp_core_paint",
+   "obj": "core_pedestal_ur5e__cp_core_paint.obj",
+   "material": "cp_core_paint",
+   "group": "core_pedestal_ur5e",
+   "verts": 272,
+   "faces": 200
+  },
+  {
+   "name": "core_pedestal_ur5e__cp_core_rubber",
+   "obj": "core_pedestal_ur5e__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_pedestal_ur5e",
+   "verts": 201,
+   "faces": 112
+  },
+  {
+   "name": "core_pedestal_ur5e__cp_core_stainless",
+   "obj": "core_pedestal_ur5e__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_pedestal_ur5e",
+   "verts": 480,
+   "faces": 314
+  },
+  {
+   "name": "core_trellis_care__cp_core_alu",
+   "obj": "core_trellis_care__cp_core_alu.obj",
+   "material": "cp_core_alu",
+   "group": "core_trellis_care",
+   "verts": 232,
+   "faces": 128
+  },
+  {
+   "name": "core_trellis_care__cp_core_dark",
+   "obj": "core_trellis_care__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_trellis_care",
+   "verts": 432,
+   "faces": 292
+  },
+  {
+   "name": "core_trellis_care__cp_core_galv",
+   "obj": "core_trellis_care__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_trellis_care",
+   "verts": 640,
+   "faces": 396
+  },
+  {
+   "name": "core_trellis_care__cp_core_rubber",
+   "obj": "core_trellis_care__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_trellis_care",
+   "verts": 120,
+   "faces": 64
+  },
+  {
+   "name": "core_trellis_care__cp_core_stainless",
+   "obj": "core_trellis_care__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_trellis_care",
+   "verts": 652,
+   "faces": 496
+  },
+  {
+   "name": "core_trellis_harvest__cp_core_alu",
+   "obj": "core_trellis_harvest__cp_core_alu.obj",
+   "material": "cp_core_alu",
+   "group": "core_trellis_harvest",
+   "verts": 232,
+   "faces": 128
+  },
+  {
+   "name": "core_trellis_harvest__cp_core_dark",
+   "obj": "core_trellis_harvest__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_trellis_harvest",
+   "verts": 432,
+   "faces": 292
+  },
+  {
+   "name": "core_trellis_harvest__cp_core_galv",
+   "obj": "core_trellis_harvest__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_trellis_harvest",
+   "verts": 640,
+   "faces": 396
+  },
+  {
+   "name": "core_trellis_harvest__cp_core_rubber",
+   "obj": "core_trellis_harvest__cp_core_rubber.obj",
+   "material": "cp_core_rubber",
+   "group": "core_trellis_harvest",
+   "verts": 120,
+   "faces": 64
+  },
+  {
+   "name": "core_trellis_harvest__cp_core_stainless",
+   "obj": "core_trellis_harvest__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_trellis_harvest",
+   "verts": 656,
+   "faces": 496
+  },
+  {
+   "name": "core_wash_frame__cp_core_bluegrey",
+   "obj": "core_wash_frame__cp_core_bluegrey.obj",
+   "material": "cp_core_bluegrey",
+   "group": "core_wash_frame",
+   "verts": 48,
+   "faces": 28
+  },
+  {
+   "name": "core_wash_frame__cp_core_dark",
+   "obj": "core_wash_frame__cp_core_dark.obj",
+   "material": "cp_core_dark",
+   "group": "core_wash_frame",
+   "verts": 528,
+   "faces": 316
+  },
+  {
+   "name": "core_wash_frame__cp_core_galv",
+   "obj": "core_wash_frame__cp_core_galv.obj",
+   "material": "cp_core_galv",
+   "group": "core_wash_frame",
+   "verts": 240,
+   "faces": 136
+  },
+  {
+   "name": "core_wash_frame__cp_core_stainless",
+   "obj": "core_wash_frame__cp_core_stainless.obj",
+   "material": "cp_core_stainless",
+   "group": "core_wash_frame",
+   "verts": 920,
+   "faces": 548
+  }
+ ],
+ "props": {
+  "core_bench_prop_bench": {
+   "instances": [
+    {
+     "pos": [
+      -3.55,
+      1.66,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [
+      "prop_bench_leg_"
+     ],
+     "check": {
+      "geom": "prop_bench_top",
+      "pos": [
+       -3.55,
+       1.66,
+       0.76
+      ],
+      "size": [
+       0.64,
+       0.36,
+       0.02
+      ]
+     },
+     "retop": "prop_bench_top"
+    }
+   ]
+  },
+  "core_bench_prop_return_stand": {
+   "instances": [
+    {
+     "pos": [
+      -3.8,
+      1.12,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [
+      "prop_return_stand_leg_"
+     ],
+     "check": {
+      "geom": "prop_return_stand_top",
+      "pos": [
+       -3.8,
+       1.12,
+       0.76
+      ],
+      "size": [
+       0.18,
+       0.15,
+       0.02
+      ]
+     },
+     "retop": "prop_return_stand_top"
+    }
+   ]
+  },
+  "core_bench_nft_table": {
+   "instances": [
+    {
+     "pos": [
+      -1.28,
+      1.7,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [
+      "nft_table_leg_"
+     ],
+     "check": {
+      "geom": "nft_table_top",
+      "pos": [
+       -1.28,
+       1.7,
+       0.76
+      ],
+      "size": [
+       0.63,
+       0.42,
+       0.02
+      ]
+     },
+     "retop": "nft_table_top"
+    }
+   ]
+  },
+  "core_bench_nft_spent_stand": {
+   "instances": [
+    {
+     "pos": [
+      -1.4,
+      1.12,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [
+      "nft_spent_stand_leg_"
+     ],
+     "check": {
+      "geom": "nft_spent_stand_top",
+      "pos": [
+       -1.4,
+       1.12,
+       0.76
+      ],
+      "size": [
+       0.18,
+       0.14,
+       0.02
+      ]
+     },
+     "retop": "nft_spent_stand_top"
+    }
+   ]
+  },
+  "core_bench_care_bench": {
+   "instances": [
+    {
+     "pos": [
+      0.75,
+      1.78,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [
+      "care_bench_leg_"
+     ],
+     "check": {
+      "geom": "care_bench_top",
+      "pos": [
+       0.75,
+       1.78,
+       0.76
+      ],
+      "size": [
+       0.55,
+       0.32,
+       0.02
+      ]
+     },
+     "retop": "care_bench_top"
+    }
+   ]
+  },
+  "core_bench_wash_infeed_bench": {
+   "instances": [
+    {
+     "pos": [
+      2.48,
+      1.66,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [
+      "wash_infeed_bench_leg_"
+     ],
+     "check": {
+      "geom": "wash_infeed_bench_top",
+      "pos": [
+       2.48,
+       1.66,
+       0.76
+      ],
+      "size": [
+       0.28,
+       0.31,
+       0.02
+      ]
+     },
+     "retop": "wash_infeed_bench_top"
+    }
+   ]
+  },
+  "core_bench_wash_outfeed_stand": {
+   "instances": [
+    {
+     "pos": [
+      3.78,
+      1.38,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [
+      "wash_outfeed_stand_leg_"
+     ],
+     "check": {
+      "geom": "wash_outfeed_stand_top",
+      "pos": [
+       3.78,
+       1.38,
+       0.76
+      ],
+      "size": [
+       0.22,
+       0.21,
+       0.02
+      ]
+     },
+     "retop": "wash_outfeed_stand_top"
+    }
+   ]
+  },
+  "core_bench_harvest_bench": {
+   "instances": [
+    {
+     "pos": [
+      2.85,
+      -1.86,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [
+      "harvest_bench_leg_"
+     ],
+     "check": {
+      "geom": "harvest_bench_top",
+      "pos": [
+       2.85,
+       -1.86,
+       0.76
+      ],
+      "size": [
+       0.52,
+       0.22,
+       0.02
+      ]
+     },
+     "retop": "harvest_bench_top"
+    }
+   ]
+  },
+  "core_bench_packing_bench": {
+   "instances": [
+    {
+     "pos": [
+      0.55,
+      -2.02,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [
+      "packing_bench_leg_"
+     ],
+     "check": {
+      "geom": "packing_bench_top",
+      "pos": [
+       0.55,
+       -2.02,
+       0.76
+      ],
+      "size": [
+       1.45,
+       0.31,
+       0.02
+      ]
+     },
+     "retop": "packing_bench_top"
+    }
+   ]
+  },
+  "core_bench_crate_pickup_table": {
+   "instances": [
+    {
+     "pos": [
+      -0.68,
+      -1.72,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [
+      "crate_pickup_table_leg_"
+     ],
+     "check": {
+      "geom": "crate_pickup_table_top",
+      "pos": [
+       -0.68,
+       -1.72,
+       0.76
+      ],
+      "size": [
+       0.25,
+       0.22,
+       0.02
+      ]
+     },
+     "retop": "crate_pickup_table_top"
+    }
+   ]
+  },
+  "core_bench_cold_dock_table": {
+   "instances": [
+    {
+     "pos": [
+      -3.25,
+      -1.65,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [
+      "cold_dock_table_leg_"
+     ],
+     "check": {
+      "geom": "cold_dock_table_top",
+      "pos": [
+       -3.25,
+       -1.65,
+       0.76
+      ],
+      "size": [
+       0.625,
+       0.4,
+       0.02
+      ]
+     },
+     "retop": "cold_dock_table_top"
+    }
+   ]
+  },
+  "core_conv_transfer_belt": {
+   "instances": [
+    {
+     "pos": [
+      -2.41,
+      1.7,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [
+      "transfer_belt_frame_north",
+      "transfer_belt_frame_south"
+     ],
+     "drop_prefix": [
+      "transfer_belt_leg_"
+     ],
+     "check": {
+      "geom": "transfer_belt_frame_north",
+      "pos": [
+       -2.41,
+       1.824,
+       0.755
+      ],
+      "size": [
+       0.51,
+       0.012,
+       0.028
+      ]
+     }
+    }
+   ]
+  },
+  "core_conv_wash_belt": {
+   "instances": [
+    {
+     "pos": [
+      3.19,
+      1.7,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [
+      "wash_belt_frame_north",
+      "wash_belt_frame_south"
+     ],
+     "drop_prefix": [
+      "wash_belt_leg_"
+     ],
+     "check": {
+      "geom": "wash_belt_frame_north",
+      "pos": [
+       3.19,
+       1.824,
+       0.755
+      ],
+      "size": [
+       0.47,
+       0.012,
+       0.028
+      ]
+     }
+    }
+   ]
+  },
+  "core_conv_harvest_belt": {
+   "instances": [
+    {
+     "pos": [
+      1.385,
+      -1.5,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [
+      "harvest_belt_frame_north",
+      "harvest_belt_frame_south"
+     ],
+     "drop_prefix": [
+      "harvest_belt_leg_"
+     ],
+     "check": {
+      "geom": "harvest_belt_frame_north",
+      "pos": [
+       1.385,
+       -1.366,
+       0.755
+      ],
+      "size": [
+       1.785,
+       0.012,
+       0.028
+      ]
+     }
+    }
+   ]
+  },
+  "core_pedestal_panda": {
+   "instances": [
+    {
+     "pos": [
+      -4.12,
+      1.24,
+      0.0
+     ],
+     "yaw": 6.28319,
+     "drop": [
+      "so101_loader_pedestal_flange",
+      "so101_loader_pedestal_column",
+      "so101_loader_pedestal_top_plate"
+     ],
+     "drop_prefix": [],
+     "check": {
+      "geom": "so101_loader_pedestal_column",
+      "pos": [
+       -4.12,
+       1.24,
+       0.32
+      ],
+      "size": [
+       0.125,
+       0.32,
+       0.0
+      ]
+     }
+    },
+    {
+     "pos": [
+      -3.12,
+      2.26,
+      0.0
+     ],
+     "yaw": 4.71239,
+     "drop": [
+      "so101_qc_pedestal_flange",
+      "so101_qc_pedestal_column",
+      "so101_qc_pedestal_top_plate"
+     ],
+     "drop_prefix": [],
+     "check": {
+      "geom": "so101_qc_pedestal_column",
+      "pos": [
+       -3.12,
+       2.26,
+       0.32
+      ],
+      "size": [
+       0.125,
+       0.32,
+       0.0
+      ]
+     }
+    },
+    {
+     "pos": [
+      -1.6,
+      2.34,
+      0.0
+     ],
+     "yaw": 4.71239,
+     "drop": [
+      "wxai_north_pedestal_flange",
+      "wxai_north_pedestal_column",
+      "wxai_north_pedestal_top_plate"
+     ],
+     "drop_prefix": [],
+     "check": {
+      "geom": "wxai_north_pedestal_column",
+      "pos": [
+       -1.6,
+       2.34,
+       0.32
+      ],
+      "size": [
+       0.125,
+       0.32,
+       0.0
+      ]
+     }
+    },
+    {
+     "pos": [
+      -1.0,
+      1.16,
+      0.0
+     ],
+     "yaw": 3.14159,
+     "drop": [
+      "wxai_south_pedestal_flange",
+      "wxai_south_pedestal_column",
+      "wxai_south_pedestal_top_plate"
+     ],
+     "drop_prefix": [],
+     "check": {
+      "geom": "wxai_south_pedestal_column",
+      "pos": [
+       -1.0,
+       1.16,
+       0.32
+      ],
+      "size": [
+       0.125,
+       0.32,
+       0.0
+      ]
+     }
+    },
+    {
+     "pos": [
+      2.48,
+      2.28,
+      0.0
+     ],
+     "yaw": 4.71239,
+     "drop": [
+      "so101_wash_pedestal_flange",
+      "so101_wash_pedestal_column",
+      "so101_wash_pedestal_top_plate"
+     ],
+     "drop_prefix": [],
+     "check": {
+      "geom": "so101_wash_pedestal_column",
+      "pos": [
+       2.48,
+       2.28,
+       0.32
+      ],
+      "size": [
+       0.125,
+       0.32,
+       0.0
+      ]
+     }
+    }
+   ]
+  },
+  "core_pedestal_ur5e": {
+   "instances": [
+    {
+     "pos": [
+      1.68,
+      -2.08,
+      0.0
+     ],
+     "yaw": 1.5708,
+     "drop": [
+      "yam_qc_pedestal_flange",
+      "yam_qc_pedestal_column",
+      "yam_qc_pedestal_top_plate"
+     ],
+     "drop_prefix": [],
+     "check": {
+      "geom": "yam_qc_pedestal_column",
+      "pos": [
+       1.68,
+       -2.08,
+       0.36
+      ],
+      "size": [
+       0.115,
+       0.36,
+       0.0
+      ]
+     }
+    },
+    {
+     "pos": [
+      0.55,
+      -2.08,
+      0.0
+     ],
+     "yaw": 1.5708,
+     "drop": [
+      "yam_pack_pedestal_flange",
+      "yam_pack_pedestal_column",
+      "yam_pack_pedestal_top_plate"
+     ],
+     "drop_prefix": [],
+     "check": {
+      "geom": "yam_pack_pedestal_column",
+      "pos": [
+       0.55,
+       -2.08,
+       0.36
+      ],
+      "size": [
+       0.115,
+       0.36,
+       0.0
+      ]
+     }
+    },
+    {
+     "pos": [
+      -0.36,
+      -2.08,
+      0.0
+     ],
+     "yaw": 1.5708,
+     "drop": [
+      "yam_pallet_pedestal_flange",
+      "yam_pallet_pedestal_column",
+      "yam_pallet_pedestal_top_plate"
+     ],
+     "drop_prefix": [],
+     "check": {
+      "geom": "yam_pallet_pedestal_column",
+      "pos": [
+       -0.36,
+       -2.08,
+       0.36
+      ],
+      "size": [
+       0.115,
+       0.36,
+       0.0
+      ]
+     }
+    }
+   ]
+  },
+  "core_bin_12x11": {
+   "instances": [
+    {
+     "pos": [
+      -2.95,
+      1.46,
+      0.78
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [],
+     "check": {
+      "geom": "prop_reject_bin_floor",
+      "pos": [
+       -2.95,
+       1.46,
+       0.784
+      ],
+      "size": [
+       0.068,
+       0.063,
+       0.004
+      ]
+     }
+    }
+   ]
+  },
+  "core_bin_16x14": {
+   "instances": [
+    {
+     "pos": [
+      0.4,
+      1.66,
+      0.78
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [],
+     "check": {
+      "geom": "care_compost_chute_floor",
+      "pos": [
+       0.4,
+       1.66,
+       0.784
+      ],
+      "size": [
+       0.088,
+       0.078,
+       0.004
+      ]
+     }
+    },
+    {
+     "pos": [
+      1.94,
+      -1.8,
+      0.78
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [],
+     "check": {
+      "geom": "yam_qc_compost_chute_floor",
+      "pos": [
+       1.94,
+       -1.8,
+       0.784
+      ],
+      "size": [
+       0.088,
+       0.078,
+       0.004
+      ]
+     }
+    }
+   ]
+  },
+  "core_bin_12x12": {
+   "instances": [
+    {
+     "pos": [
+      2.26,
+      1.54,
+      0.78
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [],
+     "check": {
+      "geom": "wash_waste_chute_floor",
+      "pos": [
+       2.26,
+       1.54,
+       0.784
+      ],
+      "size": [
+       0.068,
+       0.068,
+       0.004
+      ]
+     }
+    }
+   ]
+  },
+  "core_trellis_care": {
+   "instances": [
+    {
+     "pos": [
+      0.75,
+      1.88,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [
+      "care_trellis_bar"
+     ],
+     "drop_prefix": [
+      "care_trellis_post_"
+     ],
+     "check": {
+      "geom": "care_trellis_bar",
+      "pos": [
+       0.75,
+       1.88,
+       1.5
+      ],
+      "size": [
+       0.54,
+       0.018,
+       0.018
+      ]
+     }
+    }
+   ]
+  },
+  "core_trellis_harvest": {
+   "instances": [
+    {
+     "pos": [
+      2.85,
+      -1.82,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [
+      "harvest_trellis_bar"
+     ],
+     "drop_prefix": [
+      "harvest_trellis_post_"
+     ],
+     "check": {
+      "geom": "harvest_trellis_bar",
+      "pos": [
+       2.85,
+       -1.82,
+       1.5
+      ],
+      "size": [
+       0.5,
+       0.018,
+       0.018
+      ]
+     }
+    }
+   ]
+  },
+  "core_nft_plumbing": {
+   "instances": [
+    {
+     "pos": [
+      -1.28,
+      1.7,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [],
+     "check": {
+      "geom": "nft_table_top",
+      "pos": [
+       -1.28,
+       1.7,
+       0.76
+      ],
+      "size": [
+       0.63,
+       0.42,
+       0.02
+      ]
+     }
+    }
+   ]
+  },
+  "core_wash_frame": {
+   "instances": [
+    {
+     "pos": [
+      3.12,
+      1.7,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [],
+     "check": {
+      "geom": "wash_tunnel_roof",
+      "pos": [
+       3.12,
+       1.7,
+       1.02
+      ],
+      "size": [
+       0.26,
+       0.17,
+       0.012
+      ]
+     }
+    }
+   ]
+  },
+  "core_cold_portal": {
+   "instances": [
+    {
+     "pos": [
+      -4.06,
+      -1.65,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [],
+     "check": {
+      "geom": "cold_room_glass_door",
+      "pos": [
+       -4.06,
+       -1.65,
+       1.02
+      ],
+      "size": [
+       0.025,
+       0.62,
+       0.96
+      ]
+     }
+    }
+   ]
+  },
+  "core_hopper_stand": {
+   "instances": [
+    {
+     "pos": [
+      2.22,
+      -1.28,
+      0.0
+     ],
+     "yaw": 0.0,
+     "drop": [],
+     "drop_prefix": [],
+     "check": {
+      "body": "bruised_hopper_gate",
+      "pos": [
+       2.22,
+       -1.28,
+       0.97
+      ]
+     }
+    }
+   ]
+  },
+  "core_fan_mount": {
+   "instances": [
+    {
+     "pos": [
+      0.0,
+      0.0,
+      10.6
+     ],
+     "yaw": 0.0,
+     "drop": [
+      "hvls_fan_drop_rod"
+     ],
+     "drop_prefix": [],
+     "check": {
+      "geom": "hvls_fan_drop_rod",
+      "pos": [
+       0.0,
+       0.0,
+       11.9
+      ],
+      "size": [
+       0.05,
+       1.3,
+       0.0
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "build_id": "f9cdfb"
+}
