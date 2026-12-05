@@ -36,21 +36,74 @@ def load_manifest() -> dict[str, Any]:
     return json.load(fh)
 
 
-def register_campus_assets(spec: mujoco.MjSpec) -> dict[str, Any]:
-  """Adds the Blender-authored campus materials + meshes to the spec."""
-  man = load_manifest()
+TEXTURE_DIR = os.path.join(BASE_DIR, "assets", "textures")
+PACK_DIR = os.path.join(BASE_DIR, "assets", "packs")
+
+
+def _ensure_texture(spec: mujoco.MjSpec, tex: str, role: str) -> str | None:
+  """Adds assets/textures/<tex>_<role>.png once; returns the texture name or None if missing."""
+  fname = os.path.join(TEXTURE_DIR, f"{tex}_{role}.png")
+  if not os.path.isfile(fname):
+    return None
+  name = f"cptex_{tex}_{role}"
+  if not any(t.name == name for t in spec.textures):
+    spec.add_texture(name=name, type=mujoco.mjtTexture.mjTEXTURE_2D, file=fname,
+                     colorspace=(mujoco.mjtColorSpace.mjCOLORSPACE_SRGB if role == "albedo"
+                                 else mujoco.mjtColorSpace.mjCOLORSPACE_LINEAR))
+  return name
+
+
+def register_mesh_pack(spec: mujoco.MjSpec, man: dict[str, Any], mesh_dir: str) -> None:
+  """Registers the materials (flat or PBR-textured) and meshes of a Blender export manifest.
+
+  Mesh names are `<name>_mesh`. Materials already in the spec are reused, so packs can share them.
+  """
+  have_mats = {m.name for m in spec.materials}
+  have_mesh = {m.name for m in spec.meshes}
   for name, p in man["materials"].items():
+    if name in have_mats:
+      continue
     kw: dict[str, Any] = dict(name=name, rgba=p["rgba"], emission=float(p.get("emission", 0.0)),
                               specular=float(p.get("specular", 0.25)), shininess=float(p.get("shininess", 0.4)))
     if "roughness" in p:
       kw["roughness"] = float(p["roughness"])
     if "metallic" in p:
       kw["metallic"] = float(p["metallic"])
-    spec.add_material(**kw)
-  for m in man["meshes"]:
-    mesh = spec.add_mesh(name=f"{m['name']}_mesh", file=os.path.join(CAMPUS_MESH_DIR, m["obj"]))
+    m = spec.add_material(**kw)
+    if p.get("tex"):
+      R = mujoco.mjtTextureRole
+      for role, slot in (("albedo", R.mjTEXROLE_RGB), ("normal", R.mjTEXROLE_NORMAL), ("rough", R.mjTEXROLE_ROUGHNESS)):
+        t = _ensure_texture(spec, p["tex"], role)
+        if t is not None:
+          m.textures[slot] = t
+  for me in man["meshes"]:
+    if f"{me['name']}_mesh" in have_mesh:
+      continue
+    mesh = spec.add_mesh(name=f"{me['name']}_mesh", file=os.path.join(mesh_dir, me["obj"]))
     mesh.inertia = mujoco.mjtMeshInertia.mjMESH_INERTIA_SHELL
     mesh.maxhullvert = 12
+
+
+def register_pack(spec: mujoco.MjSpec, pack: str) -> dict[str, Any]:
+  """Loads assets/packs/<pack>/manifest.json (local-coordinate prop meshes authored in Blender).
+
+  Returns the manifest ({} if the pack has not been built), so callers can fall back to primitives.
+  Add geoms with meshname=f"{mesh['name']}_mesh" and material=mesh["material"].
+  """
+  d = os.path.join(PACK_DIR, pack)
+  mf = os.path.join(d, "manifest.json")
+  if not os.path.isfile(mf):
+    return {}
+  with open(mf, "r", encoding="utf-8") as fh:
+    man = json.load(fh)
+  register_mesh_pack(spec, man, os.path.join(d, "meshes"))
+  return man
+
+
+def register_campus_assets(spec: mujoco.MjSpec) -> dict[str, Any]:
+  """Adds the Blender-authored campus materials + meshes to the spec."""
+  man = load_manifest()
+  register_mesh_pack(spec, man, CAMPUS_MESH_DIR)
   return man
 
 
@@ -281,7 +334,8 @@ def build_preview_spec() -> mujoco.MjSpec:
   spec.visual.global_.offheight = 1080
   spec.visual.headlight.diffuse = [0.24, 0.25, 0.26]
   spec.visual.headlight.ambient = [0.30, 0.32, 0.34]
-  spec.visual.map.zfar = 200.0 / 60.0
+  spec.visual.map.znear = 0.0008
+  spec.visual.map.zfar = 6.0
   spec.add_texture(type=mujoco.mjtTexture.mjTEXTURE_SKYBOX, builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
                    rgb1=[0.28, 0.62, 0.96], rgb2=[0.84, 0.94, 0.99], width=64, height=384)
   w = spec.worldbody

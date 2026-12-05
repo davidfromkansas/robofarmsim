@@ -2531,7 +2531,10 @@ def build_farm_spec(
   # and the zone fleet (SimReady robots + motorized machines). See campus.py / fleet.py.
   import campus as _campus
   import fleet as _fleet
-  spec.visual.map.zfar = 200.0 / 60.0
+  # The dome makes the scene ~4x larger; clip planes scale with model extent, so pull the near
+  # plane back in or the close-up station cameras clip away the benches they look at.
+  spec.visual.map.znear = 0.0008
+  spec.visual.map.zfar = 6.0
   campus_man = _campus.register_campus_assets(spec)
   _campus.add_campus_statics(world, campus_man)
   _campus.add_zone_dressing(world, sr_catalog, rng, _place_simready_asset)

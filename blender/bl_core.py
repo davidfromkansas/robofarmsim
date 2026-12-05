@@ -25,8 +25,14 @@ PALETTE: dict[str, dict] = {}
 
 
 def mat(name: str, rgba, emission: float = 0.0, specular: float = 0.25,
-        shininess: float = 0.4, roughness: float | None = None, metallic: float | None = None) -> str:
-  """Registers a flat-colour material (idempotent) and returns its name."""
+        shininess: float = 0.4, roughness: float | None = None, metallic: float | None = None,
+        tex: str | None = None, tile: float = 1.0) -> str:
+  """Registers a material (idempotent) and returns its name.
+
+  `tex` names a PBR texture set in assets/textures (see blender/texlib.py); the
+  exporter then writes box-projected UVs so the texture repeats every `tile` metres.
+  With a texture, `rgba` tints the albedo (use white for the texture's own colour).
+  """
   full = name if name.startswith("cp_") else f"cp_{name}"
   if full not in PALETTE:
     d = {"rgba": [round(float(c), 4) for c in rgba], "emission": emission,
@@ -35,6 +41,9 @@ def mat(name: str, rgba, emission: float = 0.0, specular: float = 0.25,
       d["roughness"] = roughness
     if metallic is not None:
       d["metallic"] = metallic
+    if tex is not None:
+      d["tex"] = tex
+      d["tile"] = float(tile)
     PALETTE[full] = d
   return full
 
@@ -313,19 +322,41 @@ def export_scene(out_dir: str, manifest_name: str = "campus_manifest.json", edge
       bmesh.ops.split_edges(bm, edges=sharp)
     bm.verts.ensure_lookup_table()
     fname = f"{ob.name}.obj"
+    mname = ob["mj_material"]
+    tex_tile = None
+    if PALETTE.get(mname, {}).get("tex"):
+      tex_tile = float(PALETTE[mname].get("tile", 1.0))
+    elif ob.data.materials and ob.data.materials[0] is not None and ob.data.materials[0].get("mj_tex"):
+      tex_tile = float(ob.data.materials[0].get("mj_tile", 1.0))
     with open(os.path.join(out_dir, fname), "w", encoding="utf-8") as fh:
-      fh.write(f"# {ob.name} (RoboFarm One campus, exported from Blender {bpy.app.version_string})\n")
+      fh.write(f"# {ob.name} (RoboFarm One, exported from Blender {bpy.app.version_string})\n")
       for v in bm.verts:
         fh.write(f"v {v.co.x:.4f} {v.co.y:.4f} {v.co.z:.4f}\n")
-      for f in bm.faces:
-        a, b, c = (v.index + 1 for v in f.verts)
-        fh.write(f"f {a} {b} {c}\n")
-    mname = ob["mj_material"]
+      if tex_tile is None:
+        for f in bm.faces:
+          a, b, c = (v.index + 1 for v in f.verts)
+          fh.write(f"f {a} {b} {c}\n")
+      else:
+        # box (tri-planar) projection: one UV per face corner, 1 UV unit = `tile` metres
+        k = 1
+        for f in bm.faces:
+          n = f.normal
+          ax = max(range(3), key=lambda i: abs(n[i]))
+          ua, va = ((1, 2), (0, 2), (0, 1))[ax]
+          idx = []
+          for v in f.verts:
+            fh.write(f"vt {v.co[ua] / tex_tile:.4f} {v.co[va] / tex_tile:.4f}\n")
+            idx.append(f"{v.index + 1}/{k}")
+            k += 1
+          fh.write("f " + " ".join(idx) + "\n")
     bl_m = ob.data.materials[0] if ob.data.materials else None
     entry = dict(PALETTE.get(mname, {}))
     if not entry and bl_m is not None:
       entry = {"rgba": list(bl_m.diffuse_color), "emission": float(bl_m.get("mj_emission", 0.0)),
                "specular": float(bl_m.get("mj_specular", 0.25)), "shininess": float(bl_m.get("mj_shininess", 0.4))}
+      for key in ("roughness", "metallic", "tex", "tile"):
+        if bl_m.get(f"mj_{key}") is not None:
+          entry[key] = bl_m.get(f"mj_{key}")
     elif bl_m is not None:
       # hand edits to the viewport colour in Blender win over the generated palette
       entry["rgba"] = [round(float(c), 4) for c in bl_m.diffuse_color]
