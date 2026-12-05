@@ -229,7 +229,7 @@ class FarmController:
     self._hvls_act_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "hvls_fan_vel")
     # Zone fleet (SimReady robots + motorized machines around The Loop)
     from fleet import FleetController
-    self.fleet = FleetController(model)
+    self.fleet = FleetController(model, enable_vision=None if enable_vision else False)
 
     # All tracked Grade-A fragile produce items (exclude pre-bruised items from robot-bruise count!)
     tracked_produce = (
