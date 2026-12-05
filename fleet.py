@@ -346,10 +346,10 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     _inertial(dr, 0.8, (0.3, 0.3, 0.1))
     dr.add_joint(name=f"drone{d}_v", type=SLIDE, axis=[0, 1, 0], range=[-3.0, 4.0], damping=6.0)
     dr.add_joint(name=f"drone{d}_z", type=SLIDE, axis=[0, 0, 1], range=[0.0, 4.5], damping=6.0)
-    dr.add_joint(name=f"drone{d}_u", type=SLIDE, axis=[1, 0, 0], range=[-0.6, 0.6], damping=6.0)
+    dr.add_joint(name=f"drone{d}_u", type=SLIDE, axis=[1, 0, 0], range=[-0.9, 0.9], damping=6.0)
     _pos_act(spec, f"drone{d}_v", f"drone{d}_v", 40.0, -3.0, 4.0)
     _pos_act(spec, f"drone{d}_z", f"drone{d}_z", 40.0, 0.0, 4.5)
-    _pos_act(spec, f"drone{d}_u", f"drone{d}_u", 40.0, -0.6, 0.6)
+    _pos_act(spec, f"drone{d}_u", f"drone{d}_u", 40.0, -0.9, 0.9)
     dmesh = P(dr, "drone", f"drone{d}")
     if not dmesh:
       dr.add_geom(name=f"drone{d}_hull", type=BOX, size=[0.07, 0.07, 0.022], material="fl_white", mass=0.0, **_VIS)
@@ -604,6 +604,54 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     else:
       cb.add_geom(name=f"express_crate{k}_fill", type=BOX, pos=[0, 0, 0.07], size=[0.17, 0.12, 0.04], rgba=[0.85, 0.2, 0.15, 1], mass=0.0, **_VIS)
     info["express_crates"].append(f"express_crate{k}")
+  # ---- Perception targets + on-board cameras for the camera-guided behaviours (fleet_vision.py) ----
+  # Targets are mocap bodies (visual only), so a test can move them and watch the robots follow what they see.
+  mat("fl_blossom", [1.0, 0.90, 0.12, 1], emission=0.9)
+  mat("fl_tag", [0.95, 0.10, 0.85, 1], emission=0.9)
+  mat("fl_shoot", [0.22, 0.52, 0.20, 1])
+  trng = np.random.default_rng(7)
+  care_yaw = L.zone_yaw("care")
+
+  def target(name: str, u: float, v: float, z: float, row_u: float, kind: str) -> None:
+    x, y = L.zone_point("care", u, v)
+    tb = world.add_body(name=name, pos=[x, y, z], quat=quat_z(care_yaw), mocap=True)
+    reach = row_u - u                                   # side shoot back to the vine row
+    tb.add_geom(name=name + "_shoot", type=mujoco.mjtGeom.mjGEOM_CAPSULE, fromto=[0, 0, -0.02, reach, 0, -0.10], size=[0.006],
+                material="fl_shoot", mass=0.0, **_VIS)
+    if kind == "flower":
+      for k, (dy, dz) in enumerate(((0, 0), (0.035, 0.02), (-0.035, 0.015), (0.0, 0.045), (0.02, -0.03))):
+        tb.add_geom(name=f"{name}_b{k}", type=SPH, pos=[0, dy, dz], size=[0.024], material="fl_blossom", mass=0.0, **_VIS)
+    else:
+      tb.add_geom(name=name + "_ribbon", type=BOX, pos=[0, 0, 0], size=[0.012, 0.045, 0.045], material="fl_tag", mass=0.0, **_VIS)
+
+  info["flowers"], info["tags"] = [], []
+  for d, ua in enumerate(L.CARE_DRONE_AISLES):
+    row_u = L.VINE_ROWS_U[0] if ua < 0 else L.VINE_ROWS_U[-1]
+    side = 1.0 if row_u > ua else -1.0
+    for k, v in enumerate(np.linspace(-1.9, 2.9, 4)):
+      nm = f"care_flower{d}_{k}"
+      target(nm, row_u - side * FLOWER_OFFSET, float(v + trng.uniform(-0.3, 0.3)), float(trng.uniform(1.5, 2.5)), row_u, "flower")
+      info["flowers"].append(nm)
+    dr = spec.body(f"drone{d}")
+    if dr is not None:   # camera looks sideways at the outer vine row
+      dr.add_camera(name=f"drone{d}_cam", pos=[side * 0.10, 0.0, -0.02], xyaxes=[0, -side, 0, 0, 0, 1], fovy=90.0)
+  cart = spec.body("care_cart")
+  for si, side in enumerate((-1.0, 1.0)):
+    row_u = L.CARE_CART_U + side * 1.1
+    for k, v in enumerate((-1.2, 0.6, 2.3)):
+      nm = f"care_tag{si}_{k}"
+      target(nm, L.CARE_CART_U + side * TAG_OFFSET, float(v + side * 0.45 + trng.uniform(-0.2, 0.2)), float(trng.uniform(1.05, 1.6)), row_u, "tag")
+      info["tags"].append(nm)
+    if cart is not None:  # mast camera on the far corner of the cart, looking across it at one vine row
+      cart.add_camera(name=f"care_cam{si}", pos=[-side * 0.30, -0.44, 1.38], xyaxes=[0, -side, 0, 0, 0, 1], fovy=72.0)
+  sb = spec.body("scout_base")
+  if sb is not None:      # forward depth camera on the scout
+    sb.add_camera(name="scout_cam", pos=[0.40, 0.0, 0.10], xyaxes=[0, -1, 0, 0, 0, 1], fovy=58.0)
+  # a movable floor sign parked beside the scout's lane (move it into the lane and the scout stops for it)
+  ox, oy = L.polar(*OBSTACLE_PARK)
+  ob = world.add_body(name="loop_obstacle", pos=[ox, oy, 0.0], quat=quat_z(math.radians(OBSTACLE_PARK[1])), mocap=True)
+  if not _place_props_on(ob, catalog, "sign_wetFloor_a01", "loop_obstacle", [0, 0, 0]):
+    ob.add_geom(name="loop_obstacle_g", type=BOX, pos=[0, 0, 0.3], size=[0.15, 0.03, 0.3], material="fl_yellow", mass=0.0, **_VIS)
   return info
 
 
@@ -615,6 +663,9 @@ LITE3_STAND = (0.0, -0.80, 1.60)
 RG2_COUPLING = {"finger_joint": -1.0, "left_outer_proximal_finger_joint": -1.0, "right_inner_proximal_finger_joint": -1.0,
                 "left_inner_proximal_finger_joint": -1.0, "right_finger_base_joint": 1.0, "left_finger_base_joint": 1.0}
 RG2_CLOSED = math.radians(62.0)
+FLOWER_OFFSET = 0.25   # flower trusses hang this far off the vine row plane, on the drone-aisle side
+OBSTACLE_PARK = (6.85, 150.0)   # (radius, angle deg): the floor sign waits here, inside the Loop, clear of both robot lanes
+TAG_OFFSET = 0.62      # pruning tags hang this far from the cart rail centre line
 G2_POSE = {
     "idx01_body_joint1": -0.25, "idx02_body_joint2": 0.5, "idx03_body_joint3": -0.25,
 }
@@ -628,8 +679,17 @@ def _tri(t: float, period: float) -> float:
 class FleetController:
   """Scripted actuator targets for the zone fleet."""
 
-  def __init__(self, model: mujoco.MjModel) -> None:
+  def __init__(self, model: mujoco.MjModel, enable_vision: bool | None = None) -> None:
+    """enable_vision: camera-guided drones / vine-care arm / scout (fleet_vision.py). None reads the
+    ROBOFARM_FLEET_VISION environment variable (default on). Off, or if no renderer can be created,
+    every machine follows its scripted routine."""
     self.model = model
+    if enable_vision is None:
+      enable_vision = os.environ.get("ROBOFARM_FLEET_VISION", "1") not in ("0", "false", "off")
+    self.enable_vision = bool(enable_vision)
+    self.vision = None                      # FleetVision, created lazily on the simulation thread
+    self._lag: dict[str, float] = {}        # seconds a mobile base has been held back along its path
+    self._held: dict[str, float] = {}       # sim time of the last hold request per base
     self.paths = _paths()
     self._a: dict[str, int] = {}
     for i in range(model.nu):
@@ -637,6 +697,7 @@ class FleetController:
     self.express_ids = np.array([i for n, i in self._a.items() if n.startswith("express_ra")], dtype=int)
     self.express_speed = 0.16
     self.enabled = True
+    self._t_now = 0.0
 
   def has(self, name: str) -> bool:
     return name in self._a
@@ -645,6 +706,14 @@ class FleetController:
     i = self._a.get(name)
     if i is not None:
       ctrl[i] = val
+
+  def hold(self, key: str, dt: float) -> None:
+    """Keeps a path-following base where it is for this step (it resumes its path from the same spot)."""
+    self._lag[key] = self._lag.get(key, 0.0) + dt
+    self._held[key] = self._t_now
+
+  def is_held(self, key: str) -> bool:
+    return self._t_now - self._held.get(key, -1e9) < 0.05
 
   def set_rg2(self, ctrl, grip: float) -> None:
     """grip 0 (open) .. 1 (closed) for the RG2 on the vine-care arm."""
@@ -655,7 +724,7 @@ class FleetController:
   def _base(self, ctrl, prefix: str, key: str, t: float) -> None:
     if (prefix + "base_x") not in self._a:
       return
-    x, y, yaw = self.paths[key].at(t)
+    x, y, yaw = self.paths[key].at(t - self._lag.get(key, 0.0))
     self._set(ctrl, prefix + "base_x", x)
     self._set(ctrl, prefix + "base_y", y)
     self._set(ctrl, prefix + "base_yaw", yaw)
@@ -673,7 +742,18 @@ class FleetController:
   def pre_step(self, data: mujoco.MjData) -> None:
     if not self.enabled:
       return
-    self._write(data.ctrl, float(data.time))
+    self._t_now = float(data.time)
+    self._write(data.ctrl, self._t_now)
+    if self.enable_vision:
+      if self.vision is None:
+        try:
+          from fleet_vision import FleetVision
+          self.vision = FleetVision(self.model, self)
+        except Exception as ex:  # no GL context etc.: scripted routines keep running
+          print(f"[fleet] camera-guided behaviours disabled ({ex})")
+          self.enable_vision = False
+          return
+      self.vision.step(data.ctrl, data)
 
   def initialize_pose(self, data: mujoco.MjData) -> None:
     """Start every position-controlled fleet joint on its t=0 target (no start-up lurch)."""
@@ -710,12 +790,13 @@ class FleetController:
 
     # Lite3 trot
     ph = 2.0 * math.pi * 2.2 * t
+    trot = 0.0 if self.is_held("scout") else 1.0       # stands still while its depth camera sees its lane blocked
     for leg, off in (("FL", 0.0), ("HR", 0.0), ("FR", math.pi), ("HL", math.pi)):
       sw = math.sin(ph + off)
       lift = max(0.0, math.cos(ph + off))
       S(ctrl, f"scout_{leg}_HipX_joint", 0.0)
-      S(ctrl, f"scout_{leg}_HipY_joint", LITE3_STAND[1] + 0.22 * sw)
-      S(ctrl, f"scout_{leg}_Knee_joint", LITE3_STAND[2] + 0.45 * lift)
+      S(ctrl, f"scout_{leg}_HipY_joint", LITE3_STAND[1] + 0.22 * sw * trot)
+      S(ctrl, f"scout_{leg}_Knee_joint", LITE3_STAND[2] + 0.45 * lift * trot)
 
     # M20: wheel-leg stance, wheels spin with travel speed, gentle body bob
     bob = 0.06 * math.sin(0.9 * t)

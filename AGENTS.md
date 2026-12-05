@@ -39,6 +39,7 @@ World frame is Z-up (`BENCH_Z = 0.78 m`, `TRANSFER_Y = +1.70 m`, `BELT_Y = -1.50
   - **The Loop** promenade is the ring `r ∈ [7.2, 9.2]`, walked clockwise from the West entrance. Lifecycle zones are wedges at `r ∈ [9.5, 19.6]`; each has a local frame from `campus_layout.zone_frame()` (`+u` clockwise travel, `+v` outward).
   - Static architecture comes from Blender (`blender/build_campus.py` → `assets/campus/`); geoms are named `cp_*` and are skipped by the static batcher because Blender already merges them per material.
   - Moving things live in `fleet.py`. They are real bodies with joints and actuators, driven by `FleetController.pre_step` (called from `FarmController.pre_step`). Their meshes are visual only (`contype=0`); only the Harvest Express rollers, guides, deck and crates collide.
+  - Camera-guided fleet behaviours live in `fleet_vision.py` (pollinator drones find blossom trusses, the FANUC vine-care arm finds pruning tags and reaches them with its RG2 gripper, the scout stops for obstacles seen by its depth camera). They use rendered on-board cameras only, are event driven because every render draws the whole farm, and fall back to the scripted routines with `FleetController(model, enable_vision=False)` or `ROBOFARM_FLEET_VISION=0`. After changing fleet cameras, target colours or Care-zone planting, run `MUJOCO_GL=egl python tools/check_fleet_vision.py`.
   - The Harvest Express conveyor runs radially from just outside the cold dock (`campus_layout.EXPRESS_START`) to the Harvest Hall arrivals deck.
 
 ---
