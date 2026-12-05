@@ -131,10 +131,13 @@ def save_set(name: str, albedo: np.ndarray, height: np.ndarray | None = None, ro
   Image.fromarray(u8(albedo[..., :3]), "RGB").save(os.path.join(TEX_DIR, f"{name}_albedo.png"), optimize=True)
   if height is None:
     height = np.full((n, n), 0.5)
-  Image.fromarray(u8(normal_from_height(height, normal_strength)), "RGB").save(
+  # normal + roughness ship at half resolution: they carry soft detail and every pixel is in the model
+  half = (max(n // 2, 128), max(n // 2, 128))
+  Image.fromarray(u8(normal_from_height(height, normal_strength)), "RGB").resize(half, Image.LANCZOS).save(
       os.path.join(TEX_DIR, f"{name}_normal.png"), optimize=True)
   r = np.full((n, n), float(rough)) if np.isscalar(rough) else rough
-  Image.fromarray(u8(np.stack([r, r, r], -1)), "RGB").save(os.path.join(TEX_DIR, f"{name}_rough.png"), optimize=True)
+  Image.fromarray(u8(np.stack([r, r, r], -1)), "RGB").resize(half, Image.LANCZOS).save(
+      os.path.join(TEX_DIR, f"{name}_rough.png"), optimize=True)
 
 
 def preview(names, path: str, size: int = 256) -> None:
