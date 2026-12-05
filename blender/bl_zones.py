@@ -1723,7 +1723,12 @@ def build_zone_hall(B: Builder) -> None:
       B.box(TIMBER, (sg * 0.737, du, 0.39), (0.014, 0.13, 0.64), frame=fa)
     for s2 in (-1, 1):
       B.box(DARK, (sg * 0.735, s2 * 0.735, 0.39), (0.05, 0.05, 0.66), frame=fa)
-  B.box(acc_m, (0, 0.0, 0.735), (1.56, 1.56, 0.03), frame=fa)
+  # accent rim at z = 0.75 around the conveyor's own deck plate (fleet.py express_deck, 1.48 m square, top 0.75);
+  # the field inside the rim sits just below that plate so the two never z-fight
+  for sg in (-1, 1):
+    B.box(acc_m, (0, sg * 0.762, 0.735), (1.56, 0.036, 0.03), frame=fa)
+    B.box(acc_m, (sg * 0.762, 0, 0.735), (0.036, 1.488, 0.03), frame=fa)
+  B.box(acc_m, (0, 0, 0.7225), (1.49, 1.49, 0.005), frame=fa)
   B.box(glow, (0, -0.752, 0.09), (1.3, 0.006, 0.02), frame=fa)
   cbox(B, SIGN_BG, (0, 0.9, 1.75), (1.9, 0.06, 0.46), frame=fa, bev=0.008)
   for sg in (-1, 1):
