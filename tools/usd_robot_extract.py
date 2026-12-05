@@ -141,9 +141,18 @@ def main(src, out):
             continue
         if img.ComputeVisibility() == "invisible":
             continue
-        if p.HasAPI(UsdPhysics.CollisionAPI) or "collision" in str(p.GetPath()).lower():
+        if "collision" in str(p.GetPath()).lower():
             continue
+        # render meshes that double as colliders are only used when the body has no pure render mesh
+        slot = "fallback" if p.HasAPI(UsdPhysics.CollisionAPI) else "meshes"
         bp = body_for(p)
+        if bp is None:
+            # some packages keep render meshes in a separate /Geometry/<link>/ scope: match the link by name
+            by_name = {b["name"]: k for k, b in bodies.items()}
+            q = p.GetParent()
+            while q and q.IsValid() and str(q.GetPath()) != "/" and bp is None:
+                bp = by_name.get(q.GetName())
+                q = q.GetParent()
         if bp is None:
             continue
         m = UsdGeom.Mesh(p)
@@ -159,7 +168,10 @@ def main(src, out):
                 tris.append((idx[k], idx[k + i], idx[k + i + 1]))
             k += c
         col = tuple(round(x, 3) for x in colour_of(p))
-        bodies[bp]["meshes"].setdefault(col, []).append((P, np.array(tris, dtype=int)))
+        bodies[bp].setdefault(slot, {}).setdefault(col, []).append((P, np.array(tris, dtype=int)))
+    for b in bodies.values():
+        if not b["meshes"] and b.get("fallback"):
+            b["meshes"] = b["fallback"]
 
     out_bodies = []
     for path, b in bodies.items():

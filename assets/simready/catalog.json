@@ -3598,12 +3598,12 @@
       }
     ],
     "size_xyz": [
-      0.3284,
-      0.4369,
-      1.134
+      0.4565,
+      0.4545,
+      1.3158
     ],
-    "verts": 1093,
-    "faces": 2970,
+    "verts": 4887,
+    "faces": 4475,
     "source": "glb/climate_shopFan_pedestal_a01.glb",
     "license_source": "nvidia/simready-assets via codepawl/simready-glb"
   },
@@ -3724,12 +3724,12 @@
       }
     ],
     "size_xyz": [
-      0.2818,
-      0.5421,
-      0.3012
+      0.2834,
+      0.5367,
+      0.3024
     ],
-    "verts": 518,
-    "faces": 444,
+    "verts": 2337,
+    "faces": 2478,
     "source": "glb/computer_scanner_barcode_a01.glb",
     "license_source": "nvidia/simready-assets via codepawl/simready-glb"
   },
@@ -3910,8 +3910,8 @@
       0.4129,
       0.1512
     ],
-    "verts": 1497,
-    "faces": 4125,
+    "verts": 2147,
+    "faces": 5248,
     "source": "glb/crate_gray_a14.glb",
     "license_source": "nvidia/simready-assets via codepawl/simready-glb"
   },
@@ -3938,8 +3938,8 @@
       0.4054,
       0.0904
     ],
-    "verts": 1474,
-    "faces": 4877,
+    "verts": 2590,
+    "faces": 7394,
     "source": "glb/crate_green_a20.glb",
     "license_source": "nvidia/simready-assets via codepawl/simready-glb"
   },
@@ -4022,8 +4022,8 @@
       0.4016,
       0.1236
     ],
-    "verts": 1492,
-    "faces": 5584,
+    "verts": 2483,
+    "faces": 8670,
     "source": "glb/crate_red_a19.glb",
     "license_source": "nvidia/simready-assets via codepawl/simready-glb"
   },
@@ -4050,8 +4050,8 @@
       0.4055,
       0.0904
     ],
-    "verts": 1498,
-    "faces": 4949,
+    "verts": 2586,
+    "faces": 7395,
     "source": "glb/crate_white_a20.glb",
     "license_source": "nvidia/simready-assets via codepawl/simready-glb"
   },
@@ -4078,8 +4078,8 @@
       0.4042,
       0.2571
     ],
-    "verts": 1798,
-    "faces": 5259,
+    "verts": 2574,
+    "faces": 6916,
     "source": "glb/crate_yellow_a01.glb",
     "license_source": "nvidia/simready-assets via codepawl/simready-glb"
   },
@@ -5530,12 +5530,12 @@
       }
     ],
     "size_xyz": [
-      0.0364,
-      0.0679,
-      0.0352
+      0.036,
+      0.0678,
+      0.0349
     ],
-    "verts": 354,
-    "faces": 276,
+    "verts": 674,
+    "faces": 616,
     "source": "glb/food_produce_mushroom_c01.glb",
     "license_source": "nvidia/simready-assets via codepawl/simready-glb"
   },
@@ -6749,11 +6749,11 @@
     ],
     "size_xyz": [
       1.0148,
-      1.204,
-      0.1675
+      1.2055,
+      0.1707
     ],
-    "verts": 750,
-    "faces": 2392,
+    "verts": 5036,
+    "faces": 3560,
     "source": "glb/pallet_hygiene_a03.glb",
     "license_source": "nvidia/simready-assets via codepawl/simready-glb"
   },
@@ -7056,12 +7056,12 @@
       }
     ],
     "size_xyz": [
-      0.9475,
-      1.5241,
-      2.3632
+      0.942,
+      1.2279,
+      2.0094
     ],
-    "verts": 8427,
-    "faces": 16821,
+    "verts": 17357,
+    "faces": 34376,
     "source": "glb/refrigerator_b01.glb",
     "license_source": "nvidia/simready-assets via codepawl/simready-glb"
   },
@@ -7350,13 +7350,13 @@
       },
       {
         "obj": "sign_floor_movable_a01_p3.obj",
-        "rgb": null,
+        "rgb": "sign_floor_movable_a01_p3_rgb.png",
         "normal": null,
         "roughness_tex": null,
         "rgba": [
-          0.8,
-          0.8,
-          0.8,
+          1.0,
+          1.0,
+          1.0,
           1.0
         ],
         "metallic": 0.0,
@@ -7364,13 +7364,13 @@
       },
       {
         "obj": "sign_floor_movable_a01_p4.obj",
-        "rgb": "sign_floor_movable_a01_p4_rgb.png",
+        "rgb": null,
         "normal": null,
         "roughness_tex": null,
         "rgba": [
-          1.0,
-          1.0,
-          1.0,
+          0.8,
+          0.8,
+          0.8,
           1.0
         ],
         "metallic": 0.0,
@@ -7392,12 +7392,12 @@
       }
     ],
     "size_xyz": [
-      0.3763,
-      0.3727,
-      1.272
+      0.3867,
+      0.4125,
+      1.2958
     ],
-    "verts": 1407,
-    "faces": 2134,
+    "verts": 5292,
+    "faces": 6939,
     "source": "glb/sign_floor_movable_a01.glb",
     "license_source": "nvidia/simready-assets via codepawl/simready-glb"
   },
@@ -7981,11 +7981,11 @@
     ],
     "size_xyz": [
       1.1286,
-      3.032,
-      2.9363
+      3.0318,
+      2.933
     ],
-    "verts": 12460,
-    "faces": 11960,
+    "verts": 25527,
+    "faces": 29067,
     "source": "glb/vehicle_forklift_red_b01.glb",
     "license_source": "nvidia/simready-assets via codepawl/simready-glb"
   },
