@@ -2435,6 +2435,99 @@ def _attach_simple_arm(
   parent.attach(sub, frame=frame, prefix=prefix)
 
 
+def _add_core_dressing(spec: mujoco.MjSpec) -> int:
+  """Dresses the robotics-core furniture with the Blender-authored "core" pack (visual only).
+
+  Built by blender/build_core_pack.py -> assets/packs/core. Each prop instance in the manifest names
+  the primitive it has to line up with ("check"); if that primitive moved or changed size (or the
+  pack is missing) the instance is skipped and the plain primitives stay. Only visual-only
+  primitives (contype == conaffinity == 0) are ever replaced; colliding geoms are never touched.
+  Everything added is contype=0, conaffinity=0, group=2, mass=0 and neutral in colour (vision.py).
+  """
+  import campus as _campus
+  man = _campus.register_pack(spec, "core")
+  props = man.get("props") if man else None
+  if not props:
+    return 0
+  world = spec.worldbody
+  by_group: dict[str, list[dict[str, Any]]] = {}
+  for me in man["meshes"]:
+    by_group.setdefault(me["group"], []).append(me)
+  geoms = {g.name: g for g in spec.geoms if g.name}
+
+  def _visual_only(g: mujoco.MjsGeom) -> bool:
+    return g.contype == 0 and g.conaffinity == 0
+
+  def _lines_up(c: dict[str, Any]) -> bool:
+    if "body" in c:
+      b = spec.body(c["body"])
+      return b is not None and bool(np.allclose(b.pos, c["pos"], atol=1e-3))
+    g = geoms.get(c["geom"])
+    if g is None:
+      return False
+    n = len(c["size"])
+    return bool(np.allclose(g.pos, c["pos"], atol=1e-3) and np.allclose(list(g.size)[:n], c["size"], atol=1e-3))
+
+  # Accepted instances are merged per material into world-space meshes (one draw call each), cached
+  # next to the static batches. They are named cp_* so the static batcher leaves them alone.
+  parts: dict[str, list[tuple[str, list[float], float]]] = {}
+  for group, p in props.items():
+    meshes = by_group.get(group, [])
+    for ins in p.get("instances", []):
+      if not meshes or ("check" in ins and not _lines_up(ins["check"])):
+        continue
+      for gname, g in list(geoms.items()):
+        if (gname in ins["drop"] or any(gname.startswith(pre) for pre in ins["drop_prefix"])) and _visual_only(g):
+          spec.delete(g)
+          del geoms[gname]
+      for me in meshes:
+        parts.setdefault(me["material"], []).append((me["obj"], ins["pos"], ins["yaw"]))
+  pack_meshes = {f"{me['name']}_mesh" for me in man["meshes"]}
+  for ms in list(spec.meshes):
+    if ms.name in pack_meshes:
+      spec.delete(ms)
+
+  import hashlib
+  from bake_static_batches import CACHE_DIR, _load_obj_raw, _write_fast_obj
+  CACHE_DIR.mkdir(parents=True, exist_ok=True)
+  mesh_dir = os.path.join(_campus.PACK_DIR, "core", "meshes")
+  key = hashlib.md5((man.get("build_id", "0") + json.dumps(parts, sort_keys=True)).encode()).hexdigest()[:10]
+  n_added = 0
+  for mat_name, plist in sorted(parts.items()):
+    path = CACHE_DIR / f"core_{key}_{mat_name}.obj"
+    if not path.exists():
+      vs, uvs, fs, off = [], [], [], 0
+      for obj, pos, yaw in plist:
+        raw = _load_obj_raw(os.path.join(mesh_dir, obj), np.ones(3))
+        if raw is None:
+          continue
+        v, uv, f = raw
+        c, sn = math.cos(yaw), math.sin(yaw)
+        rot = np.array([[c, -sn, 0.0], [sn, c, 0.0], [0.0, 0.0, 1.0]])
+        vs.append(v @ rot.T + np.asarray(pos, dtype=np.float64))
+        uvs.append(uv if uv is not None else np.zeros((len(v), 2)))
+        fs.append(f + off)
+        off += len(v)
+      if not vs:
+        continue
+      _write_fast_obj(path, np.vstack(vs), np.vstack(uvs), np.vstack(fs))
+    mesh = spec.add_mesh(name=f"{mat_name}_merged_mesh", file=str(path))
+    mesh.inertia = mujoco.mjtMeshInertia.mjMESH_INERTIA_SHELL
+    mesh.maxhullvert = 12
+    world.add_geom(
+        name=f"{mat_name}_dressing",   # cp_core_*: skipped by the static batcher
+        type=mujoco.mjtGeom.mjGEOM_MESH,
+        meshname=f"{mat_name}_merged_mesh",
+        material=mat_name,
+        contype=0,
+        conaffinity=0,
+        group=2,
+        mass=0.0,
+    )
+    n_added += 1
+  return n_added
+
+
 def build_farm_spec(
     cfg: FarmBuildConfig | None = None,
 ) -> tuple[mujoco.MjSpec, FarmMetadata]:
@@ -3643,6 +3736,7 @@ def build_farm_spec(
           "prop_return_stand": [-3.80, 1.12, BENCH_Z],
       },
   )
+  _add_core_dressing(spec)  # visual-only furniture detail (assets/packs/core); no-op if the pack is absent
   _optimize_and_dedup_meshes(spec)
   from bake_static_batches import bake_static_visual_batches
   bake_static_visual_batches(spec)
