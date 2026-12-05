@@ -2660,6 +2660,7 @@ def build_farm_spec(
   spec.visual.map.zfar = 6.0
   campus_man = _campus.register_campus_assets(spec)
   _campus.add_campus_statics(world, campus_man)
+  _campus.add_scan_props(spec, world)
   _campus.add_zone_dressing(world, sr_catalog, rng, _place_simready_asset)
   fleet_info = _fleet.add_fleet(spec, world, sr_catalog, rng)
 
