@@ -170,6 +170,7 @@ def _pick_and_place_steps(
     approach: tuple[float, float, float] = (0.0, 0.0, -1.0),
     force_limit_n: float | None = None,
     speed: float = 1.0,
+    pre_grip: float = 0.0,
     pick_tag: str = "PICK",
     place_tag: str = "PLACE",
 ) -> list[WaypointStep]:
@@ -180,8 +181,9 @@ def _pick_and_place_steps(
   p_over = p_place + np.array([0.0, 0.0, hover_z + 0.02])
   p_ret = p_place + np.array([0.0, 0.0, hover_z])
   return [
-      WaypointStep("ik", p_pre, approach, grip_frac=0.0, speed_scale=speed, tag=f"{pick_tag}:HOVER"),
-      WaypointStep("ik", p_pick, approach, grip_frac=0.0, speed_scale=speed * 0.75, duration_s=1.4, tag=f"{pick_tag}:DESCEND"),
+      # pre_grip narrows the open jaw on the way down so wide grippers clear tray walls and neighbours
+      WaypointStep("ik", p_pre, approach, grip_frac=pre_grip, speed_scale=speed, tag=f"{pick_tag}:HOVER"),
+      WaypointStep("ik", p_pick, approach, grip_frac=pre_grip, speed_scale=speed * 0.75, duration_s=1.4, tag=f"{pick_tag}:DESCEND"),
       WaypointStep("grip", grip_frac=grip_closed, duration_s=0.35, force_limit_n=force_limit_n, tag=f"{pick_tag}:GRASP"),
       WaypointStep("ik", p_lift, approach, grip_frac=grip_closed, speed_scale=speed * 0.85, tag=f"{pick_tag}:LIFT"),
       WaypointStep("ik", p_over, approach, grip_frac=grip_closed, speed_scale=speed, tag=f"{place_tag}:TRANSIT"),
@@ -216,7 +218,7 @@ class FarmController:
 
     self.ik = MultiRobotIKSolver(model)
     self.vision = (
-        FarmVisionSystem(model, width=160, height=120, min_scan_interval_s=0.45)
+        FarmVisionSystem(model, width=320, height=240, min_scan_interval_s=0.45)
         if enable_vision
         else None
     )
@@ -262,6 +264,10 @@ class FarmController:
     ]
     ur5_a = ["shoulder_pan", "shoulder_lift", "elbow", "wrist_1", "wrist_2", "wrist_3"]
     ur5_home = [0.0, -1.35, 1.55, -1.75, -1.57, 0.0]
+    # Tucked park pose for the bench Pandas: at `panda_home` the hand hovers right over the trays and
+    # hides the plugs from the overhead station camera, so every scan is taken from this pose instead.
+    panda_park = np.array([0.0, -1.25, 0.0, -2.75, 0.0, 1.60, 0.785])
+    self.park_q: dict[str, np.ndarray] = {k: panda_park for k in ("so101_loader", "so101_qc", "so101_wash")}
     fr3_l_home = [1.05, -0.62, -0.45, -2.25, 0.70, 1.95, -0.60]
     fr3_r_home = [-1.05, -0.62, 0.45, -2.25, -0.70, 1.95, 0.60]
 
@@ -403,6 +409,11 @@ class FarmController:
       data.qpos[arm.qpos_idx] = arm.q_home
       data.ctrl[arm.act_idx] = arm.q_home
       arm.set_gripper(data, 0.0)
+    for name, q in self.park_q.items():
+      arm = self.arms[name]
+      data.qpos[arm.qpos_idx] = q
+      data.ctrl[arm.act_idx] = q
+      arm.set_gripper(data, 0.0)
 
     # Open clamshell lids cleanly to +1.72 rad (99 deg: stably held open by hinge friction,
     # and flips cleanly closed to 0.0 rad on a single +Y push from YAM Pro #3!)
@@ -535,23 +546,23 @@ class FarmController:
         if obs["supply"]:
           # Pick rightmost/closest detected supply plug
           best = max(obs["supply"], key=lambda b: b.pos_world[0])
-          pick_pt = np.array([best.pos_world[0], best.pos_world[1], BENCH_Z + 0.012])
+          pick_pt = np.array([best.pos_world[0], best.pos_world[1], BENCH_Z + 0.022])
       if pick_pt is None:
         # Nominal supply slot position if plug is near bench edge
         idx = self._prop_load_idx
         pick_pt = np.array([
             -3.97 + (idx % 2) * 0.054,
             1.65 + (idx // 2) * 0.066,
-            BENCH_Z + 0.012,
+            BENCH_Z + 0.022,
         ])
       slot_offsets = [(-0.042, -0.030), (0.042, -0.030), (-0.042, 0.030), (0.042, 0.030)]
       dx, dy = slot_offsets[self._prop_load_idx]
       place_pt = np.array([-3.64 + dx, 1.72 + dy, BENCH_Z + 0.030])
       steps = _pick_and_place_steps(
           pick_pt, place_pt, hover_z=0.075, grip_closed=0.92, speed=1.0,
-          pick_tag="LOAD_PLUG", place_tag="PLACE_TRAY"
+          pre_grip=0.42, pick_tag="LOAD_PLUG", place_tag="PLACE_TRAY"
       )
-      steps.append(WaypointStep("q", self.arms["so101_loader"].q_home, grip_frac=0.0, tag="LOADER_READY"))
+      steps.append(WaypointStep("q", self.park_q["so101_loader"], grip_frac=0.0, tag="LOADER_READY"))
       s_load.enqueue(steps, "LOADING_PLUG")
     else:
       if s_load.step(data, dt):
@@ -579,13 +590,13 @@ class FarmController:
         defects = obs["defective"]
       if defects:
         tgt = defects[0].pos_world
-        pick_pt = np.array([tgt[0], tgt[1], BENCH_Z + 0.015])
+        pick_pt = np.array([tgt[0], tgt[1], BENCH_Z + 0.027])
         reject_pt = np.array([-2.95, 1.46, BENCH_Z + 0.095])
         steps = _pick_and_place_steps(
             pick_pt, reject_pt, hover_z=0.075, grip_closed=0.92, speed=1.0,
-            pick_tag="CULL_DEFECT", place_tag="REJECT_BIN"
+            pre_grip=0.42, pick_tag="CULL_DEFECT", place_tag="REJECT_BIN"
         )
-        steps.append(WaypointStep("q", self.arms["so101_qc"].q_home, grip_frac=0.0, tag="QC_RESCAN"))
+        steps.append(WaypointStep("q", self.park_q["so101_qc"], grip_frac=0.0, tag="QC_RESCAN"))
         self._prop_qc_phase = "CULLING"
         s_qc.enqueue(steps, "CULLING_DEFECT")
       else:
@@ -597,7 +608,7 @@ class FarmController:
             WaypointStep("ik", np.array([-3.12, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.4, tag="PUSH_STROKE_1"),
             WaypointStep("ik", np.array([-2.94, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.4, tag="PUSH_ONTO_BELT"),
             WaypointStep("ik", np.array([-2.94, TRANSFER_Y, BENCH_Z + 0.12]), (0, 0, -1), grip_frac=0.0, tag="PUSH_RETRACT"),
-            WaypointStep("q", self.arms["so101_qc"].q_home, grip_frac=0.0, tag="QC_VERIFIED"),
+            WaypointStep("q", self.park_q["so101_qc"], grip_frac=0.0, tag="QC_VERIFIED"),
         ]
         s_qc.enqueue(push_steps, "PUSHING_TRAY")
 
@@ -1008,21 +1019,23 @@ class FarmController:
         waste = np.array([2.26, 1.54, BENCH_Z + 0.095])
         steps = _pick_and_place_steps(
             pick, waste, hover_z=0.075, grip_closed=0.92, speed=1.0,
-            pick_tag="STRIP_ROOT", place_tag="WASTE_CHUTE"
+            pre_grip=0.42, pick_tag="STRIP_ROOT", place_tag="WASTE_CHUTE"
         )
-        steps.append(WaypointStep("q", self.arms["so101_wash"].q_home, grip_frac=0.0, tag="WASH_RESCAN"))
+        steps.append(WaypointStep("q", self.park_q["so101_wash"], grip_frac=0.0, tag="WASH_RESCAN"))
         self._wash_phase = "STRIPPING"
         sw.enqueue(steps, "STRIPPING_PLUG")
       else:
         # Tray stripped clean -> physically push into motorized Wash Tunnel rollers!
         self._wash_phase = "PUSHING_WASH"
         sw.enqueue([
-            WaypointStep("ik", np.array([2.35, TRANSFER_Y, BENCH_Z + 0.11]), (0, 0, -1), grip_frac=0.95, tag="WASH_PUSH_PRE"),
-            WaypointStep("ik", np.array([2.35, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, duration_s=1.1, tag="WASH_PUSH_ENGAGE"),
-            WaypointStep("ik", np.array([2.55, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.3, tag="WASH_PUSH_1"),
-            WaypointStep("ik", np.array([2.74, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.3, tag="FEED_TUNNEL"),
-            WaypointStep("ik", np.array([2.74, TRANSFER_Y, BENCH_Z + 0.12]), (0, 0, -1), grip_frac=0.0, tag="WASH_RETRACT"),
-            WaypointStep("q", self.arms["so101_wash"].q_home, grip_frac=0.0, tag="WASH_DONE"),
+            # Tow the empty tray from the inside (closed fingers against its leading wall): pushing the
+            # trailing wall with the wide Panda hand yaws the tray and wedges it between the belt guides.
+            WaypointStep("ik", np.array([2.50, TRANSFER_Y, BENCH_Z + 0.11]), (0, 0, -1), grip_frac=0.95, tag="WASH_PUSH_PRE"),
+            WaypointStep("ik", np.array([2.50, TRANSFER_Y, BENCH_Z + 0.024]), (0, 0, -1), grip_frac=0.95, duration_s=1.1, tag="WASH_PUSH_ENGAGE"),
+            WaypointStep("ik", np.array([2.72, TRANSFER_Y, BENCH_Z + 0.024]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.5, tag="WASH_PUSH_1"),
+            WaypointStep("ik", np.array([2.93, TRANSFER_Y, BENCH_Z + 0.024]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.5, tag="FEED_TUNNEL"),
+            WaypointStep("ik", np.array([2.90, TRANSFER_Y, BENCH_Z + 0.13]), (0, 0, -1), grip_frac=0.95, tag="WASH_RETRACT"),
+            WaypointStep("q", self.park_q["so101_wash"], grip_frac=0.0, tag="WASH_DONE"),
         ], "FEEDING_WASH_TUNNEL")
 
     # --- 6A: Unitree G1 #1 (Dispatch: Crate -> Cold Storage; Clamshell -> Packing) ---

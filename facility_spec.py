@@ -1919,6 +1919,9 @@ def _add_compliant_vine_with_calyx(
         stiffness=0.42,
         damping=0.035,
         springref=0.0,
+        # The prongs weigh 2.5 g: without armature their tiny inertia makes the knob contact chatter
+        # and the fruit shakes itself out of the calyx within a second on some platforms.
+        armature=2e-5,
         range=[-0.85, 0.85],
     )
     prong.add_geom(
@@ -2982,7 +2985,9 @@ def build_farm_spec(
   wash_acts = _add_motorized_roller_conveyor(
       spec,
       "wash_belt",
-      x_start=2.74,
+      # starts just past the infeed bench edge (x = 2.76): a roller overlapping the bench top jams
+      # against it, spins backwards and stalls trays at the hand-off
+      x_start=2.766,
       x_end=3.64,
       y_center=TRANSFER_Y,
       top_z=BENCH_Z,
