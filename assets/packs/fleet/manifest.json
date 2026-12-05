@@ -1,0 +1,2503 @@
+{
+ "materials": {
+  "cp_fleet_white": {
+   "rgba": [
+    0.97,
+    0.975,
+    0.98,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.45,
+   "shininess": 0.6,
+   "roughness": 0.42,
+   "metallic": 0.0,
+   "tex": "fleet_paint",
+   "tile": 0.9
+  },
+  "cp_fleet_green": {
+   "rgba": [
+    0.13,
+    0.66,
+    0.4,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.45,
+   "shininess": 0.6,
+   "roughness": 0.42,
+   "metallic": 0.0,
+   "tex": "fleet_paint",
+   "tile": 0.9
+  },
+  "cp_fleet_yellow": {
+   "rgba": [
+    0.98,
+    0.76,
+    0.1,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.4,
+   "shininess": 0.5,
+   "roughness": 0.45,
+   "metallic": 0.0,
+   "tex": "fleet_paint",
+   "tile": 0.9
+  },
+  "cp_fleet_graphite": {
+   "rgba": [
+    0.19,
+    0.21,
+    0.24,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.4,
+   "shininess": 0.5,
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "tex": "fleet_paint",
+   "tile": 0.9
+  },
+  "cp_fleet_dark": {
+   "rgba": [
+    0.13,
+    0.14,
+    0.16,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.25,
+   "shininess": 0.3,
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "tex": "plastic_grain",
+   "tile": 0.25
+  },
+  "cp_fleet_rubber": {
+   "rgba": [
+    0.1,
+    0.1,
+    0.11,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.08,
+   "shininess": 0.1,
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "tex": "rubber_tread",
+   "tile": 0.12
+  },
+  "cp_fleet_alu": {
+   "rgba": [
+    0.8,
+    0.82,
+    0.85,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.7,
+   "shininess": 0.8,
+   "roughness": 0.32,
+   "metallic": 1.0,
+   "tex": "steel_brushed",
+   "tile": 0.5
+  },
+  "cp_fleet_steel": {
+   "rgba": [
+    0.58,
+    0.61,
+    0.65,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.75,
+   "shininess": 0.85,
+   "roughness": 0.3,
+   "metallic": 1.0,
+   "tex": "steel_brushed",
+   "tile": 0.4
+  },
+  "cp_fleet_galv": {
+   "rgba": [
+    0.74,
+    0.77,
+    0.8,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.5,
+   "shininess": 0.6,
+   "roughness": 0.45,
+   "metallic": 1.0,
+   "tex": "galvanized",
+   "tile": 0.4
+  },
+  "cp_fleet_carbon": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.7,
+   "shininess": 0.9,
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "tex": "fleet_carbon",
+   "tile": 0.08
+  },
+  "cp_fleet_hazard": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.4,
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "tex": "fleet_hazard",
+   "tile": 0.16
+  },
+  "cp_fleet_roller": {
+   "rgba": [
+    0.86,
+    0.88,
+    0.91,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.75,
+   "shininess": 0.85,
+   "roughness": 0.3,
+   "metallic": 1.0,
+   "tex": "fleet_roller",
+   "tile": 0.3
+  },
+  "cp_fleet_maple": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.25,
+   "shininess": 0.4,
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "tex": "fleet_maple",
+   "tile": 0.55
+  },
+  "cp_fleet_perf": {
+   "rgba": [
+    0.62,
+    0.65,
+    0.68,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.5,
+   "shininess": 0.6,
+   "roughness": 0.4,
+   "metallic": 1.0,
+   "tex": "fleet_perf",
+   "tile": 0.09
+  },
+  "cp_fleet_tread": {
+   "rgba": [
+    0.82,
+    0.84,
+    0.87,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.6,
+   "shininess": 0.7,
+   "roughness": 0.38,
+   "metallic": 1.0,
+   "tex": "fleet_tread",
+   "tile": 0.2
+  },
+  "cp_fleet_seam": {
+   "rgba": [
+    0.035,
+    0.04,
+    0.045,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.05,
+   "shininess": 0.1
+  },
+  "cp_fleet_lens": {
+   "rgba": [
+    0.02,
+    0.03,
+    0.05,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 1.0,
+   "shininess": 1.0,
+   "roughness": 0.08,
+   "metallic": 0.0
+  },
+  "cp_fleet_brass": {
+   "rgba": [
+    0.83,
+    0.64,
+    0.28,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.8,
+   "shininess": 0.85,
+   "roughness": 0.3,
+   "metallic": 1.0
+  },
+  "cp_fleet_pipe_blue": {
+   "rgba": [
+    0.12,
+    0.42,
+    0.78,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.5,
+   "shininess": 0.7,
+   "roughness": 0.35
+  },
+  "cp_fleet_red": {
+   "rgba": [
+    0.84,
+    0.1,
+    0.08,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.5,
+   "shininess": 0.7,
+   "roughness": 0.35
+  },
+  "cp_fleet_pu_orange": {
+   "rgba": [
+    0.95,
+    0.45,
+    0.08,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.5,
+   "shininess": 0.7,
+   "roughness": 0.35
+  },
+  "cp_fleet_clear": {
+   "rgba": [
+    0.8,
+    0.9,
+    0.96,
+    0.3
+   ],
+   "emission": 0.0,
+   "specular": 0.9,
+   "shininess": 0.95,
+   "roughness": 0.1
+  },
+  "cp_fleet_seed": {
+   "rgba": [
+    0.7,
+    0.55,
+    0.32,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.05,
+   "shininess": 0.1
+  },
+  "cp_fleet_bristle": {
+   "rgba": [
+    0.99,
+    0.84,
+    0.22,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.05,
+   "shininess": 0.05,
+   "roughness": 0.95
+  },
+  "cp_fleet_mist": {
+   "rgba": [
+    0.78,
+    0.92,
+    1.0,
+    0.16
+   ],
+   "emission": 0.0,
+   "specular": 0.0,
+   "shininess": 0.0
+  },
+  "cp_fleet_glow": {
+   "rgba": [
+    0.35,
+    0.95,
+    0.85,
+    1.0
+   ],
+   "emission": 0.95,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_fleet_led_green": {
+   "rgba": [
+    0.25,
+    1.0,
+    0.45,
+    1.0
+   ],
+   "emission": 1.0,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_fleet_led_red": {
+   "rgba": [
+    1.0,
+    0.16,
+    0.12,
+    1.0
+   ],
+   "emission": 1.0,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_fleet_led_amber": {
+   "rgba": [
+    1.0,
+    0.66,
+    0.1,
+    1.0
+   ],
+   "emission": 1.0,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_fleet_led_magenta": {
+   "rgba": [
+    0.98,
+    0.42,
+    0.96,
+    1.0
+   ],
+   "emission": 0.95,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_fleet_led_uv": {
+   "rgba": [
+    0.55,
+    0.45,
+    1.0,
+    1.0
+   ],
+   "emission": 1.0,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_fleet_ink_white": {
+   "rgba": [
+    0.97,
+    0.98,
+    0.98,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.05,
+   "shininess": 0.1
+  },
+  "cp_fleet_ink_black": {
+   "rgba": [
+    0.05,
+    0.06,
+    0.07,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.05,
+   "shininess": 0.1
+  },
+  "cp_fleet_ink_green": {
+   "rgba": [
+    0.08,
+    0.5,
+    0.3,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.05,
+   "shininess": 0.1
+  },
+  "cp_fleet_crate": {
+   "rgba": [
+    0.16,
+    0.62,
+    0.34,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.4,
+   "roughness": 0.55,
+   "tex": "plastic_grain",
+   "tile": 0.2
+  },
+  "cp_fleet_crate_green": {
+   "rgba": [
+    0.16,
+    0.62,
+    0.34,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.4,
+   "roughness": 0.55,
+   "tex": "plastic_grain",
+   "tile": 0.2
+  },
+  "cp_fleet_crate_red": {
+   "rgba": [
+    0.86,
+    0.24,
+    0.2,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.4,
+   "roughness": 0.55,
+   "tex": "plastic_grain",
+   "tile": 0.2
+  },
+  "cp_fleet_crate_yellow": {
+   "rgba": [
+    0.95,
+    0.72,
+    0.14,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.4,
+   "roughness": 0.55,
+   "tex": "plastic_grain",
+   "tile": 0.2
+  },
+  "cp_fleet_crate_blue": {
+   "rgba": [
+    0.2,
+    0.5,
+    0.85,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.4,
+   "roughness": 0.55,
+   "tex": "plastic_grain",
+   "tile": 0.2
+  }
+ },
+ "meshes": [
+  {
+   "name": "boom__cp_fleet_brass",
+   "obj": "boom__cp_fleet_brass.obj",
+   "material": "cp_fleet_brass",
+   "group": "boom",
+   "verts": 1260,
+   "faces": 720
+  },
+  {
+   "name": "boom__cp_fleet_dark",
+   "obj": "boom__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "boom",
+   "verts": 72,
+   "faces": 36
+  },
+  {
+   "name": "boom__cp_fleet_glow",
+   "obj": "boom__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "boom",
+   "verts": 120,
+   "faces": 60
+  },
+  {
+   "name": "boom__cp_fleet_graphite",
+   "obj": "boom__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "boom",
+   "verts": 1824,
+   "faces": 1984
+  },
+  {
+   "name": "boom__cp_fleet_green",
+   "obj": "boom__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "boom",
+   "verts": 184,
+   "faces": 200
+  },
+  {
+   "name": "boom__cp_fleet_ink_black",
+   "obj": "boom__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "boom",
+   "verts": 41,
+   "faces": 37
+  },
+  {
+   "name": "boom__cp_fleet_ink_green",
+   "obj": "boom__cp_fleet_ink_green.obj",
+   "material": "cp_fleet_ink_green",
+   "group": "boom",
+   "verts": 134,
+   "faces": 128
+  },
+  {
+   "name": "boom__cp_fleet_pipe_blue",
+   "obj": "boom__cp_fleet_pipe_blue.obj",
+   "material": "cp_fleet_pipe_blue",
+   "group": "boom",
+   "verts": 928,
+   "faces": 608
+  },
+  {
+   "name": "boom__cp_fleet_rubber",
+   "obj": "boom__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "boom",
+   "verts": 832,
+   "faces": 864
+  },
+  {
+   "name": "boom__cp_fleet_steel",
+   "obj": "boom__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "boom",
+   "verts": 1040,
+   "faces": 592
+  },
+  {
+   "name": "boom__cp_fleet_white",
+   "obj": "boom__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "boom",
+   "verts": 2812,
+   "faces": 1656
+  },
+  {
+   "name": "boom__cp_fleet_yellow",
+   "obj": "boom__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "boom",
+   "verts": 576,
+   "faces": 648
+  },
+  {
+   "name": "boom_frame__cp_fleet_alu",
+   "obj": "boom_frame__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "boom_frame",
+   "verts": 768,
+   "faces": 384
+  },
+  {
+   "name": "boom_frame__cp_fleet_brass",
+   "obj": "boom_frame__cp_fleet_brass.obj",
+   "material": "cp_fleet_brass",
+   "group": "boom_frame",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "boom_frame__cp_fleet_clear",
+   "obj": "boom_frame__cp_fleet_clear.obj",
+   "material": "cp_fleet_clear",
+   "group": "boom_frame",
+   "verts": 56,
+   "faces": 52
+  },
+  {
+   "name": "boom_frame__cp_fleet_dark",
+   "obj": "boom_frame__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "boom_frame",
+   "verts": 224,
+   "faces": 176
+  },
+  {
+   "name": "boom_frame__cp_fleet_galv",
+   "obj": "boom_frame__cp_fleet_galv.obj",
+   "material": "cp_fleet_galv",
+   "group": "boom_frame",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "boom_frame__cp_fleet_graphite",
+   "obj": "boom_frame__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "boom_frame",
+   "verts": 2264,
+   "faces": 2424
+  },
+  {
+   "name": "boom_frame__cp_fleet_green",
+   "obj": "boom_frame__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "boom_frame",
+   "verts": 56,
+   "faces": 44
+  },
+  {
+   "name": "boom_frame__cp_fleet_hazard",
+   "obj": "boom_frame__cp_fleet_hazard.obj",
+   "material": "cp_fleet_hazard",
+   "group": "boom_frame",
+   "verts": 384,
+   "faces": 432
+  },
+  {
+   "name": "boom_frame__cp_fleet_ink_white",
+   "obj": "boom_frame__cp_fleet_ink_white.obj",
+   "material": "cp_fleet_ink_white",
+   "group": "boom_frame",
+   "verts": 303,
+   "faces": 281
+  },
+  {
+   "name": "boom_frame__cp_fleet_pipe_blue",
+   "obj": "boom_frame__cp_fleet_pipe_blue.obj",
+   "material": "cp_fleet_pipe_blue",
+   "group": "boom_frame",
+   "verts": 1900,
+   "faces": 1724
+  },
+  {
+   "name": "boom_frame__cp_fleet_red",
+   "obj": "boom_frame__cp_fleet_red.obj",
+   "material": "cp_fleet_red",
+   "group": "boom_frame",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "boom_frame__cp_fleet_rubber",
+   "obj": "boom_frame__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "boom_frame",
+   "verts": 320,
+   "faces": 304
+  },
+  {
+   "name": "boom_frame__cp_fleet_steel",
+   "obj": "boom_frame__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "boom_frame",
+   "verts": 1872,
+   "faces": 1572
+  },
+  {
+   "name": "boom_frame__cp_fleet_yellow",
+   "obj": "boom_frame__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "boom_frame",
+   "verts": 384,
+   "faces": 432
+  },
+  {
+   "name": "boom_mist__cp_fleet_mist",
+   "obj": "boom_mist__cp_fleet_mist.obj",
+   "material": "cp_fleet_mist",
+   "group": "boom_mist",
+   "verts": 660,
+   "faces": 660
+  },
+  {
+   "name": "care_cart__cp_fleet_alu",
+   "obj": "care_cart__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "care_cart",
+   "verts": 232,
+   "faces": 172
+  },
+  {
+   "name": "care_cart__cp_fleet_brass",
+   "obj": "care_cart__cp_fleet_brass.obj",
+   "material": "cp_fleet_brass",
+   "group": "care_cart",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "care_cart__cp_fleet_dark",
+   "obj": "care_cart__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "care_cart",
+   "verts": 1352,
+   "faces": 1312
+  },
+  {
+   "name": "care_cart__cp_fleet_glow",
+   "obj": "care_cart__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "care_cart",
+   "verts": 144,
+   "faces": 72
+  },
+  {
+   "name": "care_cart__cp_fleet_graphite",
+   "obj": "care_cart__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "care_cart",
+   "verts": 1536,
+   "faces": 1896
+  },
+  {
+   "name": "care_cart__cp_fleet_green",
+   "obj": "care_cart__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "care_cart",
+   "verts": 176,
+   "faces": 168
+  },
+  {
+   "name": "care_cart__cp_fleet_hazard",
+   "obj": "care_cart__cp_fleet_hazard.obj",
+   "material": "cp_fleet_hazard",
+   "group": "care_cart",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "care_cart__cp_fleet_ink_black",
+   "obj": "care_cart__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "care_cart",
+   "verts": 320,
+   "faces": 222
+  },
+  {
+   "name": "care_cart__cp_fleet_ink_green",
+   "obj": "care_cart__cp_fleet_ink_green.obj",
+   "material": "cp_fleet_ink_green",
+   "group": "care_cart",
+   "verts": 134,
+   "faces": 128
+  },
+  {
+   "name": "care_cart__cp_fleet_ink_white",
+   "obj": "care_cart__cp_fleet_ink_white.obj",
+   "material": "cp_fleet_ink_white",
+   "group": "care_cart",
+   "verts": 33,
+   "faces": 25
+  },
+  {
+   "name": "care_cart__cp_fleet_led_amber",
+   "obj": "care_cart__cp_fleet_led_amber.obj",
+   "material": "cp_fleet_led_amber",
+   "group": "care_cart",
+   "verts": 120,
+   "faces": 80
+  },
+  {
+   "name": "care_cart__cp_fleet_led_green",
+   "obj": "care_cart__cp_fleet_led_green.obj",
+   "material": "cp_fleet_led_green",
+   "group": "care_cart",
+   "verts": 72,
+   "faces": 56
+  },
+  {
+   "name": "care_cart__cp_fleet_led_red",
+   "obj": "care_cart__cp_fleet_led_red.obj",
+   "material": "cp_fleet_led_red",
+   "group": "care_cart",
+   "verts": 96,
+   "faces": 68
+  },
+  {
+   "name": "care_cart__cp_fleet_lens",
+   "obj": "care_cart__cp_fleet_lens.obj",
+   "material": "cp_fleet_lens",
+   "group": "care_cart",
+   "verts": 264,
+   "faces": 264
+  },
+  {
+   "name": "care_cart__cp_fleet_perf",
+   "obj": "care_cart__cp_fleet_perf.obj",
+   "material": "cp_fleet_perf",
+   "group": "care_cart",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "care_cart__cp_fleet_red",
+   "obj": "care_cart__cp_fleet_red.obj",
+   "material": "cp_fleet_red",
+   "group": "care_cart",
+   "verts": 224,
+   "faces": 216
+  },
+  {
+   "name": "care_cart__cp_fleet_rubber",
+   "obj": "care_cart__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "care_cart",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "care_cart__cp_fleet_seam",
+   "obj": "care_cart__cp_fleet_seam.obj",
+   "material": "cp_fleet_seam",
+   "group": "care_cart",
+   "verts": 304,
+   "faces": 224
+  },
+  {
+   "name": "care_cart__cp_fleet_steel",
+   "obj": "care_cart__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "care_cart",
+   "verts": 1984,
+   "faces": 1520
+  },
+  {
+   "name": "care_cart__cp_fleet_tread",
+   "obj": "care_cart__cp_fleet_tread.obj",
+   "material": "cp_fleet_tread",
+   "group": "care_cart",
+   "verts": 56,
+   "faces": 44
+  },
+  {
+   "name": "care_cart__cp_fleet_white",
+   "obj": "care_cart__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "care_cart",
+   "verts": 192,
+   "faces": 296
+  },
+  {
+   "name": "care_cart__cp_fleet_yellow",
+   "obj": "care_cart__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "care_cart",
+   "verts": 1190,
+   "faces": 1254
+  },
+  {
+   "name": "care_rail__cp_fleet_alu",
+   "obj": "care_rail__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "care_rail",
+   "verts": 72,
+   "faces": 56
+  },
+  {
+   "name": "care_rail__cp_fleet_dark",
+   "obj": "care_rail__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "care_rail",
+   "verts": 1968,
+   "faces": 984
+  },
+  {
+   "name": "care_rail__cp_fleet_galv",
+   "obj": "care_rail__cp_fleet_galv.obj",
+   "material": "cp_fleet_galv",
+   "group": "care_rail",
+   "verts": 72,
+   "faces": 36
+  },
+  {
+   "name": "care_rail__cp_fleet_graphite",
+   "obj": "care_rail__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "care_rail",
+   "verts": 1220,
+   "faces": 1268
+  },
+  {
+   "name": "care_rail__cp_fleet_hazard",
+   "obj": "care_rail__cp_fleet_hazard.obj",
+   "material": "cp_fleet_hazard",
+   "group": "care_rail",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "care_rail__cp_fleet_ink_black",
+   "obj": "care_rail__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "care_rail",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "care_rail__cp_fleet_led_red",
+   "obj": "care_rail__cp_fleet_led_red.obj",
+   "material": "cp_fleet_led_red",
+   "group": "care_rail",
+   "verts": 80,
+   "faces": 72
+  },
+  {
+   "name": "care_rail__cp_fleet_rubber",
+   "obj": "care_rail__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "care_rail",
+   "verts": 448,
+   "faces": 432
+  },
+  {
+   "name": "care_rail__cp_fleet_steel",
+   "obj": "care_rail__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "care_rail",
+   "verts": 1416,
+   "faces": 752
+  },
+  {
+   "name": "care_rail__cp_fleet_yellow",
+   "obj": "care_rail__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "care_rail",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "care_tool__cp_fleet_alu",
+   "obj": "care_tool__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "care_tool",
+   "verts": 144,
+   "faces": 140
+  },
+  {
+   "name": "care_tool__cp_fleet_dark",
+   "obj": "care_tool__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "care_tool",
+   "verts": 284,
+   "faces": 260
+  },
+  {
+   "name": "care_tool__cp_fleet_glow",
+   "obj": "care_tool__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "care_tool",
+   "verts": 200,
+   "faces": 200
+  },
+  {
+   "name": "care_tool__cp_fleet_graphite",
+   "obj": "care_tool__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "care_tool",
+   "verts": 360,
+   "faces": 472
+  },
+  {
+   "name": "care_tool__cp_fleet_green",
+   "obj": "care_tool__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "care_tool",
+   "verts": 72,
+   "faces": 36
+  },
+  {
+   "name": "care_tool__cp_fleet_lens",
+   "obj": "care_tool__cp_fleet_lens.obj",
+   "material": "cp_fleet_lens",
+   "group": "care_tool",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "care_tool__cp_fleet_pipe_blue",
+   "obj": "care_tool__cp_fleet_pipe_blue.obj",
+   "material": "cp_fleet_pipe_blue",
+   "group": "care_tool",
+   "verts": 204,
+   "faces": 188
+  },
+  {
+   "name": "care_tool__cp_fleet_seam",
+   "obj": "care_tool__cp_fleet_seam.obj",
+   "material": "cp_fleet_seam",
+   "group": "care_tool",
+   "verts": 56,
+   "faces": 44
+  },
+  {
+   "name": "care_tool__cp_fleet_steel",
+   "obj": "care_tool__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "care_tool",
+   "verts": 256,
+   "faces": 132
+  },
+  {
+   "name": "care_tool__cp_fleet_white",
+   "obj": "care_tool__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "care_tool",
+   "verts": 96,
+   "faces": 188
+  },
+  {
+   "name": "carousel__cp_fleet_alu",
+   "obj": "carousel__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "carousel",
+   "verts": 1168,
+   "faces": 1212
+  },
+  {
+   "name": "carousel__cp_fleet_glow",
+   "obj": "carousel__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "carousel",
+   "verts": 80,
+   "faces": 80
+  },
+  {
+   "name": "carousel__cp_fleet_graphite",
+   "obj": "carousel__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "carousel",
+   "verts": 2360,
+   "faces": 2222
+  },
+  {
+   "name": "carousel__cp_fleet_green",
+   "obj": "carousel__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "carousel",
+   "verts": 176,
+   "faces": 176
+  },
+  {
+   "name": "carousel__cp_fleet_ink_black",
+   "obj": "carousel__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "carousel",
+   "verts": 882,
+   "faces": 630
+  },
+  {
+   "name": "carousel__cp_fleet_led_amber",
+   "obj": "carousel__cp_fleet_led_amber.obj",
+   "material": "cp_fleet_led_amber",
+   "group": "carousel",
+   "verts": 40,
+   "faces": 68
+  },
+  {
+   "name": "carousel__cp_fleet_led_magenta",
+   "obj": "carousel__cp_fleet_led_magenta.obj",
+   "material": "cp_fleet_led_magenta",
+   "group": "carousel",
+   "verts": 144,
+   "faces": 72
+  },
+  {
+   "name": "carousel__cp_fleet_perf",
+   "obj": "carousel__cp_fleet_perf.obj",
+   "material": "cp_fleet_perf",
+   "group": "carousel",
+   "verts": 148,
+   "faces": 72
+  },
+  {
+   "name": "carousel__cp_fleet_pipe_blue",
+   "obj": "carousel__cp_fleet_pipe_blue.obj",
+   "material": "cp_fleet_pipe_blue",
+   "group": "carousel",
+   "verts": 1512,
+   "faces": 1384
+  },
+  {
+   "name": "carousel__cp_fleet_seam",
+   "obj": "carousel__cp_fleet_seam.obj",
+   "material": "cp_fleet_seam",
+   "group": "carousel",
+   "verts": 1592,
+   "faces": 1368
+  },
+  {
+   "name": "carousel__cp_fleet_steel",
+   "obj": "carousel__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "carousel",
+   "verts": 1140,
+   "faces": 608
+  },
+  {
+   "name": "carousel__cp_fleet_white",
+   "obj": "carousel__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "carousel",
+   "verts": 4616,
+   "faces": 2828
+  },
+  {
+   "name": "crate__cp_fleet_crate",
+   "obj": "crate__cp_fleet_crate.obj",
+   "material": "cp_fleet_crate",
+   "group": "crate",
+   "verts": 2528,
+   "faces": 2708
+  },
+  {
+   "name": "crate__cp_fleet_ink_black",
+   "obj": "crate__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "crate",
+   "verts": 284,
+   "faces": 248
+  },
+  {
+   "name": "crate__cp_fleet_ink_green",
+   "obj": "crate__cp_fleet_ink_green.obj",
+   "material": "cp_fleet_ink_green",
+   "group": "crate",
+   "verts": 208,
+   "faces": 204
+  },
+  {
+   "name": "crate__cp_fleet_ink_white",
+   "obj": "crate__cp_fleet_ink_white.obj",
+   "material": "cp_fleet_ink_white",
+   "group": "crate",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "crate__cp_fleet_seam",
+   "obj": "crate__cp_fleet_seam.obj",
+   "material": "cp_fleet_seam",
+   "group": "crate",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "drone__cp_fleet_alu",
+   "obj": "drone__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "drone",
+   "verts": 2032,
+   "faces": 2188
+  },
+  {
+   "name": "drone__cp_fleet_bristle",
+   "obj": "drone__cp_fleet_bristle.obj",
+   "material": "cp_fleet_bristle",
+   "group": "drone",
+   "verts": 360,
+   "faces": 380
+  },
+  {
+   "name": "drone__cp_fleet_carbon",
+   "obj": "drone__cp_fleet_carbon.obj",
+   "material": "cp_fleet_carbon",
+   "group": "drone",
+   "verts": 2200,
+   "faces": 1924
+  },
+  {
+   "name": "drone__cp_fleet_dark",
+   "obj": "drone__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "drone",
+   "verts": 1528,
+   "faces": 1552
+  },
+  {
+   "name": "drone__cp_fleet_glow",
+   "obj": "drone__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "drone",
+   "verts": 120,
+   "faces": 108
+  },
+  {
+   "name": "drone__cp_fleet_green",
+   "obj": "drone__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "drone",
+   "verts": 400,
+   "faces": 444
+  },
+  {
+   "name": "drone__cp_fleet_ink_white",
+   "obj": "drone__cp_fleet_ink_white.obj",
+   "material": "cp_fleet_ink_white",
+   "group": "drone",
+   "verts": 43,
+   "faces": 39
+  },
+  {
+   "name": "drone__cp_fleet_led_green",
+   "obj": "drone__cp_fleet_led_green.obj",
+   "material": "cp_fleet_led_green",
+   "group": "drone",
+   "verts": 168,
+   "faces": 188
+  },
+  {
+   "name": "drone__cp_fleet_led_red",
+   "obj": "drone__cp_fleet_led_red.obj",
+   "material": "cp_fleet_led_red",
+   "group": "drone",
+   "verts": 96,
+   "faces": 152
+  },
+  {
+   "name": "drone__cp_fleet_lens",
+   "obj": "drone__cp_fleet_lens.obj",
+   "material": "cp_fleet_lens",
+   "group": "drone",
+   "verts": 96,
+   "faces": 92
+  },
+  {
+   "name": "drone__cp_fleet_rubber",
+   "obj": "drone__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "drone",
+   "verts": 192,
+   "faces": 304
+  },
+  {
+   "name": "drone__cp_fleet_seam",
+   "obj": "drone__cp_fleet_seam.obj",
+   "material": "cp_fleet_seam",
+   "group": "drone",
+   "verts": 64,
+   "faces": 60
+  },
+  {
+   "name": "drone__cp_fleet_steel",
+   "obj": "drone__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "drone",
+   "verts": 160,
+   "faces": 88
+  },
+  {
+   "name": "drone__cp_fleet_white",
+   "obj": "drone__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "drone",
+   "verts": 192,
+   "faces": 280
+  },
+  {
+   "name": "drone__cp_fleet_yellow",
+   "obj": "drone__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "drone",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "drone_prop__cp_fleet_dark",
+   "obj": "drone_prop__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "drone_prop",
+   "verts": 76,
+   "faces": 84
+  },
+  {
+   "name": "drone_prop__cp_fleet_green",
+   "obj": "drone_prop__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "drone_prop",
+   "verts": 40,
+   "faces": 68
+  },
+  {
+   "name": "drone_prop__cp_fleet_yellow",
+   "obj": "drone_prop__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "drone_prop",
+   "verts": 16,
+   "faces": 8
+  },
+  {
+   "name": "express_deck__cp_fleet_alu",
+   "obj": "express_deck__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "express_deck",
+   "verts": 216,
+   "faces": 168
+  },
+  {
+   "name": "express_deck__cp_fleet_graphite",
+   "obj": "express_deck__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "express_deck",
+   "verts": 864,
+   "faces": 972
+  },
+  {
+   "name": "express_deck__cp_fleet_green",
+   "obj": "express_deck__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "express_deck",
+   "verts": 48,
+   "faces": 24
+  },
+  {
+   "name": "express_deck__cp_fleet_hazard",
+   "obj": "express_deck__cp_fleet_hazard.obj",
+   "material": "cp_fleet_hazard",
+   "group": "express_deck",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "express_deck__cp_fleet_ink_black",
+   "obj": "express_deck__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "express_deck",
+   "verts": 85,
+   "faces": 77
+  },
+  {
+   "name": "express_deck__cp_fleet_ink_green",
+   "obj": "express_deck__cp_fleet_ink_green.obj",
+   "material": "cp_fleet_ink_green",
+   "group": "express_deck",
+   "verts": 168,
+   "faces": 148
+  },
+  {
+   "name": "express_deck__cp_fleet_maple",
+   "obj": "express_deck__cp_fleet_maple.obj",
+   "material": "cp_fleet_maple",
+   "group": "express_deck",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "express_deck__cp_fleet_rubber",
+   "obj": "express_deck__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "express_deck",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "express_deck__cp_fleet_steel",
+   "obj": "express_deck__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "express_deck",
+   "verts": 420,
+   "faces": 224
+  },
+  {
+   "name": "express_frame__cp_fleet_alu",
+   "obj": "express_frame__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "express_frame",
+   "verts": 72,
+   "faces": 56
+  },
+  {
+   "name": "express_frame__cp_fleet_dark",
+   "obj": "express_frame__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "express_frame",
+   "verts": 704,
+   "faces": 666
+  },
+  {
+   "name": "express_frame__cp_fleet_glow",
+   "obj": "express_frame__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "express_frame",
+   "verts": 144,
+   "faces": 72
+  },
+  {
+   "name": "express_frame__cp_fleet_graphite",
+   "obj": "express_frame__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "express_frame",
+   "verts": 5344,
+   "faces": 4596
+  },
+  {
+   "name": "express_frame__cp_fleet_green",
+   "obj": "express_frame__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "express_frame",
+   "verts": 200,
+   "faces": 176
+  },
+  {
+   "name": "express_frame__cp_fleet_hazard",
+   "obj": "express_frame__cp_fleet_hazard.obj",
+   "material": "cp_fleet_hazard",
+   "group": "express_frame",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "express_frame__cp_fleet_ink_black",
+   "obj": "express_frame__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "express_frame",
+   "verts": 133,
+   "faces": 93
+  },
+  {
+   "name": "express_frame__cp_fleet_ink_green",
+   "obj": "express_frame__cp_fleet_ink_green.obj",
+   "material": "cp_fleet_ink_green",
+   "group": "express_frame",
+   "verts": 218,
+   "faces": 188
+  },
+  {
+   "name": "express_frame__cp_fleet_ink_white",
+   "obj": "express_frame__cp_fleet_ink_white.obj",
+   "material": "cp_fleet_ink_white",
+   "group": "express_frame",
+   "verts": 672,
+   "faces": 592
+  },
+  {
+   "name": "express_frame__cp_fleet_led_amber",
+   "obj": "express_frame__cp_fleet_led_amber.obj",
+   "material": "cp_fleet_led_amber",
+   "group": "express_frame",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "express_frame__cp_fleet_led_green",
+   "obj": "express_frame__cp_fleet_led_green.obj",
+   "material": "cp_fleet_led_green",
+   "group": "express_frame",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "express_frame__cp_fleet_led_red",
+   "obj": "express_frame__cp_fleet_led_red.obj",
+   "material": "cp_fleet_led_red",
+   "group": "express_frame",
+   "verts": 288,
+   "faces": 220
+  },
+  {
+   "name": "express_frame__cp_fleet_lens",
+   "obj": "express_frame__cp_fleet_lens.obj",
+   "material": "cp_fleet_lens",
+   "group": "express_frame",
+   "verts": 480,
+   "faces": 332
+  },
+  {
+   "name": "express_frame__cp_fleet_red",
+   "obj": "express_frame__cp_fleet_red.obj",
+   "material": "cp_fleet_red",
+   "group": "express_frame",
+   "verts": 112,
+   "faces": 108
+  },
+  {
+   "name": "express_frame__cp_fleet_seam",
+   "obj": "express_frame__cp_fleet_seam.obj",
+   "material": "cp_fleet_seam",
+   "group": "express_frame",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "express_frame__cp_fleet_steel",
+   "obj": "express_frame__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "express_frame",
+   "verts": 3224,
+   "faces": 1930
+  },
+  {
+   "name": "express_frame__cp_fleet_white",
+   "obj": "express_frame__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "express_frame",
+   "verts": 96,
+   "faces": 188
+  },
+  {
+   "name": "express_frame__cp_fleet_yellow",
+   "obj": "express_frame__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "express_frame",
+   "verts": 579,
+   "faces": 649
+  },
+  {
+   "name": "express_roller__cp_fleet_dark",
+   "obj": "express_roller__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "express_roller",
+   "verts": 108,
+   "faces": 124
+  },
+  {
+   "name": "express_roller__cp_fleet_pu_orange",
+   "obj": "express_roller__cp_fleet_pu_orange.obj",
+   "material": "cp_fleet_pu_orange",
+   "group": "express_roller",
+   "verts": 220,
+   "faces": 218
+  },
+  {
+   "name": "express_roller__cp_fleet_roller",
+   "obj": "express_roller__cp_fleet_roller.obj",
+   "material": "cp_fleet_roller",
+   "group": "express_roller",
+   "verts": 108,
+   "faces": 108
+  },
+  {
+   "name": "hall_tt__cp_fleet_alu",
+   "obj": "hall_tt__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "hall_tt",
+   "verts": 248,
+   "faces": 244
+  },
+  {
+   "name": "hall_tt__cp_fleet_glow",
+   "obj": "hall_tt__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "hall_tt",
+   "verts": 432,
+   "faces": 396
+  },
+  {
+   "name": "hall_tt__cp_fleet_graphite",
+   "obj": "hall_tt__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "hall_tt",
+   "verts": 560,
+   "faces": 562
+  },
+  {
+   "name": "hall_tt__cp_fleet_green",
+   "obj": "hall_tt__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "hall_tt",
+   "verts": 168,
+   "faces": 168
+  },
+  {
+   "name": "hall_tt__cp_fleet_ink_white",
+   "obj": "hall_tt__cp_fleet_ink_white.obj",
+   "material": "cp_fleet_ink_white",
+   "group": "hall_tt",
+   "verts": 594,
+   "faces": 552
+  },
+  {
+   "name": "hall_tt__cp_fleet_led_green",
+   "obj": "hall_tt__cp_fleet_led_green.obj",
+   "material": "cp_fleet_led_green",
+   "group": "hall_tt",
+   "verts": 237,
+   "faces": 207
+  },
+  {
+   "name": "hall_tt__cp_fleet_maple",
+   "obj": "hall_tt__cp_fleet_maple.obj",
+   "material": "cp_fleet_maple",
+   "group": "hall_tt",
+   "verts": 344,
+   "faces": 168
+  },
+  {
+   "name": "hall_tt__cp_fleet_seam",
+   "obj": "hall_tt__cp_fleet_seam.obj",
+   "material": "cp_fleet_seam",
+   "group": "hall_tt",
+   "verts": 576,
+   "faces": 288
+  },
+  {
+   "name": "hall_tt__cp_fleet_white",
+   "obj": "hall_tt__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "hall_tt",
+   "verts": 972,
+   "faces": 1080
+  },
+  {
+   "name": "m20_mast__cp_fleet_alu",
+   "obj": "m20_mast__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "m20_mast",
+   "verts": 168,
+   "faces": 156
+  },
+  {
+   "name": "m20_mast__cp_fleet_dark",
+   "obj": "m20_mast__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "m20_mast",
+   "verts": 1502,
+   "faces": 1410
+  },
+  {
+   "name": "m20_mast__cp_fleet_glow",
+   "obj": "m20_mast__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "m20_mast",
+   "verts": 648,
+   "faces": 612
+  },
+  {
+   "name": "m20_mast__cp_fleet_graphite",
+   "obj": "m20_mast__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "m20_mast",
+   "verts": 1352,
+   "faces": 1116
+  },
+  {
+   "name": "m20_mast__cp_fleet_green",
+   "obj": "m20_mast__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "m20_mast",
+   "verts": 72,
+   "faces": 36
+  },
+  {
+   "name": "m20_mast__cp_fleet_led_amber",
+   "obj": "m20_mast__cp_fleet_led_amber.obj",
+   "material": "cp_fleet_led_amber",
+   "group": "m20_mast",
+   "verts": 60,
+   "faces": 106
+  },
+  {
+   "name": "m20_mast__cp_fleet_led_magenta",
+   "obj": "m20_mast__cp_fleet_led_magenta.obj",
+   "material": "cp_fleet_led_magenta",
+   "group": "m20_mast",
+   "verts": 576,
+   "faces": 576
+  },
+  {
+   "name": "m20_mast__cp_fleet_lens",
+   "obj": "m20_mast__cp_fleet_lens.obj",
+   "material": "cp_fleet_lens",
+   "group": "m20_mast",
+   "verts": 288,
+   "faces": 324
+  },
+  {
+   "name": "m20_mast__cp_fleet_steel",
+   "obj": "m20_mast__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "m20_mast",
+   "verts": 180,
+   "faces": 96
+  },
+  {
+   "name": "m20_mast__cp_fleet_white",
+   "obj": "m20_mast__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "m20_mast",
+   "verts": 288,
+   "faces": 564
+  },
+  {
+   "name": "m20_mast__cp_fleet_yellow",
+   "obj": "m20_mast__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "m20_mast",
+   "verts": 144,
+   "faces": 84
+  },
+  {
+   "name": "scout_mast__cp_fleet_alu",
+   "obj": "scout_mast__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "scout_mast",
+   "verts": 192,
+   "faces": 184
+  },
+  {
+   "name": "scout_mast__cp_fleet_carbon",
+   "obj": "scout_mast__cp_fleet_carbon.obj",
+   "material": "cp_fleet_carbon",
+   "group": "scout_mast",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "scout_mast__cp_fleet_dark",
+   "obj": "scout_mast__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "scout_mast",
+   "verts": 474,
+   "faces": 460
+  },
+  {
+   "name": "scout_mast__cp_fleet_glow",
+   "obj": "scout_mast__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "scout_mast",
+   "verts": 216,
+   "faces": 204
+  },
+  {
+   "name": "scout_mast__cp_fleet_green",
+   "obj": "scout_mast__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "scout_mast",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "scout_mast__cp_fleet_led_green",
+   "obj": "scout_mast__cp_fleet_led_green.obj",
+   "material": "cp_fleet_led_green",
+   "group": "scout_mast",
+   "verts": 60,
+   "faces": 44
+  },
+  {
+   "name": "scout_mast__cp_fleet_lens",
+   "obj": "scout_mast__cp_fleet_lens.obj",
+   "material": "cp_fleet_lens",
+   "group": "scout_mast",
+   "verts": 176,
+   "faces": 180
+  },
+  {
+   "name": "scout_mast__cp_fleet_steel",
+   "obj": "scout_mast__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "scout_mast",
+   "verts": 120,
+   "faces": 64
+  },
+  {
+   "name": "scout_mast__cp_fleet_white",
+   "obj": "scout_mast__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "scout_mast",
+   "verts": 96,
+   "faces": 188
+  },
+  {
+   "name": "seeder_bridge__cp_fleet_alu",
+   "obj": "seeder_bridge__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "seeder_bridge",
+   "verts": 96,
+   "faces": 48
+  },
+  {
+   "name": "seeder_bridge__cp_fleet_dark",
+   "obj": "seeder_bridge__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "seeder_bridge",
+   "verts": 336,
+   "faces": 168
+  },
+  {
+   "name": "seeder_bridge__cp_fleet_galv",
+   "obj": "seeder_bridge__cp_fleet_galv.obj",
+   "material": "cp_fleet_galv",
+   "group": "seeder_bridge",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "seeder_bridge__cp_fleet_glow",
+   "obj": "seeder_bridge__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "seeder_bridge",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "seeder_bridge__cp_fleet_graphite",
+   "obj": "seeder_bridge__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "seeder_bridge",
+   "verts": 784,
+   "faces": 864
+  },
+  {
+   "name": "seeder_bridge__cp_fleet_green",
+   "obj": "seeder_bridge__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "seeder_bridge",
+   "verts": 160,
+   "faces": 126
+  },
+  {
+   "name": "seeder_bridge__cp_fleet_ink_black",
+   "obj": "seeder_bridge__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "seeder_bridge",
+   "verts": 34,
+   "faces": 26
+  },
+  {
+   "name": "seeder_bridge__cp_fleet_rubber",
+   "obj": "seeder_bridge__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "seeder_bridge",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "seeder_bridge__cp_fleet_steel",
+   "obj": "seeder_bridge__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "seeder_bridge",
+   "verts": 760,
+   "faces": 690
+  },
+  {
+   "name": "seeder_bridge__cp_fleet_yellow",
+   "obj": "seeder_bridge__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "seeder_bridge",
+   "verts": 304,
+   "faces": 304
+  },
+  {
+   "name": "seeder_frame__cp_fleet_alu",
+   "obj": "seeder_frame__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "seeder_frame",
+   "verts": 768,
+   "faces": 384
+  },
+  {
+   "name": "seeder_frame__cp_fleet_dark",
+   "obj": "seeder_frame__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "seeder_frame",
+   "verts": 1736,
+   "faces": 1056
+  },
+  {
+   "name": "seeder_frame__cp_fleet_galv",
+   "obj": "seeder_frame__cp_fleet_galv.obj",
+   "material": "cp_fleet_galv",
+   "group": "seeder_frame",
+   "verts": 48,
+   "faces": 24
+  },
+  {
+   "name": "seeder_frame__cp_fleet_graphite",
+   "obj": "seeder_frame__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "seeder_frame",
+   "verts": 1064,
+   "faces": 1012
+  },
+  {
+   "name": "seeder_frame__cp_fleet_green",
+   "obj": "seeder_frame__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "seeder_frame",
+   "verts": 120,
+   "faces": 122
+  },
+  {
+   "name": "seeder_frame__cp_fleet_ink_black",
+   "obj": "seeder_frame__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "seeder_frame",
+   "verts": 51,
+   "faces": 25
+  },
+  {
+   "name": "seeder_frame__cp_fleet_ink_white",
+   "obj": "seeder_frame__cp_fleet_ink_white.obj",
+   "material": "cp_fleet_ink_white",
+   "group": "seeder_frame",
+   "verts": 312,
+   "faces": 282
+  },
+  {
+   "name": "seeder_frame__cp_fleet_led_amber",
+   "obj": "seeder_frame__cp_fleet_led_amber.obj",
+   "material": "cp_fleet_led_amber",
+   "group": "seeder_frame",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "seeder_frame__cp_fleet_led_green",
+   "obj": "seeder_frame__cp_fleet_led_green.obj",
+   "material": "cp_fleet_led_green",
+   "group": "seeder_frame",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "seeder_frame__cp_fleet_led_red",
+   "obj": "seeder_frame__cp_fleet_led_red.obj",
+   "material": "cp_fleet_led_red",
+   "group": "seeder_frame",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "seeder_frame__cp_fleet_red",
+   "obj": "seeder_frame__cp_fleet_red.obj",
+   "material": "cp_fleet_red",
+   "group": "seeder_frame",
+   "verts": 112,
+   "faces": 108
+  },
+  {
+   "name": "seeder_frame__cp_fleet_rubber",
+   "obj": "seeder_frame__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "seeder_frame",
+   "verts": 480,
+   "faces": 480
+  },
+  {
+   "name": "seeder_frame__cp_fleet_steel",
+   "obj": "seeder_frame__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "seeder_frame",
+   "verts": 1760,
+   "faces": 1690
+  },
+  {
+   "name": "seeder_frame__cp_fleet_yellow",
+   "obj": "seeder_frame__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "seeder_frame",
+   "verts": 99,
+   "faces": 109
+  },
+  {
+   "name": "seeder_head__cp_fleet_alu",
+   "obj": "seeder_head__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "seeder_head",
+   "verts": 192,
+   "faces": 156
+  },
+  {
+   "name": "seeder_head__cp_fleet_brass",
+   "obj": "seeder_head__cp_fleet_brass.obj",
+   "material": "cp_fleet_brass",
+   "group": "seeder_head",
+   "verts": 336,
+   "faces": 192
+  },
+  {
+   "name": "seeder_head__cp_fleet_clear",
+   "obj": "seeder_head__cp_fleet_clear.obj",
+   "material": "cp_fleet_clear",
+   "group": "seeder_head",
+   "verts": 96,
+   "faces": 188
+  },
+  {
+   "name": "seeder_head__cp_fleet_dark",
+   "obj": "seeder_head__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "seeder_head",
+   "verts": 160,
+   "faces": 132
+  },
+  {
+   "name": "seeder_head__cp_fleet_glow",
+   "obj": "seeder_head__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "seeder_head",
+   "verts": 112,
+   "faces": 112
+  },
+  {
+   "name": "seeder_head__cp_fleet_graphite",
+   "obj": "seeder_head__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "seeder_head",
+   "verts": 784,
+   "faces": 848
+  },
+  {
+   "name": "seeder_head__cp_fleet_green",
+   "obj": "seeder_head__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "seeder_head",
+   "verts": 88,
+   "faces": 90
+  },
+  {
+   "name": "seeder_head__cp_fleet_ink_black",
+   "obj": "seeder_head__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "seeder_head",
+   "verts": 46,
+   "faces": 40
+  },
+  {
+   "name": "seeder_head__cp_fleet_led_green",
+   "obj": "seeder_head__cp_fleet_led_green.obj",
+   "material": "cp_fleet_led_green",
+   "group": "seeder_head",
+   "verts": 60,
+   "faces": 44
+  },
+  {
+   "name": "seeder_head__cp_fleet_pipe_blue",
+   "obj": "seeder_head__cp_fleet_pipe_blue.obj",
+   "material": "cp_fleet_pipe_blue",
+   "group": "seeder_head",
+   "verts": 572,
+   "faces": 504
+  },
+  {
+   "name": "seeder_head__cp_fleet_seed",
+   "obj": "seeder_head__cp_fleet_seed.obj",
+   "material": "cp_fleet_seed",
+   "group": "seeder_head",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "seeder_head__cp_fleet_steel",
+   "obj": "seeder_head__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "seeder_head",
+   "verts": 448,
+   "faces": 306
+  },
+  {
+   "name": "seeder_head__cp_fleet_white",
+   "obj": "seeder_head__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "seeder_head",
+   "verts": 192,
+   "faces": 296
+  },
+  {
+   "name": "seeder_head__cp_fleet_yellow",
+   "obj": "seeder_head__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "seeder_head",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "shuttle_car__cp_fleet_alu",
+   "obj": "shuttle_car__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "shuttle_car",
+   "verts": 56,
+   "faces": 44
+  },
+  {
+   "name": "shuttle_car__cp_fleet_dark",
+   "obj": "shuttle_car__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "shuttle_car",
+   "verts": 240,
+   "faces": 240
+  },
+  {
+   "name": "shuttle_car__cp_fleet_glow",
+   "obj": "shuttle_car__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "shuttle_car",
+   "verts": 48,
+   "faces": 24
+  },
+  {
+   "name": "shuttle_car__cp_fleet_graphite",
+   "obj": "shuttle_car__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "shuttle_car",
+   "verts": 832,
+   "faces": 884
+  },
+  {
+   "name": "shuttle_car__cp_fleet_green",
+   "obj": "shuttle_car__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "shuttle_car",
+   "verts": 64,
+   "faces": 78
+  },
+  {
+   "name": "shuttle_car__cp_fleet_led_red",
+   "obj": "shuttle_car__cp_fleet_led_red.obj",
+   "material": "cp_fleet_led_red",
+   "group": "shuttle_car",
+   "verts": 120,
+   "faces": 88
+  },
+  {
+   "name": "shuttle_car__cp_fleet_lens",
+   "obj": "shuttle_car__cp_fleet_lens.obj",
+   "material": "cp_fleet_lens",
+   "group": "shuttle_car",
+   "verts": 96,
+   "faces": 56
+  },
+  {
+   "name": "shuttle_car__cp_fleet_rubber",
+   "obj": "shuttle_car__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "shuttle_car",
+   "verts": 688,
+   "faces": 632
+  },
+  {
+   "name": "shuttle_car__cp_fleet_steel",
+   "obj": "shuttle_car__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "shuttle_car",
+   "verts": 472,
+   "faces": 366
+  },
+  {
+   "name": "shuttle_car__cp_fleet_yellow",
+   "obj": "shuttle_car__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "shuttle_car",
+   "verts": 576,
+   "faces": 648
+  },
+  {
+   "name": "shuttle_fork__cp_fleet_dark",
+   "obj": "shuttle_fork__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "shuttle_fork",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "shuttle_fork__cp_fleet_green",
+   "obj": "shuttle_fork__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "shuttle_fork",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "shuttle_fork__cp_fleet_ink_black",
+   "obj": "shuttle_fork__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "shuttle_fork",
+   "verts": 128,
+   "faces": 120
+  },
+  {
+   "name": "shuttle_fork__cp_fleet_perf",
+   "obj": "shuttle_fork__cp_fleet_perf.obj",
+   "material": "cp_fleet_perf",
+   "group": "shuttle_fork",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "shuttle_fork__cp_fleet_steel",
+   "obj": "shuttle_fork__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "shuttle_fork",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "shuttle_fork__cp_fleet_white",
+   "obj": "shuttle_fork__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "shuttle_fork",
+   "verts": 288,
+   "faces": 324
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_alu",
+   "obj": "shuttle_mast__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "shuttle_mast",
+   "verts": 192,
+   "faces": 96
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_dark",
+   "obj": "shuttle_mast__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "shuttle_mast",
+   "verts": 1888,
+   "faces": 1186
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_galv",
+   "obj": "shuttle_mast__cp_fleet_galv.obj",
+   "material": "cp_fleet_galv",
+   "group": "shuttle_mast",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_glow",
+   "obj": "shuttle_mast__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "shuttle_mast",
+   "verts": 120,
+   "faces": 60
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_graphite",
+   "obj": "shuttle_mast__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "shuttle_mast",
+   "verts": 1920,
+   "faces": 2284
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_green",
+   "obj": "shuttle_mast__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "shuttle_mast",
+   "verts": 160,
+   "faces": 168
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_hazard",
+   "obj": "shuttle_mast__cp_fleet_hazard.obj",
+   "material": "cp_fleet_hazard",
+   "group": "shuttle_mast",
+   "verts": 288,
+   "faces": 324
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_ink_black",
+   "obj": "shuttle_mast__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "shuttle_mast",
+   "verts": 585,
+   "faces": 345
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_ink_green",
+   "obj": "shuttle_mast__cp_fleet_ink_green.obj",
+   "material": "cp_fleet_ink_green",
+   "group": "shuttle_mast",
+   "verts": 104,
+   "faces": 102
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_led_amber",
+   "obj": "shuttle_mast__cp_fleet_led_amber.obj",
+   "material": "cp_fleet_led_amber",
+   "group": "shuttle_mast",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_led_green",
+   "obj": "shuttle_mast__cp_fleet_led_green.obj",
+   "material": "cp_fleet_led_green",
+   "group": "shuttle_mast",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_led_red",
+   "obj": "shuttle_mast__cp_fleet_led_red.obj",
+   "material": "cp_fleet_led_red",
+   "group": "shuttle_mast",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_lens",
+   "obj": "shuttle_mast__cp_fleet_lens.obj",
+   "material": "cp_fleet_lens",
+   "group": "shuttle_mast",
+   "verts": 56,
+   "faces": 52
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_perf",
+   "obj": "shuttle_mast__cp_fleet_perf.obj",
+   "material": "cp_fleet_perf",
+   "group": "shuttle_mast",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_red",
+   "obj": "shuttle_mast__cp_fleet_red.obj",
+   "material": "cp_fleet_red",
+   "group": "shuttle_mast",
+   "verts": 112,
+   "faces": 108
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_rubber",
+   "obj": "shuttle_mast__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "shuttle_mast",
+   "verts": 352,
+   "faces": 348
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_seam",
+   "obj": "shuttle_mast__cp_fleet_seam.obj",
+   "material": "cp_fleet_seam",
+   "group": "shuttle_mast",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_steel",
+   "obj": "shuttle_mast__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "shuttle_mast",
+   "verts": 2080,
+   "faces": 1602
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_tread",
+   "obj": "shuttle_mast__cp_fleet_tread.obj",
+   "material": "cp_fleet_tread",
+   "group": "shuttle_mast",
+   "verts": 56,
+   "faces": 44
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_white",
+   "obj": "shuttle_mast__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "shuttle_mast",
+   "verts": 96,
+   "faces": 188
+  },
+  {
+   "name": "shuttle_mast__cp_fleet_yellow",
+   "obj": "shuttle_mast__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "shuttle_mast",
+   "verts": 683,
+   "faces": 761
+  },
+  {
+   "name": "shuttle_rail__cp_fleet_dark",
+   "obj": "shuttle_rail__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "shuttle_rail",
+   "verts": 1704,
+   "faces": 852
+  },
+  {
+   "name": "shuttle_rail__cp_fleet_galv",
+   "obj": "shuttle_rail__cp_fleet_galv.obj",
+   "material": "cp_fleet_galv",
+   "group": "shuttle_rail",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "shuttle_rail__cp_fleet_graphite",
+   "obj": "shuttle_rail__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "shuttle_rail",
+   "verts": 336,
+   "faces": 168
+  },
+  {
+   "name": "shuttle_rail__cp_fleet_hazard",
+   "obj": "shuttle_rail__cp_fleet_hazard.obj",
+   "material": "cp_fleet_hazard",
+   "group": "shuttle_rail",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "shuttle_rail__cp_fleet_rubber",
+   "obj": "shuttle_rail__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "shuttle_rail",
+   "verts": 384,
+   "faces": 368
+  },
+  {
+   "name": "shuttle_rail__cp_fleet_steel",
+   "obj": "shuttle_rail__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "shuttle_rail",
+   "verts": 240,
+   "faces": 168
+  },
+  {
+   "name": "tug_beacon__cp_fleet_dark",
+   "obj": "tug_beacon__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "tug_beacon",
+   "verts": 142,
+   "faces": 124
+  },
+  {
+   "name": "tug_beacon__cp_fleet_glow",
+   "obj": "tug_beacon__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "tug_beacon",
+   "verts": 112,
+   "faces": 148
+  },
+  {
+   "name": "tug_beacon__cp_fleet_steel",
+   "obj": "tug_beacon__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "tug_beacon",
+   "verts": 232,
+   "faces": 176
+  },
+  {
+   "name": "uvc_halo__cp_fleet_led_uv",
+   "obj": "uvc_halo__cp_fleet_led_uv.obj",
+   "material": "cp_fleet_led_uv",
+   "group": "uvc_halo",
+   "verts": 296,
+   "faces": 144
+  }
+ ]
+}

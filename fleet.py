@@ -248,20 +248,48 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   mat("fl_glow", [0.35, 0.95, 0.85, 1], emission=0.9)
   mat("fl_mist", [0.75, 0.9, 1.0, 0.28])
 
+  # Hard-surface meshes authored in Blender (blender/build_fleet_pack.py). Each group is modelled in the
+  # local frame of the body it rides on; without the pack every machine falls back to its primitive look.
+  try:
+    import campus as _campus
+    pack = _campus.register_pack(spec, "fleet")
+  except Exception:  # pack is optional
+    pack = {}
+  groups: dict[str, list[dict[str, Any]]] = {}
+  for me in pack.get("meshes", []):
+    groups.setdefault(me["group"], []).append(me)
+
+  def P(body, group: str, name: str, pos=(0.0, 0.0, 0.0), quat=(1.0, 0.0, 0.0, 0.0), remap: dict[str, str] | None = None) -> bool:
+    """Attaches every mesh of a pack group to `body` as visual-only geoms. False if the pack lacks the group.
+
+    Names starting with `cp_` (used on static bodies) keep the geoms out of the static batcher, like the campus meshes.
+    """
+    parts = groups.get(group)
+    if not parts:
+      return False
+    for me in parts:
+      mt = me["material"]
+      body.add_geom(name=f"{name}_{mt.replace('cp_fleet_', '')}", type=MESH, meshname=f"{me['name']}_mesh",
+                    material=(remap or {}).get(mt, mt), pos=[float(v) for v in pos], quat=[float(v) for v in quat],
+                    mass=0.0, contype=0, conaffinity=0, group=2)
+    return True
+
   # ---- Scout quadruped (DEEP Robotics Lite3) patrols The Loop ---------------
   x, y, yaw = paths["scout"].at(0.0)
   base = add_planar_base(spec, world, "scout_", (x, y), yaw, 0.335, 14.0)
   add_usd_robot(spec, base, "deeprobotics_lite3", "scout_", [0, 0, 0], kp=60.0)
-  base.add_geom(name="scout_cam_mast", type=CYL, pos=[0.16, 0, 0.11], size=[0.018, 0.06], material="fl_dark", mass=0.0, **_VIS)
-  base.add_geom(name="scout_cam_head", type=BOX, pos=[0.17, 0, 0.19], size=[0.035, 0.05, 0.025], material="fl_glow", mass=0.0, **_VIS)
+  if not P(base, "scout_mast", "scout_mast"):
+    base.add_geom(name="scout_cam_mast", type=CYL, pos=[0.16, 0, 0.11], size=[0.018, 0.06], material="fl_dark", mass=0.0, **_VIS)
+    base.add_geom(name="scout_cam_head", type=BOX, pos=[0.17, 0, 0.19], size=[0.035, 0.05, 0.025], material="fl_glow", mass=0.0, **_VIS)
 
   # ---- Rack scanner (DEEP Robotics M20 wheel-leg) in the Grow aisle ----------
   x, y, yaw = paths["m20"].at(0.0)
   base = add_planar_base(spec, world, "m20_", (x, y), yaw, 0.50, 34.0)
   add_usd_robot(spec, base, "deeprobotics_m20", "m20_", [0, 0, 0], kp=160.0)
-  base.add_geom(name="m20_mast", type=CYL, pos=[0, 0, 0.55], size=[0.025, 0.45], material="fl_dark", mass=0.0, **_VIS)
-  for k in range(3):
-    base.add_geom(name=f"m20_scan_{k}", type=BOX, pos=[0, 0, 0.45 + 0.28 * k], size=[0.04, 0.12, 0.03], material="fl_glow", mass=0.0, **_VIS)
+  if not P(base, "m20_mast", "m20_mast"):
+    base.add_geom(name="m20_mast", type=CYL, pos=[0, 0, 0.55], size=[0.025, 0.45], material="fl_dark", mass=0.0, **_VIS)
+    for k in range(3):
+      base.add_geom(name=f"m20_scan_{k}", type=BOX, pos=[0, 0, 0.45 + 0.28 * k], size=[0.04, 0.12, 0.03], material="fl_glow", mass=0.0, **_VIS)
 
   # ---- Harvest porter (AgiBot G2) in the berry rows --------------------------
   x, y, yaw = paths["g2"].at(0.0)
@@ -274,20 +302,21 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   cx, cy = L.zone_point("care", L.CARE_CART_U, 0.0)
   cyaw = L.zone_yaw("care")
   rail = world.add_body(name="care_rail", pos=[cx, cy, 0.0], quat=quat_z(cyaw))
-  for sg in (-1, 1):
+  for sg in (() if P(rail, "care_rail", "cp_fl_care_rail") else (-1, 1)):
     rail.add_geom(name=f"care_rail_{sg}", type=BOX, pos=[sg * 0.28, 0.5, 0.03], size=[0.025, 3.3, 0.03], material="fl_steel", mass=0.0, contype=0, conaffinity=0, group=2)
   cart = rail.add_body(name="care_cart", pos=[0, 0, 0.0])
   _inertial(cart, 60.0, (0.8, 0.9, 0.5))
   cart.add_joint(name="care_cart_slide", type=SLIDE, axis=[0, 1, 0], range=[-2.4, 3.4], damping=300.0)
   _pos_act(spec, "care_cart_slide", "care_cart_slide", 3000.0, -2.4, 3.4)
-  cart.add_geom(name="care_cart_deck", type=BOX, pos=[0, 0, 0.30], size=[0.36, 0.48, 0.20], material="fl_white", mass=0.0, **_VIS)
-  cart.add_geom(name="care_cart_band", type=BOX, pos=[0, 0, 0.12], size=[0.37, 0.49, 0.03], material="fl_green", mass=0.0, **_VIS)
-  for sx in (-1, 1):
-    for sy in (-1, 1):
-      cart.add_geom(name=f"care_cart_w{sx}{sy}", type=CYL, pos=[sx * 0.28, sy * 0.34, 0.085], quat=[0.7071068, 0, 0.7071068, 0], size=[0.055, 0.02], material="fl_dark", mass=0.0, **_VIS)
+  if not P(cart, "care_cart", "care_cart"):
+    cart.add_geom(name="care_cart_deck", type=BOX, pos=[0, 0, 0.30], size=[0.36, 0.48, 0.20], material="fl_white", mass=0.0, **_VIS)
+    cart.add_geom(name="care_cart_band", type=BOX, pos=[0, 0, 0.12], size=[0.37, 0.49, 0.03], material="fl_green", mass=0.0, **_VIS)
+    for sx in (-1, 1):
+      for sy in (-1, 1):
+        cart.add_geom(name=f"care_cart_w{sx}{sy}", type=CYL, pos=[sx * 0.28, sy * 0.34, 0.085], quat=[0.7071068, 0, 0.7071068, 0], size=[0.055, 0.02], material="fl_dark", mass=0.0, **_VIS)
   add_usd_robot(spec, cart, "fanuc_crx10ia_l", "care_", [0, 0, 0.50], kp=900.0)
   tip = spec.body("care_J6_link")
-  if tip is not None:
+  if tip is not None and not P(tip, "care_tool", "care_tool"):
     tip.add_geom(name="care_tool_body", type=CYL, pos=[0.07, 0, 0], quat=[0.7071068, 0, 0.7071068, 0], size=[0.04, 0.05], material="fl_dark", mass=0.0, **_VIS)
     for sg in (-1, 1):
       tip.add_geom(name=f"care_tool_f{sg}", type=BOX, pos=[0.16, sg * 0.03, 0], size=[0.045, 0.008, 0.012], material="fl_steel", mass=0.0, **_VIS)
@@ -304,16 +333,20 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     _pos_act(spec, f"drone{d}_v", f"drone{d}_v", 40.0, -3.0, 4.0)
     _pos_act(spec, f"drone{d}_z", f"drone{d}_z", 40.0, 0.0, 4.5)
     _pos_act(spec, f"drone{d}_u", f"drone{d}_u", 40.0, -0.6, 0.6)
-    dr.add_geom(name=f"drone{d}_hull", type=BOX, size=[0.07, 0.07, 0.022], material="fl_white", mass=0.0, **_VIS)
-    dr.add_geom(name=f"drone{d}_eye", type=SPH, pos=[0, 0.07, -0.01], size=[0.02], material="fl_glow", mass=0.0, **_VIS)
-    dr.add_geom(name=f"drone{d}_brush", type=CYL, pos=[0, 0, -0.07], size=[0.012, 0.05], material="fl_yellow", mass=0.0, **_VIS)
+    dmesh = P(dr, "drone", f"drone{d}")
+    if not dmesh:
+      dr.add_geom(name=f"drone{d}_hull", type=BOX, size=[0.07, 0.07, 0.022], material="fl_white", mass=0.0, **_VIS)
+      dr.add_geom(name=f"drone{d}_eye", type=SPH, pos=[0, 0.07, -0.01], size=[0.02], material="fl_glow", mass=0.0, **_VIS)
+      dr.add_geom(name=f"drone{d}_brush", type=CYL, pos=[0, 0, -0.07], size=[0.012, 0.05], material="fl_yellow", mass=0.0, **_VIS)
     for k, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, -1), (-1, 1))):
-      dr.add_geom(name=f"drone{d}_arm{k}", type=BOX, pos=[sx * 0.075, sy * 0.075, 0.0], quat=quat_z(math.atan2(sy, sx)), size=[0.06, 0.008, 0.006], material="fl_dark", mass=0.0, **_VIS)
+      if not dmesh:
+        dr.add_geom(name=f"drone{d}_arm{k}", type=BOX, pos=[sx * 0.075, sy * 0.075, 0.0], quat=quat_z(math.atan2(sy, sx)), size=[0.06, 0.008, 0.006], material="fl_dark", mass=0.0, **_VIS)
       pr = dr.add_body(name=f"drone{d}_prop{k}", pos=[sx * 0.12, sy * 0.12, 0.028])
       _inertial(pr, 0.01, (0.1, 0.02, 0.01))
       pr.add_joint(name=f"drone{d}_prop{k}_j", type=HINGE, axis=[0, 0, 1], damping=0.0002)
       _vel_act(spec, f"drone{d}_prop{k}", f"drone{d}_prop{k}_j", 0.002)
-      pr.add_geom(name=f"drone{d}_prop{k}_g", type=BOX, size=[0.075, 0.009, 0.002], material="fl_dark", mass=0.0, **_VIS)
+      if not P(pr, "drone_prop", f"drone{d}_prop{k}"):
+        pr.add_geom(name=f"drone{d}_prop{k}_g", type=BOX, size=[0.075, 0.009, 0.002], material="fl_dark", mass=0.0, **_VIS)
 
   # ---- Rack shuttle lifts in the Grow zone ----------------------------------
   gyaw = L.zone_yaw("grow")
@@ -323,20 +356,26 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     _inertial(mast, 80.0, (0.5, 0.6, 4.0), (0, 0, 2.0))
     mast.add_joint(name=f"shuttle{s}_run", type=SLIDE, axis=[0, 1, 0], range=[-2.3, 2.3], damping=400.0)
     _pos_act(spec, f"shuttle{s}_run", f"shuttle{s}_run", 4000.0, -2.3, 2.3)
-    mast.add_geom(name=f"shuttle{s}_foot", type=BOX, pos=[0, 0, 0.10], size=[0.24, 0.34, 0.07], material="fl_dark", mass=0.0, **_VIS)
-    for sy in (-1, 1):
+    P(world, "shuttle_rail", f"cp_fl_shuttle{s}_rail", pos=(px, py, 0.0), quat=quat_z(gyaw))
+    smesh = P(mast, "shuttle_mast", f"shuttle{s}_mast")
+    if not smesh:
+      mast.add_geom(name=f"shuttle{s}_foot", type=BOX, pos=[0, 0, 0.10], size=[0.24, 0.34, 0.07], material="fl_dark", mass=0.0, **_VIS)
+    for sy in (() if smesh else (-1, 1)):
       mast.add_geom(name=f"shuttle{s}_col{sy}", type=BOX, pos=[0, sy * 0.30, 2.2], size=[0.035, 0.035, 2.1], material="fl_yellow", mass=0.0, **_VIS)
-    mast.add_geom(name=f"shuttle{s}_cap", type=BOX, pos=[0, 0, 4.32], size=[0.05, 0.34, 0.03], material="fl_yellow", mass=0.0, **_VIS)
+    if not smesh:
+      mast.add_geom(name=f"shuttle{s}_cap", type=BOX, pos=[0, 0, 4.32], size=[0.05, 0.34, 0.03], material="fl_yellow", mass=0.0, **_VIS)
     car = mast.add_body(name=f"shuttle{s}_car", pos=[0, 0, 0.45])
     _inertial(car, 12.0, (0.6, 0.6, 0.2))
     car.add_joint(name=f"shuttle{s}_lift", type=SLIDE, axis=[0, 0, 1], range=[0.0, 3.5], damping=120.0)
     _pos_act(spec, f"shuttle{s}_lift", f"shuttle{s}_lift", 1500.0, 0.0, 3.5)
-    car.add_geom(name=f"shuttle{s}_plate", type=BOX, pos=[0, 0, 0.0], size=[0.20, 0.27, 0.02], material="fl_steel", mass=0.0, **_VIS)
+    if not P(car, "shuttle_car", f"shuttle{s}_car"):
+      car.add_geom(name=f"shuttle{s}_plate", type=BOX, pos=[0, 0, 0.0], size=[0.20, 0.27, 0.02], material="fl_steel", mass=0.0, **_VIS)
     fork = car.add_body(name=f"shuttle{s}_fork", pos=[0, 0, 0.03])
     _inertial(fork, 3.0, (0.6, 0.5, 0.05))
     fork.add_joint(name=f"shuttle{s}_reach", type=SLIDE, axis=[1, 0, 0], range=[-0.75, 0.75], damping=40.0)
     _pos_act(spec, f"shuttle{s}_reach", f"shuttle{s}_reach", 400.0, -0.75, 0.75)
-    fork.add_geom(name=f"shuttle{s}_tray", type=BOX, pos=[0, 0, 0.012], size=[0.30, 0.22, 0.012], material="fl_white", mass=0.0, **_VIS)
+    if not P(fork, "shuttle_fork", f"shuttle{s}_fork"):
+      fork.add_geom(name=f"shuttle{s}_tray", type=BOX, pos=[0, 0, 0.012], size=[0.30, 0.22, 0.012], material="fl_white", mass=0.0, **_VIS)
     for k in range(6):
       fork.add_geom(name=f"shuttle{s}_plant{k}", type=MESH, meshname="lettuce_aero_mesh", material="lettuce_green_mat",
                     pos=[-0.2 + 0.2 * (k % 3), -0.1 + 0.2 * (k // 3), 0.03], mass=0.0, **_VIS)
@@ -348,14 +387,17 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     _inertial(hub, 40.0, (1.6, 1.6, 2.6), (0, 0, 1.3))
     hub.add_joint(name=f"carousel{c}_j", type=HINGE, axis=[0, 0, 1], damping=4.0)
     _vel_act(spec, f"carousel{c}", f"carousel{c}_j", 30.0)
-    hub.add_geom(name=f"carousel{c}_deck", type=CYL, pos=[0, 0, 0.04], size=[0.86, 0.04], material="fl_white", mass=0.0, **_VIS)
-    hub.add_geom(name=f"carousel{c}_mast", type=CYL, pos=[0, 0, 1.45], size=[0.05, 1.40], material="fl_steel", mass=0.0, **_VIS)
-    hub.add_geom(name=f"carousel{c}_led", type=CYL, pos=[0, 0, 1.45], size=[0.065, 1.0], material="led_magenta_mat", mass=0.0, **_VIS)
-    hub.add_geom(name=f"carousel{c}_crown", type=CYL, pos=[0, 0, 2.86], size=[0.72, 0.025], material="fl_steel", mass=0.0, **_VIS)
+    cmesh = P(hub, "carousel", f"carousel{c}")
+    if not cmesh:
+      hub.add_geom(name=f"carousel{c}_deck", type=CYL, pos=[0, 0, 0.04], size=[0.86, 0.04], material="fl_white", mass=0.0, **_VIS)
+      hub.add_geom(name=f"carousel{c}_mast", type=CYL, pos=[0, 0, 1.45], size=[0.05, 1.40], material="fl_steel", mass=0.0, **_VIS)
+      hub.add_geom(name=f"carousel{c}_led", type=CYL, pos=[0, 0, 1.45], size=[0.065, 1.0], material="led_magenta_mat", mass=0.0, **_VIS)
+      hub.add_geom(name=f"carousel{c}_crown", type=CYL, pos=[0, 0, 2.86], size=[0.72, 0.025], material="fl_steel", mass=0.0, **_VIS)
     for t in range(6):
       a = 2 * math.pi * t / 6
       tx, ty = 0.62 * math.cos(a), 0.62 * math.sin(a)
-      hub.add_geom(name=f"carousel{c}_t{t}", type=CYL, pos=[tx, ty, 1.45], size=[0.075, 1.36], material="fl_white", mass=0.0, **_VIS)
+      if not cmesh:
+        hub.add_geom(name=f"carousel{c}_t{t}", type=CYL, pos=[tx, ty, 1.45], size=[0.075, 1.36], material="fl_white", mass=0.0, **_VIS)
       for ring in range(7):
         for p in range(3):
           ang = a + p * 2.1 + ring * 0.7
@@ -369,7 +411,7 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   px, py = L.zone_point("seed", su, sv)
   syaw = L.zone_yaw("seed")
   gb = world.add_body(name="seeder", pos=[px, py, sz], quat=quat_z(syaw))
-  for sg in (-1, 1):
+  for sg in (() if P(gb, "seeder_frame", "cp_fl_seeder_frame") else (-1, 1)):
     gb.add_geom(name=f"seeder_rail{sg}", type=BOX, pos=[0, sg * (swid / 2 + 0.06), 0.55], size=[slen / 2, 0.03, 0.03], material="fl_steel", mass=0.0, contype=0, conaffinity=0, group=2)
     for ex in (-1, 1):
       gb.add_geom(name=f"seeder_post{sg}{ex}", type=BOX, pos=[ex * (slen / 2 - 0.03), sg * (swid / 2 + 0.06), 0.26], size=[0.03, 0.03, 0.27], material="fl_steel", mass=0.0, contype=0, conaffinity=0, group=2)
@@ -377,16 +419,19 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   _inertial(br, 8.0, (0.2, 1.0, 0.1))
   br.add_joint(name="seeder_x", type=SLIDE, axis=[1, 0, 0], range=[-slen / 2 + 0.2, slen / 2 - 0.2], damping=60.0)
   _pos_act(spec, "seeder_x", "seeder_x", 900.0, -slen / 2 + 0.2, slen / 2 - 0.2)
-  br.add_geom(name="seeder_beam", type=BOX, size=[0.05, swid / 2 + 0.10, 0.04], material="fl_yellow", mass=0.0, **_VIS)
+  if not P(br, "seeder_bridge", "seeder_bridge"):
+    br.add_geom(name="seeder_beam", type=BOX, size=[0.05, swid / 2 + 0.10, 0.04], material="fl_yellow", mass=0.0, **_VIS)
   hd = br.add_body(name="seeder_head", pos=[0, 0, -0.06])
   _inertial(hd, 2.0, (0.15, 0.15, 0.3))
   hd.add_joint(name="seeder_y", type=SLIDE, axis=[0, 1, 0], range=[-0.3, 0.3], damping=20.0)
   hd.add_joint(name="seeder_z", type=SLIDE, axis=[0, 0, 1], range=[-0.30, 0.0], damping=20.0)
   _pos_act(spec, "seeder_y", "seeder_y", 300.0, -0.3, 0.3)
   _pos_act(spec, "seeder_z", "seeder_z", 300.0, -0.30, 0.0)
-  hd.add_geom(name="seeder_hopper", type=BOX, pos=[0, 0, -0.02], size=[0.07, 0.07, 0.07], material="fl_white", mass=0.0, **_VIS)
-  hd.add_geom(name="seeder_band", type=BOX, pos=[0, 0, 0.03], size=[0.072, 0.072, 0.012], material="fl_yellow", mass=0.0, **_VIS)
-  for k in range(4):
+  hmesh = P(hd, "seeder_head", "seeder_head")
+  if not hmesh:
+    hd.add_geom(name="seeder_hopper", type=BOX, pos=[0, 0, -0.02], size=[0.07, 0.07, 0.07], material="fl_white", mass=0.0, **_VIS)
+    hd.add_geom(name="seeder_band", type=BOX, pos=[0, 0, 0.03], size=[0.072, 0.072, 0.012], material="fl_yellow", mass=0.0, **_VIS)
+  for k in range(0 if hmesh else 4):
     hd.add_geom(name=f"seeder_nozzle{k}", type=CYL, pos=[-0.045 + 0.03 * k, 0, -0.14], size=[0.006, 0.05], material="fl_steel", mass=0.0, **_VIS)
 
   # ---- Misting boom over the nursery benches --------------------------------
@@ -394,7 +439,7 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   pyaw = L.zone_yaw("propagate")
   span = (L.NURSERY_BENCH_U[-1] - L.NURSERY_BENCH_U[0]) + L.NURSERY_BENCH_W + 0.5
   nb = world.add_body(name="boom_rails", pos=[px, py, L.NURSERY_BOOM_Z], quat=quat_z(pyaw))
-  for sg in (-1, 1):
+  for sg in (() if P(nb, "boom_frame", "cp_fl_boom_frame") else (-1, 1)):
     nb.add_geom(name=f"boom_rail{sg}", type=BOX, pos=[sg * span / 2, 0.5 * (L.NURSERY_V0 + L.NURSERY_V1), 0.0], size=[0.03, 0.5 * (L.NURSERY_V1 - L.NURSERY_V0) + 0.2, 0.03], material="fl_steel", mass=0.0, contype=0, conaffinity=0, group=2)
     for vv in (L.NURSERY_V0 - 0.15, L.NURSERY_V1 + 0.15):
       nb.add_geom(name=f"boom_post{sg}_{vv:.1f}", type=BOX, pos=[sg * span / 2, vv, -L.NURSERY_BOOM_Z / 2], size=[0.035, 0.035, L.NURSERY_BOOM_Z / 2], material="fl_steel", mass=0.0, contype=0, conaffinity=0, group=2)
@@ -402,8 +447,10 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   _inertial(bm, 10.0, (span, 0.1, 0.1))
   bm.add_joint(name="boom_v", type=SLIDE, axis=[0, 1, 0], range=[L.NURSERY_V0, L.NURSERY_V1], damping=80.0)
   _pos_act(spec, "boom_v", "boom_v", 800.0, L.NURSERY_V0, L.NURSERY_V1)
-  bm.add_geom(name="boom_beam", type=BOX, size=[span / 2, 0.035, 0.03], material="fl_white", mass=0.0, **_VIS)
-  for k in range(15):
+  bmesh_ok = P(bm, "boom", "boom") and P(bm, "boom_mist", "boom_mist")
+  if not bmesh_ok:
+    bm.add_geom(name="boom_beam", type=BOX, size=[span / 2, 0.035, 0.03], material="fl_white", mass=0.0, **_VIS)
+  for k in range(0 if bmesh_ok else 15):
     ux = -span / 2 + 0.3 + k * (span - 0.6) / 14
     bm.add_geom(name=f"boom_nozzle{k}", type=CYL, pos=[ux, 0, -0.06], size=[0.012, 0.03], material="fl_steel", mass=0.0, **_VIS)
     bm.add_geom(name=f"boom_mist{k}", type=CYL, pos=[ux, 0, -0.50], size=[0.11, 0.40], material="fl_mist", mass=0.0, **_VIS)
@@ -416,14 +463,16 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     for k in range(4):
       a = k * math.pi / 2
       ub.add_geom(name=f"uvc_tube{k}", type=CYL, pos=[0.09 * math.cos(a), 0.09 * math.sin(a), 0.95], size=[0.018, 0.65], material="fl_uv", mass=0.0, **_VIS)
-  ub.add_geom(name="uvc_halo", type=CYL, pos=[0, 0, 0.012], size=[0.42, 0.004], material="fl_uv", mass=0.0, **_VIS)
+  if not P(ub, "uvc_halo", "uvc_halo"):
+    ub.add_geom(name="uvc_halo", type=CYL, pos=[0, 0, 0.012], size=[0.42, 0.004], material="fl_uv", mass=0.0, **_VIS)
 
   # ---- Tray tug (SimReady small bot) running the inner Loop ------------------
   x, y, yaw = paths["tug"].at(0.0)
   tb = add_planar_base(spec, world, "tug_", (x, y), yaw, 0.0, 30.0)
   if not _place_props_on(tb, catalog, "robotics_small_bot_a01", "tug_body", [0, 0, 0]):
     tb.add_geom(name="tug_body", type=BOX, pos=[0, 0, 0.12], size=[0.32, 0.22, 0.09], material="fl_white", mass=0.0, **_VIS)
-  tb.add_geom(name="tug_beacon", type=SPH, pos=[0.0, 0, 0.34], size=[0.03], material="fl_glow", mass=0.0, **_VIS)
+  if not P(tb, "tug_beacon", "tug_beacon"):
+    tb.add_geom(name="tug_beacon", type=SPH, pos=[0.0, 0, 0.34], size=[0.03], material="fl_glow", mass=0.0, **_VIS)
 
   # ---- Robot forklift in Store + Ship ---------------------------------------
   px, py = L.zone_point("store", L.FORKLIFT_LANE_U, 0.0)
@@ -451,9 +500,10 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   _inertial(tt, 30.0, (1.8, 1.8, 0.6))
   tt.add_joint(name="hall_turntable_j", type=HINGE, axis=[0, 0, 1], damping=3.0)
   _vel_act(spec, "hall_turntable", "hall_turntable_j", 25.0)
-  tt.add_geom(name="hall_tt_disc", type=CYL, pos=[0, 0, 0.02], size=[0.9, 0.02], material="fl_white", mass=0.0, **_VIS)
-  tt.add_geom(name="hall_tt_cone", type=CYL, pos=[0, 0, 0.22], size=[0.42, 0.18], material="fl_white", mass=0.0, **_VIS)
-  tt.add_geom(name="hall_tt_top", type=CYL, pos=[0, 0, 0.52], size=[0.2, 0.12], material="fl_white", mass=0.0, **_VIS)
+  if not P(tt, "hall_tt", "hall_tt"):
+    tt.add_geom(name="hall_tt_disc", type=CYL, pos=[0, 0, 0.02], size=[0.9, 0.02], material="fl_white", mass=0.0, **_VIS)
+    tt.add_geom(name="hall_tt_cone", type=CYL, pos=[0, 0, 0.22], size=[0.42, 0.18], material="fl_white", mass=0.0, **_VIS)
+    tt.add_geom(name="hall_tt_top", type=CYL, pos=[0, 0, 0.52], size=[0.2, 0.12], material="fl_white", mass=0.0, **_VIS)
   hero = [a for a in ("palatial_harvest_basket_wicker", "projectsim_picking_basket", "crate_green_a20", "crate_red_a19", "palatial_cabbage",
                       "palatial_napa_cabbage", "food_produce_squash_a01", "food_produce_bellPepper_b01", "food_produce_tomato_b01",
                       "food_produce_eggplant_b01", "palatial_potted_basil", "food_produce_mango_a01") if a in catalog]
@@ -474,13 +524,21 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   ox, oy = L.express_point(s0)
   cv = world.add_body(name="express", pos=[ox, oy, 0.0], quat=quat_z(ex_yaw))
   length, hw, rr, top = s1 - s0, L.EXPRESS_WIDTH / 2, 0.03, L.EXPRESS_TOP_Z
+  # With the pack, the collision primitives (guides, rollers, deck, stop, crates) stay exactly as they are but move to
+  # the hidden geom group 3; visual-only meshes of the same shape are drawn instead (the roller mesh rides the roller body).
+  xmesh = P(cv, "express_frame", "cp_fl_express_frame") and P(cv, "express_deck", "cp_fl_express_deck")
+  rmesh = xmesh and "express_roller" in groups
+  cmesh = xmesh and "crate" in groups
+  cgrp = 3 if xmesh else 0
   for sg in (-1, 1):
-    cv.add_geom(name=f"express_frame{sg}", type=BOX, pos=[length / 2, sg * (hw + 0.02), top - 0.05], size=[length / 2 + 0.03, 0.016, 0.05], material="fl_dark", mass=0.0, contype=0, conaffinity=0, group=2)
+    if not xmesh:
+      cv.add_geom(name=f"express_frame{sg}", type=BOX, pos=[length / 2, sg * (hw + 0.02), top - 0.05], size=[length / 2 + 0.03, 0.016, 0.05], material="fl_dark", mass=0.0, contype=0, conaffinity=0, group=2)
     cv.add_geom(name=f"express_guide{sg}", type=BOX, pos=[length / 2, sg * (hw + 0.012), top + 0.035], size=[length / 2, 0.008, 0.035], rgba=[0.62, 0.68, 0.74, 0.9],
-                friction=[0.08, 0.002, 0.001], condim=3, contype=1, conaffinity=3)
-    for lx in np.linspace(0.1, length - 0.1, 6):
+                friction=[0.08, 0.002, 0.001], condim=3, contype=1, conaffinity=3, group=cgrp)
+    for lx in (() if xmesh else np.linspace(0.1, length - 0.1, 6)):
       cv.add_geom(name=f"express_leg{sg}_{lx:.2f}", type=BOX, pos=[float(lx), sg * hw, (top - 0.1) / 2], size=[0.025, 0.025, (top - 0.1) / 2], material="fl_dark", mass=0.0, contype=0, conaffinity=0, group=2)
-  cv.add_geom(name="express_glow", type=BOX, pos=[length / 2, 0, top - 0.11], size=[length / 2, hw, 0.004], material="fl_glow", mass=0.0, contype=0, conaffinity=0, group=2)
+  if not xmesh:
+    cv.add_geom(name="express_glow", type=BOX, pos=[length / 2, 0, top - 0.11], size=[length / 2, hw, 0.004], material="fl_glow", mass=0.0, contype=0, conaffinity=0, group=2)
   pitch = 0.11
   n = int(length / pitch)
   for i in range(n):
@@ -488,15 +546,17 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     rb.add_joint(name=f"express_rj{i}", type=HINGE, axis=[0, 1, 0], damping=0.02, armature=0.002)
     sh = 0.26 if i % 3 == 0 else 0.36
     rb.add_geom(name=f"express_rg{i}", type=CYL, quat=[0.7071068, 0.7071068, 0, 0], size=[rr, hw - 0.004], rgba=[sh, sh + 0.03, sh + 0.05, 1],
-                friction=[1.4, 0.02, 0.025], solref=[0.015, 1.0], condim=6, mass=0.12, contype=2, conaffinity=1)
+                friction=[1.4, 0.02, 0.025], solref=[0.015, 1.0], condim=6, mass=0.12, contype=2, conaffinity=1, group=3 if rmesh else 0)
+    if rmesh:
+      P(rb, "express_roller", f"express_r{i}")
     _vel_act(spec, f"express_ra{i}", f"express_rj{i}", 4.0)
     info["express_acts"].append(f"express_ra{i}")
   # arrivals deck top (collidable) + end stop
   dx = length + 0.75
-  cv.add_geom(name="express_deck", type=BOX, pos=[dx, 0, 0.72], size=[0.74, 0.74, 0.03], rgba=[0.80, 0.62, 0.42, 1], friction=[0.9, 0.01, 0.002], contype=1, conaffinity=3)
-  cv.add_geom(name="express_stop", type=BOX, pos=[dx + 0.70, 0, 0.80], size=[0.02, 0.5, 0.05], material="fl_yellow", contype=1, conaffinity=3)
+  cv.add_geom(name="express_deck", type=BOX, pos=[dx, 0, 0.72], size=[0.74, 0.74, 0.03], rgba=[0.80, 0.62, 0.42, 1], friction=[0.9, 0.01, 0.002], contype=1, conaffinity=3, group=cgrp)
+  cv.add_geom(name="express_stop", type=BOX, pos=[dx + 0.70, 0, 0.80], size=[0.02, 0.5, 0.05], material="fl_yellow", contype=1, conaffinity=3, group=cgrp)
   for sg in (-1, 1):
-    cv.add_geom(name=f"express_deckrail{sg}", type=BOX, pos=[dx, sg * 0.42, 0.79], size=[0.7, 0.012, 0.04], rgba=[0.62, 0.68, 0.74, 0.9], friction=[0.08, 0.002, 0.001], contype=1, conaffinity=3)
+    cv.add_geom(name=f"express_deckrail{sg}", type=BOX, pos=[dx, sg * 0.42, 0.79], size=[0.7, 0.012, 0.04], rgba=[0.62, 0.68, 0.74, 0.9], friction=[0.08, 0.002, 0.001], contype=1, conaffinity=3, group=cgrp)
   # harvest crates riding the Express (free bodies carried only by roller friction)
   cols = ([0.16, 0.62, 0.34, 1], [0.86, 0.24, 0.2, 1], [0.95, 0.72, 0.14, 1], [0.2, 0.5, 0.85, 1])
   fills = [a for a in ("food_produce_tomato_b01", "food_produce_bellPepper_b01", "palatial_cabbage", "food_produce_cucumber_b01", "palatial_strawberry") if a in catalog]
@@ -507,9 +567,11 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     cb = world.add_body(name=f"express_crate{k}", pos=[wx, wy, top + 0.012], quat=quat_z(ex_yaw))
     cb.add_freejoint(name=f"express_crate{k}_free")
     cl, cw, ch, th = 0.20, 0.15, 0.07, 0.008
-    cb.add_geom(name=f"express_crate{k}_base", type=BOX, pos=[0, 0, th], size=[cl, cw, th], rgba=cols[k], mass=0.5, friction=[1.2, 0.02, 0.01], condim=4, contype=1, conaffinity=3)
+    cb.add_geom(name=f"express_crate{k}_base", type=BOX, pos=[0, 0, th], size=[cl, cw, th], rgba=cols[k], mass=0.5, friction=[1.2, 0.02, 0.01], condim=4, contype=1, conaffinity=3, group=3 if cmesh else 0)
     for nm, p, sz_ in (("n", [0, cw - th, ch], [cl, th, ch]), ("s", [0, -cw + th, ch], [cl, th, ch]), ("e", [cl - th, 0, ch], [th, cw, ch]), ("w", [-cl + th, 0, ch], [th, cw, ch])):
-      cb.add_geom(name=f"express_crate{k}_{nm}", type=BOX, pos=p, size=sz_, rgba=cols[k], mass=0.08, contype=1, conaffinity=3)
+      cb.add_geom(name=f"express_crate{k}_{nm}", type=BOX, pos=p, size=sz_, rgba=cols[k], mass=0.08, contype=1, conaffinity=3, group=3 if cmesh else 0)
+    if cmesh:
+      P(cb, "crate", f"express_crate{k}_vis", remap={"cp_fleet_crate": f"cp_fleet_crate_{('green', 'red', 'yellow', 'blue')[k]}"})
     if fills:
       fid = fills[k % len(fills)]
       fs = catalog[fid].get("size_xyz", [0.08, 0.08, 0.08])
