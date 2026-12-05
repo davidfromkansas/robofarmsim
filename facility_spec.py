@@ -2076,6 +2076,21 @@ def _add_compliant_vine_with_calyx(
   }
 
 
+def _fix_robotiq_mount_inertia(g: mujoco.MjSpec) -> None:
+  """Gives the 2F-85 coupling flange its real inertia.
+
+  `base_mount` has no <inertial> in Menagerie, so its mass comes from its mesh. The web-optimised
+  mesh uses shell inertia (density x surface area), which turned the 150 g flange into a 27 kg
+  wrist payload: FR3 arms saturated their 87 Nm joints and sagged ~0.3 m off every IK target.
+  """
+  bm = g.body("base_mount")
+  if bm is not None:
+    bm.explicitinertial = True
+    bm.mass = 0.15
+    bm.ipos = [-0.00036, 9e-05, -6e-05]
+    bm.inertia = [0.000102, 5.36e-05, 5.22e-05]
+
+
 def _attach_fr3_duo_with_grippers(
     parent: mujoco.MjSpec,
     prefix: str,
@@ -2102,6 +2117,7 @@ def _attach_fr3_duo_with_grippers(
     )
     _clean_subspec(g)
     _apply_robot_mesh_opt(g, "robotiq_2f85")
+    _fix_robotiq_mount_inertia(g)
     g.option.cone = parent.option.cone
     g.option.impratio = parent.option.impratio
     site = fr3.site(f"{side}_attachment_site")
@@ -2373,6 +2389,7 @@ def _attach_ur5e_with_robotiq(
   )
   _clean_subspec(grip)
   _apply_robot_mesh_opt(grip, "robotiq_2f85")
+  _fix_robotiq_mount_inertia(grip)
   grip.option.cone = parent.option.cone
   grip.option.impratio = parent.option.impratio
   # Add exact pinch grasp_site between Robotiq 2F-85 silicone pads + high-friction pads
