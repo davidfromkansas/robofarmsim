@@ -224,9 +224,8 @@ def _register_botanical_assets(spec: mujoco.MjSpec) -> None:
     if mname == "tomato_body_mesh" and "food_produce_tomato_a01" in sr_cat:
       mesh_file = os.path.join(SIMREADY_MESH_DIR, sr_cat["food_produce_tomato_a01"]["parts"][0]["obj"])
       mesh_scale = [0.96, 0.96, 0.96]
-    elif mname == "strawberry_body_mesh" and "food_produce_strawberry_a01" in sr_cat:
-      mesh_file = os.path.join(SIMREADY_MESH_DIR, sr_cat["food_produce_strawberry_a01"]["parts"][0]["obj"])
-      mesh_scale = [1.02, 1.02, 1.02]
+    # (Strawberries keep the sculpted botanical body: part 0 of the SimReady strawberry is its leafy
+    # cap, so using it as the body left every strawberry as a thin sliver that cameras could not see.)
     elif mname == "citrus_fruit_mesh" and "food_produce_orange_a01" in sr_cat:
       mesh_file = os.path.join(SIMREADY_MESH_DIR, sr_cat["food_produce_orange_a01"]["parts"][0]["obj"])
       mesh_scale = [1.05, 1.05, 1.05]
@@ -3656,6 +3655,10 @@ def build_farm_spec(
   # Station perception cameras (used by vision.py + live Studio panel!)
   _add_cam_lookat("cam_prop_qc", [-3.56, 1.68, 1.76], [-3.56, 1.70, BENCH_Z], fovy=58.0)
   _add_cam_lookat("cam_nft_overhead", [-1.30, 1.68, 1.98], [-1.30, 1.70, BENCH_Z], fovy=56.0)
+  # Fixed trellis camera for selective harvest: looks at the fruiting band from the belt side, so all
+  # four vines are in view. (The FR3 head camera sits 14 cm from the trellis and its own arms hide
+  # the two outer vines.)
+  _add_cam_lookat("cam_harvest_trellis", [2.86, -1.22, 1.24], [2.86, -1.82, 1.15], fovy=55.0)
   _add_cam_lookat("cam_grade_qc", [1.70, -1.52, 1.64], [1.70, BELT_Y, BENCH_Z], fovy=54.0)
   _add_cam_lookat("cam_grade_pack", [0.45, -1.72, 1.66], [0.45, -1.70, BENCH_Z], fovy=56.0)
   _add_cam_lookat("cam_grade_pallet", [-0.35, -1.76, 1.68], [-0.35, -1.78, BENCH_Z], fovy=56.0)
@@ -3689,6 +3692,7 @@ def build_farm_spec(
           "cam_nft_overhead",
           "fr3_care_cam_care_head",
           "fr3_harvest_cam_harvest_head",
+          "cam_harvest_trellis",
           "cam_grade_qc",
           "cam_grade_pack",
           "cam_grade_pallet",

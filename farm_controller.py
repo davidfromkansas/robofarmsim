@@ -387,6 +387,7 @@ class FarmController:
         "flowers_pollinated": 0,
         "fruits_harvested_ripe": 0,
         "fruits_unripe_preserved": 0,
+        "fruits_out_of_reach": 0,
         "produce_rejected_qc": 0,
         "produce_packed_grade_a": 0,
         "clamshells_closed": 0,
@@ -818,8 +819,13 @@ class FarmController:
     if pause_r:
       self.metrics["collision_avoidance_events"] += 1
 
-    sl.step(data, dt)
-    sr.step(data, dt, self.bruise_mon, hold_pause=pause_r)
+    # The picking arm is the one on the fruit's side of the cell; it yields when the arms get close.
+    if getattr(self, "_harvest_picker", "r") == "l":
+      sl.step(data, dt, self.bruise_mon, hold_pause=pause_r)
+      sr.step(data, dt)
+    else:
+      sl.step(data, dt)
+      sr.step(data, dt, self.bruise_mon, hold_pause=pause_r)
     if not (sl.is_idle() and sr.is_idle()):
       return
 
@@ -833,26 +839,60 @@ class FarmController:
       unripe = obs.get("unripe", [])
       self._harvest_unripe_seen = max(self._harvest_unripe_seen, len(unripe))
       self.metrics["fruits_unripe_preserved"] = self._harvest_unripe_seen
+      # A ripe fruit that is still hanging where the last pick was aimed was out of reach (the outer
+      # vines hang right at the arm shoulders): remember it and move on instead of retrying forever.
+      skipped = getattr(self, "_harvest_skip_x", [])
+      last_x = getattr(self, "_harvest_last_x", None)
+      if last_x is not None and any(abs(b.pos_world[0] - last_x) < 0.04 for b in ripe):
+        skipped = skipped + [last_x]
+        self._harvest_skip_x = skipped
+        self.metrics["fruits_harvested_ripe"] = max(0, self.metrics["fruits_harvested_ripe"] - 1)
+      self._harvest_last_x = None
+      ripe = [b for b in ripe if all(abs(b.pos_world[0] - sx) >= 0.04 for sx in skipped)]
+      # The two outer vines hang right at the arm shoulders, where neither arm can get a gripper
+      # onto the fruit without folding onto itself or reaching through the torso. Leave them.
+      self.metrics["fruits_out_of_reach"] = sum(1 for b in ripe if not 2.66 <= b.pos_world[0] <= 3.06)
+      ripe = [b for b in ripe if 2.66 <= b.pos_world[0] <= 3.06]
       if ripe:
         # Harvest the rightmost detected ripe fruit first (keeps arm paths clean)
         best = max(ripe, key=lambda b: b.pos_world[0])
         fruit_pt = best.pos_world.copy()
+        self._harvest_last_x = float(fruit_pt[0])
+        # The right arm picks; the left arm steadies the stem of the two middle vines and stays
+        # parked for the outer ones (their stems sit right at the arm shoulders).
+        pick_side = "r"
+        self._harvest_picker = pick_side
+        pick_key = f"fr3_harvest_{pick_side}"
+        hold_key = "fr3_harvest_r" if pick_side == "l" else "fr3_harvest_l"
+        s_pick, s_hold = (sl, sr) if pick_side == "l" else (sr, sl)
+        # (holding the stem of the vine next to the left shoulder pushed the outer vine's unripe
+        # fruit off with the forearm, so only the vine nearer the middle is steadied)
+        hold_stem = 2.86 <= fruit_pt[0] <= 3.06
         # FR3 Duo Cell B sits at y = -2.30 facing +Y!
         stem_hold = fruit_pt + np.array([0.0, 0.0, 0.14])
-        sl.enqueue([
+        s_hold.enqueue([
             WaypointStep("ik", stem_hold + np.array([0, -0.12, 0]), (0, 1, 0), grip_frac=0.0, tag="HARV_STEM_PRE"),
             WaypointStep("ik", stem_hold, (0, 1, 0), grip_frac=0.0, duration_s=1.3, tag="HARV_STEM_POS"),
             WaypointStep("grip", grip_frac=0.70, duration_s=0.30, tag="HARV_STEM_HOLD"),
             WaypointStep("dwell", duration_s=3.6, tag="HARV_STABILIZING"),
             WaypointStep("grip", grip_frac=0.0, duration_s=0.25, tag="HARV_STEM_REL"),
-            WaypointStep("q", self.arms["fr3_harvest_l"].q_home, grip_frac=0.0, tag="HARV_L_HOME"),
-        ], "STABILIZING_STEM")
+            WaypointStep("q", self.arms[hold_key].q_home, grip_frac=0.0, tag="HARV_L_HOME"),
+        ] if hold_stem else [], "STABILIZING_STEM")
 
         # Right arm gently grasps ONLY ripe fruit (force_limit_n=3.5 N << 8-12 N bruise limit!),
         # pulls down smoothly out of breakaway calyx, and places gently onto harvest_belt!
         drop_pt = np.array([np.clip(fruit_pt[0], 2.55, 3.00), BELT_Y, BENCH_Z + 0.036])
-        sr.enqueue([
+        # The parked grippers reach past the trellis plane beside the outer vines. For an outer vine,
+        # first back straight out to the robot side, so the hand does not sweep sideways through the
+        # neighbouring vine and knock its (unripe) fruit off.
+        back_out = []
+        if not hold_stem:
+          p_now = self.arms[pick_key].site_pos(data)
+          back_out = [WaypointStep("ik", np.array([p_now[0], fruit_pt[1] - 0.16, p_now[2]]), (0, 1, 0),
+                                   grip_frac=0.0, speed_scale=0.6, tag="BACK_OUT")]
+        s_pick.enqueue([
             WaypointStep("dwell", duration_s=1.0, tag="WAIT_STEM_LOCK"),
+            *back_out,
             WaypointStep("ik", fruit_pt + np.array([0, -0.13, -0.015]), (0, 1, 0), grip_frac=0.0, speed_scale=0.7, tag="RIPE_APPROACH"),
             WaypointStep("ik", fruit_pt + np.array([0, -0.005, -0.015]), (0, 1, 0), grip_frac=0.0, speed_scale=0.45, duration_s=1.4, tag="RIPE_ALIGN"),
             WaypointStep("grip", grip_frac=0.52, duration_s=0.45, force_limit_n=3.5, tag="GENTLE_GRASP"),
@@ -861,7 +901,7 @@ class FarmController:
             WaypointStep("ik", drop_pt, (0, 0, -1), grip_frac=0.52, speed_scale=0.45, duration_s=1.2, tag="PLACE_CONVEYOR"),
             WaypointStep("grip", grip_frac=0.0, duration_s=0.25, tag="RELEASE_BELT"),
             WaypointStep("ik", drop_pt + np.array([0, 0, 0.14]), (0, 0, -1), grip_frac=0.0, tag="RETRACT_BELT"),
-            WaypointStep("q", self.arms["fr3_harvest_r"].q_home, grip_frac=0.0, tag="HARV_R_HOME"),
+            WaypointStep("q", self.arms[pick_key].q_home, grip_frac=0.0, tag="HARV_R_HOME"),
         ], "HARVESTING_RIPE")
         self._harvest_phase = "HARVESTING"
       else:

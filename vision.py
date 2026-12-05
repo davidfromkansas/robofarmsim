@@ -495,7 +495,10 @@ class FarmVisionSystem:
     cached = self._get_cached("selective_harvest", float(data.time))
     if cached is not None:
       return cached
-    res = self.render_rgbd(data, "fr3_harvest_cam_harvest_head")
+    # Prefer the fixed trellis camera (sees all four vines); fall back to the FR3 head camera.
+    res = self.render_rgbd(data, "cam_harvest_trellis")
+    if res is None:
+      res = self.render_rgbd(data, "fr3_harvest_cam_harvest_head")
     if res is None:
       return {"ripe": [], "unripe": []}
     rgb, depth, K, T_wc = res
@@ -524,7 +527,8 @@ class FarmVisionSystem:
       if patch.size == 0:
         return True
       pt = depth_unproject_world(float(u), float(v), float(np.median(patch)), K, T_wc)
-      return pt is None or abs(float(pt[1]) - (-1.82)) < 0.15
+      # no valid depth means far background (coloured signage across the hall), not a vine fruit
+      return pt is not None and abs(float(pt[1]) - (-1.82)) < 0.15
 
     ripe = [bl for bl in ripe if _on_trellis(bl)]
     unripe = [bl for bl in unripe if _on_trellis(bl)]
