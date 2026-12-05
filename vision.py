@@ -495,10 +495,10 @@ class FarmVisionSystem:
     cached = self._get_cached("selective_harvest", float(data.time))
     if cached is not None:
       return cached
-    res = self.render_rgb(data, "fr3_harvest_cam_harvest_head")
+    res = self.render_rgbd(data, "fr3_harvest_cam_harvest_head")
     if res is None:
       return {"ripe": [], "unripe": []}
-    rgb, K, T_wc = res
+    rgb, depth, K, T_wc = res
     r = rgb[:, :, 0].astype(np.int16)
     g = rgb[:, :, 1].astype(np.int16)
     b = rgb[:, :, 2].astype(np.int16)
@@ -514,6 +514,20 @@ class FarmVisionSystem:
     unripe = self._blobs_yplane(
         unripe_mask, rgb, K, T_wc, -1.82, "unripe_fruit", min_area=10, roi_xz=roi_xz
     )
+
+    # The harvest belt runs 0.3 m behind the trellis, so red produce riding on it shows up right
+    # between the vines and used to be "harvested" as vine fruit. Keep only blobs whose measured
+    # depth puts them on the trellis plane (coarse gate, so depth-buffer precision does not matter).
+    def _on_trellis(blob: DetectedBlob) -> bool:
+      u, v = int(round(blob.pixel_uv[0])), int(round(blob.pixel_uv[1]))
+      patch = depth[max(0, v - 1):v + 2, max(0, u - 1):u + 2]
+      if patch.size == 0:
+        return True
+      pt = depth_unproject_world(float(u), float(v), float(np.median(patch)), K, T_wc)
+      return pt is None or abs(float(pt[1]) - (-1.82)) < 0.15
+
+    ripe = [bl for bl in ripe if _on_trellis(bl)]
+    unripe = [bl for bl in unripe if _on_trellis(bl)]
     return self._set_cached(
         "selective_harvest", float(data.time), {"ripe": ripe, "unripe": unripe}
     )
