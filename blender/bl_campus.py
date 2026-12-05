@@ -474,9 +474,9 @@ def build_dome(B: Builder) -> None:
   bm.verts.index_update()
   verts = np.array([tuple(v.co) for v in bm.verts])
   # --- glazing: three subtly different tints so panes do not read as one sheet ---------------------
-  tints = (mat("dome_glass", (0.80, 0.93, 0.99, 0.14), specular=0.9, shininess=0.95),
-           mat("dome_glass_b", (0.74, 0.90, 0.98, 0.17), specular=0.9, shininess=0.95),
-           mat("dome_glass_c", (0.84, 0.95, 0.96, 0.115), specular=0.9, shininess=0.95))
+  tints = (mat("dome_glass", (0.80, 0.93, 0.99, 0.14), specular=0.9, shininess=0.95, roughness=0.08, tex="wear_glass", tile=3.1),
+           mat("dome_glass_b", (0.74, 0.90, 0.98, 0.17), specular=0.9, shininess=0.95, roughness=0.08, tex="wear_glass", tile=2.7),
+           mat("dome_glass_c", (0.84, 0.95, 0.96, 0.115), specular=0.9, shininess=0.95, roughness=0.08, tex="wear_glass", tile=3.7))
   rng = np.random.default_rng(5)
   by_tint: list[list] = [[], [], []]
   for f in bm.faces:

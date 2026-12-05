@@ -49,6 +49,11 @@ def main() -> None:
              ("signage", bl_campus.build_wayfinding), ("landscape", bl_campus.build_landscape)]
     if bl_zones is not None:
       steps += bl_zones.STEPS
+    try:
+      import bl_wear
+      steps += bl_wear.STEPS
+    except ImportError:
+      pass
     for name, fn in steps:
       if only is None or name in only:
         fn(B)

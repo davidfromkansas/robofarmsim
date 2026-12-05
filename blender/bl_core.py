@@ -23,6 +23,20 @@ from mathutils import Matrix, Vector
 # ----------------------------------------------------------------------------
 PALETTE: dict[str, dict] = {}
 
+# Clean shared texture sets are swapped for their worn versions (blender/tex_wear.py) when those
+# exist, so every material built on them picks up dirt, scratches and age. ROBOFARM_NO_WEAR=1 keeps
+# the factory-new look.
+TEX_WEAR = {"concrete": "wear_concrete", "shell_resin": "wear_resin", "metal_painted": "wear_paint",
+            "steel_brushed": "wear_stainless", "plastic_grain": "wear_plastic", "rubber_tread": "wear_rubber"}
+_TEX_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "textures")
+
+
+def _worn(tex: str) -> str:
+  w = TEX_WEAR.get(tex)
+  if w and os.environ.get("ROBOFARM_NO_WEAR", "0") in ("0", "") and os.path.isfile(os.path.join(_TEX_DIR, f"{w}_albedo.png")):
+    return w
+  return tex
+
 
 def mat(name: str, rgba, emission: float = 0.0, specular: float = 0.25,
         shininess: float = 0.4, roughness: float | None = None, metallic: float | None = None,
@@ -42,7 +56,7 @@ def mat(name: str, rgba, emission: float = 0.0, specular: float = 0.25,
     if metallic is not None:
       d["metallic"] = metallic
     if tex is not None:
-      d["tex"] = tex
+      d["tex"] = _worn(tex)
       d["tile"] = float(tile)
     PALETTE[full] = d
   return full

@@ -103,6 +103,63 @@ def streaks(n: int, seed: int, along: int = 0, length: float = 40.0) -> np.ndarr
   return out / max(out.max(), 1e-9)
 
 
+def scratches(n: int, count: int, seed: int, length=(0.05, 0.3), width=(1, 2), angle: float | None = None,
+              spread: float = 180.0, curve: float = 0.0) -> np.ndarray:
+  """Tileable mask in [0,1] of random scratches / scuff lines. Lengths are fractions of the tile,
+  widths in pixels at 512 (scaled with n), angle/spread in degrees (None = any direction),
+  curve > 0 bends them into arcs (tyre scuffs, wipe marks)."""
+  from PIL import Image as _I, ImageDraw as _D
+  r = rng(seed)
+  ss = 2
+  im = _I.new("L", (n * ss, n * ss), 0)
+  dr = _D.Draw(im)
+  for _ in range(count):
+    x0, y0 = r.random(2) * n * ss
+    L = r.uniform(*length) * n * ss
+    a = np.radians((r.uniform(0, 180) if angle is None else angle + r.uniform(-spread, spread) * 0.5))
+    w = max(1, int(round(r.uniform(*width) * ss * n / 512)))
+    k = r.uniform(-curve, curve)
+    pts = []
+    for t in np.linspace(0, 1, 9 if curve else 2):
+      aa = a + k * (t - 0.5)
+      pts.append((x0 + np.cos(aa) * L * (t - 0.5), y0 + np.sin(aa) * L * (t - 0.5) + (k * L * (t - 0.5) ** 2 if curve else 0)))
+    v = int(r.uniform(90, 255))
+    for ox in (-n * ss, 0, n * ss):
+      for oy in (-n * ss, 0, n * ss):
+        dr.line([(px + ox, py + oy) for px, py in pts], fill=v, width=w)
+  return np.asarray(im.resize((n, n), _I.LANCZOS), dtype=np.float64) / 255.0
+
+
+def spots(n: int, count: int, seed: int, r=(0.01, 0.05), soft: float = 0.5, ring: float = 0.0,
+          squash: float = 1.0) -> np.ndarray:
+  """Tileable mask in [0,1] of random blobs (stains, chips, water spots, smudges). Radii are fractions
+  of the tile, soft = edge softness 0..1, ring > 0 keeps only a dried-edge ring of that relative
+  width, squash stretches blobs along v (drips)."""
+  g = rng(seed)
+  u, v = grid(n)
+  out = np.zeros((n, n))
+  for _ in range(count):
+    cx, cy = g.random(2)
+    rad = g.uniform(*r)
+    du = np.abs(u - cx); du = np.minimum(du, 1 - du)
+    dv = np.abs(v - cy); dv = np.minimum(dv, 1 - dv)
+    d = np.hypot(du, dv / squash) / rad
+    m = np.clip((1.0 - d) / max(soft, 1e-3), 0, 1)
+    if ring > 0:
+      m = m * np.clip((d - (1 - ring)) / ring * 2.0, 0, 1) + 0.25 * m
+    out = np.maximum(out, m * g.uniform(0.5, 1.0))
+  return np.clip(out, 0, 1)
+
+
+def warp(a: np.ndarray, seed: int, amount: float = 0.02, scale: float = 2.2) -> np.ndarray:
+  """Tileable domain warp: displaces a field by smooth noise so shapes look organic, not stamped."""
+  n = a.shape[0]
+  dx = (fbm(n, seed, scale) - 0.5) * 2 * amount * n
+  dy = (fbm(n, seed + 1, scale) - 0.5) * 2 * amount * n
+  yy, xx = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+  return a[(yy + dy).astype(int) % n, (xx + dx).astype(int) % n]
+
+
 def ramp(t: np.ndarray, stops) -> np.ndarray:
   """Colour ramp: t in [0,1] -> RGB via [(pos, (r,g,b)), ...]."""
   pos = np.array([s[0] for s in stops]); cols = np.array([s[1] for s in stops], float)
