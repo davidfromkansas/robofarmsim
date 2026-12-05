@@ -3049,7 +3049,7 @@ def build_farm_spec(
   )
   # Pre-staged spent tray #1 at wash_infeed so SO-101 Wash begins stripping immediately,
   # while G1 #2 delivers spent_tray_0 and collects the washed tray from wash exit!
-  _add_hollow_tray(
+  wash_tray = _add_hollow_tray(
       world,
       "wash_tray_active",
       pos=[2.48, TRANSFER_Y, BENCH_Z + 0.002],
@@ -3057,6 +3057,10 @@ def build_farm_spec(
       mass=0.30,
       rgba=(0.26, 0.30, 0.34, 1.0),
   )
+  # The empty tray weighs 300 g. With the stiff default contact (time constant below 2 x timestep)
+  # it chattered on the wash rollers and got almost no traction; match the rollers' softer contact.
+  for g in wash_tray.geoms:
+    g.solref = [0.015, 1.0]
   tray_bodies.append({"name": "wash_tray_active", "role": "wash_infeed"})
   for wi, (dx, dy) in enumerate(((-0.042, 0.0), (0.042, 0.0))):
     wn = f"wash_plug_{wi}"
