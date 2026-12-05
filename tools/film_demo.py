@@ -204,9 +204,13 @@ class Post:
     dr = ImageDraw.Draw(layer)
     x0 = int((70 - 40 * (1 - a)) * s); y0 = int(self.h - 235 * s)
     al = int(255 * a)
-    for yy in range(int(300 * s)):  # soft gradient so text reads on any shot
-      k = yy / (300 * s)
-      dr.line([(0, self.h - int(300 * s) + yy), (int(self.w * 0.62), self.h - int(300 * s) + yy)], fill=(0, 0, 0, int(120 * k * a)))
+    # soft corner gradient (fades up and to the right) so text reads on any shot
+    gh, gw = int(320 * s), int(self.w * 0.7)
+    gy = (np.arange(gh) / gh)[:, None] ** 1.4
+    gx = np.clip(1.0 - np.arange(gw) / gw, 0, 1)[None, :] ** 1.2
+    shade = np.zeros((gh, gw, 4), np.uint8)
+    shade[..., 3] = (150 * a * gy * gx).astype(np.uint8)
+    layer.paste(Image.fromarray(shade, "RGBA"), (0, self.h - gh))
     fn, ft, fs = _font(FONT_BOLD, int(150 * s)), _font(FONT_BOLD, int(84 * s)), _font(FONT_MED, int(34 * s))
     dr.text((x0, y0 - int(20 * s)), num, font=fn, fill=(120, 255, 170, al))
     nx = x0 + int(dr.textlength(num, font=fn) + 26 * s)
@@ -337,34 +341,37 @@ def _zone(name: str, u: float, v: float, z: float):
 
 def shot_open(ep, u):
   e = ease_out(u)
-  pos = lerp([-62.0, -38.0, 30.0], [-15.5, -9.5, 7.2], e)
-  tgt = lerp([0.0, 0.0, 5.0], [0.0, 0.0, 1.2], e)
-  return pos, tgt, lerp(38, 62, e), True, "wide"
+  pos = lerp([-66.0, -40.0, 30.0], [-17.5, -2.0, 6.4], e)
+  tgt = lerp([0.0, 0.0, 6.0], [0.0, 0.0, 1.0], e)
+  return pos, tgt, lerp(36, 64, e), True, "wide"
 
 
 def shot_seed(ep, u):
   h = ep.body("seeder_head")
-  c = ep.body("seeder")
-  pos = polar(c, lerp(2.9, 2.2, ease(u)), lerp(250, 205, ease(u)), lerp(1.75, 1.45, ease(u)))
-  return pos, lerp(c + [0, 0, 0.35], h + [0, 0, -0.25], 0.6), 50, False
+  e = ease(u)
+  pos = polar(h, lerp(3.1, 2.3, e), lerp(192, 162, e), lerp(2.1, 1.75, e))
+  return pos, h + [0, 0, -0.3], 52, False
 
 
 def shot_s1(ep, u):
-  c = np.array([-3.72, 1.70, 0.86])
-  pos = polar(c, lerp(1.25, 0.95, ease(u)), lerp(-150, -95, ease(u)), lerp(1.45, 1.22, ease(u)))
-  return pos, c, 48, False
+  c = np.array([-3.8, 1.70, 0.86])
+  e = ease(u)
+  pos = polar(c, lerp(1.45, 1.1, e), lerp(-28, 2, e), lerp(1.5, 1.32, e))
+  return pos, c, 52, False
 
 
 def shot_s2(ep, u):
-  c = np.array([-1.28, 1.70, 0.86])
-  pos = polar(c, lerp(1.45, 1.1, ease(u)), lerp(-60, -115, ease(u)), lerp(1.55, 1.3, ease(u)))
-  return pos, c, 48, False
+  c = np.array([-1.35, 1.70, 0.86])
+  e = ease(u)
+  pos = polar(c, lerp(1.5, 1.15, e), lerp(5, 48, e), lerp(1.55, 1.35, e))
+  return pos, c, 52, False
 
 
 def shot_growzone(ep, u):
-  a = _zone("grow", lerp(-6.5, 1.5, ease(u)), lerp(-4.6, -2.4, ease(u)), lerp(0.55, 1.5, ease(u)))
-  t = lerp(ep.body("carousel0") + [0, 0, 1.4], ep.body("shuttle0_fork") + [0, 0, 0.2], ease(u))
-  return a, t, 62, False
+  c = ep.body("carousel0")
+  e = ease(u)
+  pos = polar(c, lerp(6.2, 4.6, e), lerp(34, 62, e), lerp(1.5, 2.5, e))
+  return pos, c + [0, 0, lerp(1.6, 1.1, e)], 60, False
 
 
 def shot_s3(ep, u):
@@ -376,7 +383,7 @@ def shot_s3(ep, u):
 def shot_carezone(ep, u):
   d = ep.body("drone0")
   cart = ep.body("care_cart")
-  pos = d + lerp([-1.9, -1.5, 0.5], [-1.2, -2.0, 0.25], ease(u))
+  pos = d + lerp([-0.7, -2.2, 0.5], [0.1, -2.3, 0.3], ease(u))
   return pos, lerp(d, cart + [0, 0, 1.3], 0.35), 58, False
 
 
@@ -390,20 +397,23 @@ def shot_s4(ep, u):
 
 def shot_g2(ep, u):
   b = ep.body("g2_base")
-  pos = b + lerp([2.6, 2.2, 0.9], [1.6, 2.9, 1.5], ease(u))
+  e = ease(u)
+  pos = polar(b, lerp(3.6, 2.7, e), lerp(142, 116, e), lerp(1.3, 1.6, e))
   return pos, b + [0, 0, 1.0], 55, False
 
 
 def shot_s5(ep, u):
-  c = ep.body("clamshell_0") + [0, 0.02, 0.06]
-  pos = np.array([lerp(-0.55, 0.45, ease(u)), lerp(-0.95, -0.85, ease(u)), lerp(1.18, 1.3, ease(u))])
-  return pos, c, 44, False
+  c = ep.body("clamshell_0") + [0, 0.0, 0.05]
+  e = ease(u)
+  pos = polar(c, lerp(1.25, 0.9, e), lerp(52, 100, e), lerp(1.3, 1.16, e))
+  return pos, c, 50, False
 
 
 def shot_s6(ep, u):
   p = ep.body("g1_dispatch_pelvis")
-  pos = np.array([p[0] - lerp(2.3, 1.7, ease(u)), lerp(0.55, -0.25, ease(u)), lerp(0.45, 0.75, ease(u))])
-  return pos, p + [0, -0.25, 0.12], 60, False
+  e = ease(u)
+  pos = np.array([p[0] + lerp(1.6, 0.95, e), lerp(0.7, 0.2, e), lerp(0.55, 0.95, e)])
+  return pos, p + [-0.3, -0.25, 0.15], 56, False
 
 
 def shot_express(ep, u):
@@ -414,22 +424,24 @@ def shot_express(ep, u):
 
 def shot_forklift(ep, u):
   f = ep.body("forklift")
-  pos = f + lerp([3.6, 3.0, 1.0], [4.2, 1.2, 1.5], ease(u))
-  return pos, f + [0, 0, 1.0], 55, False
+  e = ease(u)
+  pos = polar(f, lerp(4.6, 4.0, e), lerp(238, 264, e), lerp(1.9, 2.2, e))
+  return pos, f + [0, 0, 0.9], 52, False
 
 
 def shot_hall(ep, u):
   c = ep.body("hall_turntable")
-  pos = polar(c, lerp(4.4, 3.4, ease(u)), lerp(20, 75, ease(u)), lerp(1.7, 2.0, ease(u)))
-  return pos, c + [0, 0, 0.75], 56, False
+  e = ease(u)
+  pos = polar(c, lerp(4.0, 3.2, e), lerp(346, 380, e), lerp(1.6, 2.0, e))
+  return pos, c + [0, 0, 0.45], 56, False
 
 
 def shot_close(ep, u):
   e = ease(u)
   c = ep.body("hall_turntable")
-  pos = lerp(polar(c, 3.4, 75, 2.0), [-34.0, -30.0, 30.0], e * e)
-  tgt = lerp(c + [0, 0, 0.75], [0.0, 0.0, 4.0], e)
-  return pos, tgt, lerp(56, 40, e), u > 0.45, "wide"
+  pos = lerp([-9.5, -14.5, 7.4], [-46.0, -29.0, 26.0], e ** 1.5)
+  tgt = lerp([-5.0, -3.0, 1.0], [0.0, 0.0, 5.0], e)
+  return pos, tgt, lerp(60, 40, e), True, "wide"
 
 
 SHOTS = [
@@ -440,7 +452,7 @@ SHOTS = [
     ("s2",        1.9, [(0, 1.2), (1, 3.0)],                         3,    shot_s2),
     ("growzone",  1.9, [(0, 12.0), (1, 18.0)],                       3,    shot_growzone),
     ("s3",        2.0, [(0, 4.9), (1, 7.4)],                         4,    shot_s3),
-    ("carezone",  1.7, [(0, 17.2), (1, 20.6)],                       4,    shot_carezone),
+    ("carezone",  1.7, [(0, 19.7), (1, 22.2)],                       4,    shot_carezone),
     ("s4",        2.3, [(0, 5.6), (0.3, 6.6), (0.75, 8.2), (1, 9.6)], 5,    shot_s4),
     ("g2",        1.5, [(0, 20.0), (1, 25.0)],                       5,    shot_g2),
     ("s5",        2.3, [(0, 8.6), (0.35, 10.5), (0.8, 11.1), (1, 12.0)], 6, shot_s5),
@@ -513,21 +525,45 @@ def stills(out: str, size, only=None, at=(0.5,)) -> None:
   print("contact sheet ->", os.path.join(out, "contact.png"))
 
 
-def render(out: str, size, name: str, only=None) -> str:
-  ep = Episode(out, size); post = Post(*size)
-  mp4 = os.path.join(out, name)
-  ff = subprocess.Popen(
+def _encoder(path: str, size) -> subprocess.Popen:
+  return subprocess.Popen(
       ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}",
-       "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p",
-       "-profile:v", "high", "-movflags", "+faststart", "-r", str(FPS), mp4], stdin=subprocess.PIPE)
-  t0 = time.time(); nfr = 0
-  for g, si, u, k, n in frame_plan(only):
-    ff.stdin.write(draw_frame(ep, post, si, u, k, n).tobytes())
-    nfr += 1
-    if nfr % 30 == 0:
-      print(f"  frame {nfr}  shot {SHOTS[si][0]:9s} {(time.time() - t0) / nfr:.2f} s/frame", flush=True)
-  ff.stdin.close(); ff.wait()
-  print(f"{nfr} frames ({nfr / FPS:.1f} s) in {time.time() - t0:.0f}s -> {mp4}")
+       "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p",
+       "-profile:v", "high", "-r", str(FPS), path], stdin=subprocess.PIPE)
+
+
+def render(out: str, size, name: str, only=None) -> str:
+  """Renders each shot to its own segment (out/shots/<shot>.mp4), then joins them without re-encoding.
+
+  With --shots only those segments are re-rendered; the others are reused, so re-framing one shot is quick.
+  """
+  seg_dir = os.path.join(out, "shots")
+  os.makedirs(seg_dir, exist_ok=True)
+  todo = [sh[0] for sh in SHOTS if (only and sh[0] in only) or not os.path.isfile(os.path.join(seg_dir, sh[0] + ".mp4"))]
+  if only is None:
+    todo = [sh[0] for sh in SHOTS]
+  if todo:
+    ep = Episode(out, size); post = Post(*size)
+    t0 = time.time(); nfr = 0
+    for si, sh in enumerate(SHOTS):
+      if sh[0] not in todo:
+        continue
+      n = int(round(sh[1] * FPS))
+      ff = _encoder(os.path.join(seg_dir, sh[0] + ".mp4"), size)
+      for k in range(n):
+        ff.stdin.write(draw_frame(ep, post, si, k / max(n - 1, 1), k, n).tobytes())
+        nfr += 1
+      ff.stdin.close(); ff.wait()
+      print(f"  shot {sh[0]:9s} {n:3d} frames   {(time.time() - t0) / nfr:.2f} s/frame so far", flush=True)
+  lst = os.path.join(seg_dir, "list.txt")
+  with open(lst, "w") as fh:
+    for sh in SHOTS:
+      fh.write(f"file '{os.path.join(seg_dir, sh[0] + '.mp4')}'\n")
+  mp4 = os.path.join(out, name)
+  subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy",
+                  "-movflags", "+faststart", mp4], check=True)
+  total = sum(int(round(sh[1] * FPS)) for sh in SHOTS) / FPS
+  print(f"{len(todo)} shots rendered, {total:.1f} s -> {mp4}")
   return mp4
 
 
