@@ -370,261 +370,8 @@ def sign_plate(B: Builder, f: Frame, text: str, z: float, w: float, h: float, th
   if accent:
     B.box(accent, (0, -0.002, z - h / 2 + 0.012), (w - 0.02, 0.004, 0.012), frame=f)
   B.text(fg, text, f.sub(0, -0.003), th, z=z - th * 0.38)
-from bl_campus import LEAF, LEAF_D, LEAF_L, LEAF_R, leaf_tuft  # noqa: E402  (transition shim)
-BLUE_TANK = PVC_B
 def ball(B: Builder, material: str, c, r: float, n: int = 6, frame=None, sy: float = 1.0) -> None:
   B.lathe(material, c, [(0.0, -r * sy), (0.72 * r, -0.70 * r * sy), (r, 0.0), (0.72 * r, 0.70 * r * sy), (0.0, r * sy)], n=n, frame=frame)
-
-
-def frame_box(B: Builder, material: str, f: Frame, sx: float, sy: float, z0: float, z1: float, t: float = 0.06) -> None:
-  """Open rectangular post + beam frame (4 posts, top ring)."""
-  for sgx in (-1, 1):
-    for sgy in (-1, 1):
-      B.box(material, (sgx * sx / 2, sgy * sy / 2, (z0 + z1) / 2), (t, t, z1 - z0), frame=f)
-  for sg in (-1, 1):
-    B.box(material, (0, sg * sy / 2, z1), (sx + t, t, t), frame=f)
-    B.box(material, (sg * sx / 2, 0, z1), (t, sy + t, t), frame=f)
-
-
-def lettuce(B: Builder, base, r: float, rng, kind: int = 0) -> None:
-  m_out = (LEAF_L, LEAF, LEAF_R, LEAF_D)[kind % 4]
-  m_in = (LEAF, LEAF_L, LEAF_L, LEAF)[kind % 4]
-  leaf_tuft(B, m_out, base, r, r * 0.75, rng, n=6)
-  leaf_tuft(B, m_in, (base[0], base[1], base[2] + 0.01), r * 0.6, r * 1.0, rng, n=5)
-
-
-# ----------------------------------------------------------------------------
-# 3 GROW
-# ----------------------------------------------------------------------------
-def grow_rack(B: Builder, f: Frame, rng, crop0: int = 0) -> None:
-  Ln, D, T, P, Z0 = L.RACK_LEN, L.RACK_DEPTH, L.RACK_TIERS, L.RACK_PITCH, L.RACK_BASE_Z
-  H = L.RACK_HEIGHT
-  for sv in np.linspace(-Ln / 2, Ln / 2, 4):
-    for su in (-D / 2, D / 2):
-      B.box(WHITE, (su, sv, H / 2), (0.06, 0.06, H), frame=f)
-  B.box(WHITE, (0, 0, H), (D + 0.06, Ln + 0.06, 0.06), frame=f)
-  for t in range(T):
-    z = Z0 + t * P
-    B.box(TRAY, (0, 0, z), (D - 0.04, Ln - 0.04, 0.07), frame=f)       # NFT/flood tray
-    B.box(TRAY_K, (0, 0, z + 0.036), (D - 0.14, Ln - 0.14, 0.004), frame=f)
-    for su in (-D / 2, D / 2):                                          # tier beams
-      B.box(GREY, (su, 0, z - 0.05), (0.04, Ln, 0.04), frame=f)
-    led = LED_M if t % 2 == 0 else LED_W
-    for su in (-0.22, 0.22):                                            # LED bars under the tier above
-      B.box(led, (su, 0, z + P - 0.105), (0.05, Ln - 0.3, 0.018), frame=f)
-    kind = (crop0 + t) % 4
-    B.double = True
-    for sv in np.arange(-Ln / 2 + 0.26, Ln / 2 - 0.2, 0.34):
-      for su in (-0.21, 0.21):
-        x, y, zz = f.pt(su + rng.uniform(-0.02, 0.02), sv + rng.uniform(-0.03, 0.03), z + 0.04)
-        lettuce(B, (x, y, zz), 0.15 + 0.03 * rng.random(), rng, kind)
-    B.double = False
-  # nutrient riser + drain manifold on the inner end
-  B.tube(BLUE_TANK, f.pt(0, -Ln / 2 - 0.12, 0.1), f.pt(0, -Ln / 2 - 0.12, H - 0.2), 0.035, n=6)
-
-
-def build_zone_grow(B: Builder) -> None:
-  B.group = "zone_grow"
-  zn = L.ZONE_BY_KEY["grow"]; fz = zframe(zn); rng = np.random.default_rng(31)
-  for i, (u, v) in enumerate(L.GROW_RACKS):
-    grow_rack(B, fz.sub(u, v), rng, crop0=i)
-  # shuttle rails in the two aisles + overhead gantry beams tying the rack pairs together
-  for ua in L.GROW_SHUTTLE_AISLES:
-    for du in (-0.28, 0.28):
-      B.box(DARK, (ua + du, 1.2, 0.03), (0.05, L.RACK_LEN + 1.6, 0.06), frame=fz)
-    B.box(YELLOW, (ua, 1.2 - L.RACK_LEN / 2 - 0.85, 0.012), (1.1, 0.10, 0.006), frame=fz)
-    for sv in (-L.RACK_LEN / 2, 0, L.RACK_LEN / 2):
-      B.box(WHITE, (ua, 1.2 + sv, L.RACK_HEIGHT + 0.03), (2.1 + L.RACK_DEPTH, 0.08, 0.08), frame=fz)
-  # carousel plinths (the rotating towers themselves are MuJoCo bodies)
-  for (u, v) in L.GROW_CAROUSELS:
-    B.cyl(CONCRETE, (u, v, 0), 0.95, 0.10, n=28, frame=fz)
-    B.cyl(zone_mat(zn), (u, v, 0.10), 1.0, 0.02, n=28, frame=fz)
-
-
-# ----------------------------------------------------------------------------
-# 4 CARE: high-wire vine house
-# ----------------------------------------------------------------------------
-# ----------------------------------------------------------------------------
-# 6 PACK house
-# ----------------------------------------------------------------------------
-def build_zone_pack(B: Builder) -> None:
-  B.group = "zone_pack"
-  zn = L.ZONE_BY_KEY["pack"]; fz = zframe(zn); rng = np.random.default_rng(91)
-  acc = zone_mat(zn)
-  f = fz.sub(0, 0.9)
-  sx, sy, hz = 10.0, 6.4, 4.0
-  for u in np.linspace(-sx / 2, sx / 2, 4):                                  # portal frames
-    for v in (-sy / 2, sy / 2):
-      B.box(WHITE, (u, v, hz / 2), (0.14, 0.14, hz), frame=f)
-    B.tube(WHITE, f.pt(u, -sy / 2, hz), f.pt(u, 0, hz + 0.9), 0.07, n=6)
-    B.tube(WHITE, f.pt(u, sy / 2, hz), f.pt(u, 0, hz + 0.9), 0.07, n=6)
-  roof = mat("roof_etfe", (0.92, 0.96, 0.98, 0.42), specular=0.6, shininess=0.7)
-  for sg in (-1, 1):
-    B.add(roof, [f.pt(-sx / 2 - 0.3, sg * (sy / 2 + 0.3), hz - 0.05), f.pt(sx / 2 + 0.3, sg * (sy / 2 + 0.3), hz - 0.05),
-                 f.pt(sx / 2 + 0.3, 0, hz + 0.95), f.pt(-sx / 2 - 0.3, 0, hz + 0.95)], [(0, 1, 2, 3)], double=True)
-  B.box(SIGN_BG, (0, -sy / 2, hz - 0.45), (5.2, 0.08, 0.6), frame=f)
-  B.text(SIGN_TXT, "PACK HOUSE", f.sub(0, -sy / 2 - 0.045), 0.36, z=hz - 0.58)
-  # produce wash flume
-  fw = f.sub(-3.2, 0.6)
-  B.box(STAINLESS, (0, 0, 0.55), (2.6, 1.0, 0.5), frame=fw)
-  B.box(WATER, (0, 0, 0.805), (2.5, 0.9, 0.01), frame=fw)
-  for sxx in (-1.2, 1.2):
-    for syy in (-0.42, 0.42):
-      B.box(GREY, (sxx, syy, 0.15), (0.06, 0.06, 0.3), frame=fw)
-  for k in range(10):
-    c = (F_TOMATO, F_PEPPER, F_CUKE, F_PEPPER_R)[k % 4]
-    px, py, pz = fw.pt(rng.uniform(-1.1, 1.1), rng.uniform(-0.35, 0.35), 0.82)
-    ball(B, c, (px, py, pz), 0.04)
-  # carton stacks + pallet of finished boxes
-  for (u, v, n) in ((3.6, 1.9, 4), (4.2, 1.9, 3), (3.6, 1.3, 5)):
-    for k in range(n):
-      B.box(CARD, (u, v, 0.16 + k * 0.31), (0.5, 0.4, 0.3), frame=f, yaw=rng.uniform(-0.06, 0.06))
-
-
-# ----------------------------------------------------------------------------
-# 7 STORE + SHIP: glass cold room and dock
-# ----------------------------------------------------------------------------
-def build_zone_store(B: Builder) -> None:
-  B.group = "zone_store"
-  zn = L.ZONE_BY_KEY["store"]; fz = zframe(zn)
-  acc, glow = zone_mat(zn), zone_mat(zn, "glow")
-  u, v, sx, sy, h = L.COLD_ROOM
-  f = fz.sub(u, v)
-  B.box(mat("cold_floor", (0.80, 0.88, 0.94, 1), specular=0.5, shininess=0.6), (0, 0, 0.012), (sx, sy, 0.012), frame=f)
-  frame_box(B, WHITE, f, sx, sy, 0.0, h, t=0.14)
-  B.box(WHITE, (0, 0, h + 0.10), (sx + 0.3, sy + 0.3, 0.16), frame=f)
-  B.box(glow, (0, 0, h - 0.02), (sx - 0.3, sy - 0.3, 0.02), frame=f)
-  walls = [((-sx / 2, -sy / 2), (sx / 2, -sy / 2)), ((-sx / 2, sy / 2), (sx / 2, sy / 2)), ((-sx / 2, -sy / 2), (-sx / 2, sy / 2))]
-  for (a, b) in walls:
-    B.add(COLD_GLASS, [(a[0], a[1], 0.05), (b[0], b[1], 0.05), (b[0], b[1], h), (a[0], a[1], h)], [(0, 1, 2, 3)], frame=f, double=True)
-  # +u wall: glass with a strip-curtain doorway facing the forklift lane
-  B.add(COLD_GLASS, [(sx / 2, -sy / 2, 0.05), (sx / 2, -1.0, 0.05), (sx / 2, -1.0, h), (sx / 2, -sy / 2, h)], [(0, 1, 2, 3)], frame=f, double=True)
-  B.add(COLD_GLASS, [(sx / 2, 1.0, 0.05), (sx / 2, sy / 2, 0.05), (sx / 2, sy / 2, h), (sx / 2, 1.0, h)], [(0, 1, 2, 3)], frame=f, double=True)
-  B.add(COLD_GLASS, [(sx / 2, -1.0, 2.6), (sx / 2, 1.0, 2.6), (sx / 2, 1.0, h), (sx / 2, -1.0, h)], [(0, 1, 2, 3)], frame=f, double=True)
-  strip = mat("strip_curtain", (0.70, 0.90, 0.98, 0.45), specular=0.7, shininess=0.8)
-  for k in range(9):
-    B.add(strip, [(sx / 2 + 0.01, -0.96 + k * 0.22, 0.05), (sx / 2 + 0.01, -0.78 + k * 0.22, 0.05), (sx / 2 + 0.01, -0.78 + k * 0.22, 2.6), (sx / 2 + 0.01, -0.96 + k * 0.22, 2.6)],
-          [(0, 1, 2, 3)], frame=f, double=True)
-  B.box(SIGN_BG, (0, -sy / 2 - 0.05, h - 0.45), (3.4, 0.06, 0.55), frame=f)
-  B.text(SIGN_TXT, "COLD ROOM  2 C", f.sub(0, -sy / 2 - 0.085), 0.30, z=h - 0.56)
-  # chiller unit on the roof
-  B.box(GREY, (-0.8, 0.6, h + 0.55), (1.6, 1.1, 0.7), frame=f)
-  B.cyl(DARK, f.pt(-0.8, 0.6, h + 0.9), 0.42, 0.06, n=14)
-  # forklift lane markings to the dock door
-  ul = L.FORKLIFT_LANE_U
-  for du in (-0.75, 0.75):
-    B.box(YELLOW, (ul + du, 2.6, 0.013), (0.09, 10.4, 0.004), frame=fz)
-  for k in range(7):
-    B.box(YELLOW, (ul, L.FORKLIFT_DROP_V + 0.9, 0.013), (1.5 - 0.0, 0.09, 0.004), frame=fz) if k == 0 else None
-  B.box(YELLOW, (ul, L.FORKLIFT_PICK_V - 0.9, 0.013), (1.5, 0.09, 0.004), frame=fz)
-  B.text(mat("lane_text", (0.96, 0.78, 0.10, 1)), "ROBOT FORKLIFT LANE", fz.sub(ul + 1.15, 2.4, math.pi / 2), 0.20, upright=False, depth=0.004, z=0.012)
-  B.text(SIGN_TXT, "DISPATCH DOCK", fz.sub(0, 8.0, math.pi), 0.34, z=2.95)
-
-
-# ----------------------------------------------------------------------------
-# 8 HARVEST HALL
-# ----------------------------------------------------------------------------
-def market_stand(B: Builder, f: Frame, width: float = 2.1) -> None:
-  """Three-step timber display stand, front toward local -v."""
-  for k in range(3):
-    B.box(TIMBER, (0, 0.22 * k, 0.42 + 0.30 * k), (width, 0.46, 0.05), frame=f)
-    B.box(TIMBER_D, (0, 0.22 * k + 0.21, 0.24 + 0.30 * k), (width, 0.04, 0.36), frame=f)
-  for sg in (-1, 1):
-    B.box(TIMBER_D, (sg * (width / 2 - 0.03), 0.22, 0.52), (0.06, 0.92, 1.04), frame=f)
-  B.box(CANVAS, (0, 0.20, 2.02), (width + 0.3, 1.2, 0.04), frame=f)
-  for sg in (-1, 1):
-    B.box(TIMBER_D, (sg * (width / 2), 0.66, 1.0), (0.05, 0.05, 2.0), frame=f)
-    B.box(TIMBER_D, (sg * (width / 2), -0.28, 1.0), (0.05, 0.05, 2.0), frame=f)
-
-
-def build_zone_hall(B: Builder) -> None:
-  B.group = "zone_hall"
-  zn = L.ZONE_BY_KEY["hall"]; fz = zframe(zn)
-  acc, glow = zone_mat(zn), zone_mat(zn, "glow")
-  cu, cv = L.HALL_CENTER
-  fc = fz.sub(cu, cv)
-  R = L.HALL_CANOPY_R
-  # timber floor disc + radial slat canopy on six tree columns
-  B.cyl(TIMBER, fc.pt(0, 0, 0), R + 0.4, 0.02, n=40)
-  B.cyl(TIMBER_D, fc.pt(0, 0, 0), R + 0.5, 0.012, n=40)
-  for k in range(6):
-    a = math.radians(60 * k + 30)
-    px, py = (R - 0.5) * math.cos(a), (R - 0.5) * math.sin(a)
-    B.tube(TIMBER, fc.pt(px, py, 0), fc.pt(px, py, 3.3), 0.11, n=8)
-    for da in (-0.5, 0.0, 0.5):
-      B.tube(TIMBER, fc.pt(px, py, 3.2), fc.pt(px * 0.72 + 0.9 * math.cos(a + da * 2), py * 0.72 + 0.9 * math.sin(a + da * 2), 4.2), 0.05, n=5)
-  for k in range(48):
-    a = math.radians(k * 7.5)
-    B.tube(TIMBER if k % 2 else TIMBER_D, fc.pt(1.0 * math.cos(a), 1.0 * math.sin(a), 4.55), fc.pt((R + 0.5) * math.cos(a), (R + 0.5) * math.sin(a), 4.15), 0.045, n=4)
-  B.sector(TIMBER_D, R + 0.38, R + 0.56, 0, 360, 4.08, 4.22, seg_deg=7.5, frame=fc)
-  B.sector(glow, R + 0.30, R + 0.38, 0, 360, 4.06, 4.10, seg_deg=7.5, frame=fc)
-  B.sector(TIMBER_D, 0.9, 1.08, 0, 360, 4.5, 4.62, seg_deg=15, frame=fc)
-  # market stands in an arc on the outer half, open toward the Loop
-  for k, a_deg in enumerate((18, 54, 90, 126, 162)):
-    a = math.radians(a_deg)
-    fs = fc.sub(3.35 * math.cos(a), 3.35 * math.sin(a), a - math.pi / 2)
-    market_stand(B, fs)
-  # hero plinth for the rotating "today's harvest" display
-  B.cyl(CONCRETE, fc.pt(0, 0, 0.02), 0.95, 0.5, n=28)
-  B.cyl(acc, fc.pt(0, 0, 0.52), 1.0, 0.04, n=28)
-  # big sign ring facing the Loop
-  fsn = fc.sub(0, -R - 0.42)
-  B.box(SIGN_BG, (0, 0, 3.72), (5.4, 0.10, 0.62), frame=fsn)
-  B.text(SIGN_TXT, "TODAY'S HARVEST", fsn.sub(0, -0.055), 0.40, z=3.56)
-  # arrivals deck where the Harvest Express conveyor ends
-  ex, ey = L.express_point(L.EXPRESS_LEN + 0.75)
-  fa = Frame(ex, ey, math.radians(L.EXPRESS_DIR_DEG) - math.pi / 2)        # +v = conveyor travel direction
-  B.box(TIMBER, (0, 0.0, 0.36), (1.5, 1.5, 0.72), frame=fa)
-  B.box(acc, (0, 0.0, 0.735), (1.56, 1.56, 0.03), frame=fa)
-  B.box(SIGN_BG, (0, 0.9, 1.75), (1.9, 0.06, 0.46), frame=fa)
-  for sg in (-1, 1):
-    B.box(DARK, (sg * 0.9, 0.9, 0.98), (0.05, 0.05, 1.96), frame=fa)
-  B.text(SIGN_TXT, "ARRIVALS", fa.sub(0, 0.865), 0.24, z=1.65)
-  B.text(glow, "FRESH FROM THE COLD DOCK", fa.sub(0, 0.865), 0.07, z=1.54)
-
-
-# ----------------------------------------------------------------------------
-# i ENTRANCE: portal + relief map of the Loop + mission control deck
-# ----------------------------------------------------------------------------
-def build_zone_entrance(B: Builder) -> None:
-  B.group = "zone_entrance"
-  zn = L.ZONE_BY_KEY["entrance"]; fz = zframe(zn)
-  # relief map table: the whole campus at 1:16, so visitors see the Loop before they walk it
-  fm = fz.sub(-1.5, -2.2)
-  s = 1.0 / 16.0
-  B.cyl(CONCRETE, fm.pt(0, 0, 0), 1.2, 0.86, n=32)
-  B.cyl(DARK, fm.pt(0, 0, 0.86), 1.62, 0.05, n=40)
-  f0 = Frame(fm.x, fm.y, 0.0, 0.91)
-  B.sector(mat("map_base", (0.86, 0.86, 0.83, 1)), 0, L.DOME_BASE_R * s, 0, 360, 0, 0.004, seg_deg=6, frame=f0)
-  B.sector(SIGN_TXT, L.LOOP_R_IN * s, L.LOOP_R_OUT * s, 0, 360, 0, 0.012, seg_deg=6, frame=f0)
-  B.box(mat("core_line", (0.10, 0.45, 0.32, 1)), (0, 0, 0.012), (2 * L.CORE_HALF_X * s, 2 * L.CORE_HALF_Y * s, 0.016), frame=f0)
-  for z in L.ZONES:
-    B.sector(zone_mat(z), L.ZONE_R_IN * s, L.ZONE_R_OUT * s, z.theta - z.span / 2, z.theta + z.span / 2, 0, 0.02, seg_deg=4, frame=f0)
-    x, y = L.polar(L.ZONE_R_MID * s, z.theta)
-    B.text(DARK, z.number, Frame(fm.x + x, fm.y + y - 0.05, 0.0, 0.91), 0.16, upright=False, depth=0.006, z=0.02)
-  hx, hy = L.polar(L.ZONE_R_MID * s, 180.0)
-  ball(B, mat("you_are_here", (0.95, 0.15, 0.15, 1), emission=0.7), (fm.x + hx, fm.y + hy, 0.99), 0.035)
-  # welcome wall
-  fw = fz.sub(1.9, -2.6)
-  B.box(SIGN_BG, (0, 0, 1.5), (2.6, 0.16, 3.0), frame=fw)
-  B.box(zone_mat(L.ZONE_BY_KEY["grow"], "glow"), (0, -0.085, 2.2), (2.2, 0.01, 0.02), frame=fw)
-  B.text(SIGN_TXT, "ROBOFARM ONE", fw.sub(0, -0.081), 0.26, z=2.40)
-  B.text(SIGN_TXT, "THE INDOOR FARM OF THE FUTURE", fw.sub(0, -0.081), 0.095, z=2.02)
-  for i, line in enumerate(("SEED TO SHELF UNDER ONE DOME", "FOLLOW THE LOOP CLOCKWISE", "1 SEED  2 PROPAGATE  3 GROW  4 CARE", "5 HARVEST  6 PACK  7 STORE  8 HARVEST HALL")):
-    B.text(SIGN_TXT if i < 2 else zone_mat(L.ZONE_BY_KEY["grow"], "glow"), line, fw.sub(0, -0.081), 0.075, z=1.74 - i * 0.2)
-  # mission control deck (consoles are SimReady props placed in MuJoCo)
-  fmc = fz.sub(0.0, 2.6)
-  B.cyl(DARK, fmc.pt(0, 0, 0), 2.3, 0.30, n=32)
-  B.cyl(zone_mat(L.ZONE_BY_KEY["care"], "glow"), fmc.pt(0, 0, 0.30), 2.34, 0.02, n=32)
-  B.sector(GREY, 2.2, 2.26, 200, 340, 0.3, 1.25, seg_deg=10, frame=Frame(fmc.x, fmc.y, fmc.yaw + 0, 0))
-  B.box(SIGN_BG, (0, 2.0, 2.3), (3.8, 0.1, 1.5), frame=fmc)
-  for sg in (-1, 1):
-    B.box(DARK, (sg * 1.8, 2.0, 0.9), (0.1, 0.1, 1.8), frame=fmc)
-  scr = mat("screen_glow", (0.20, 0.75, 0.85, 1), emission=0.8)
-  for k in range(3):
-    B.box(scr, (-1.2 + k * 1.2, 1.94, 2.3), (1.05, 0.01, 1.2), frame=fmc)
-  B.text(SIGN_TXT, "MISSION CONTROL", fmc.sub(0, 1.93), 0.2, z=3.15)
-
 
 
 
@@ -1592,6 +1339,523 @@ def build_zone_harvest(B: Builder) -> None:
   B.box(ALU, (0, rd / 2, rh - 0.02), (rw, 0.03, 0.04), frame=fr)
   sign_plate(B, fr.sub(0, -rd / 2 - 0.03), "TOTE RETURN", rh - 0.02, 0.9, 0.14, 0.07, accent=glow, t=0.012)
   bump_rail(B, fr, (-rw / 2, -rd / 2 - 0.25), (rw / 2, -rd / 2 - 0.25), h=0.26)
+# ----------------------------------------------------------------------------
+# Shared bits for the pack house, cold store, Harvest Hall and entrance
+# ----------------------------------------------------------------------------
+COPPER = mat("z_copper", (0.80, 0.47, 0.30, 1), specular=0.8, shininess=0.85, roughness=0.3, metallic=1.0)
+FILM = mat("z_stretch_film", (0.86, 0.93, 0.97, 0.30), specular=0.9, shininess=0.9)
+CANVAS_S = mat("z_canvas_stripe", (0.80, 0.50, 0.84, 1), specular=0.05, shininess=0.1, roughness=0.9, tex="zones_canvas", tile=0.5)
+COLD_FLOOR = mat("cold_floor", (0.80, 0.88, 0.94, 1), specular=0.5, shininess=0.6, roughness=0.35, tex="concrete", tile=2.0)
+_BOX_F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+
+
+def beam(B: Builder, material: str, p0, p1, w: float, h: float) -> None:
+  """Rectangular section member between two world points (w across, h in the vertical plane)."""
+  a, b = np.asarray(p0, float), np.asarray(p1, float)
+  t = _unit(b - a)
+  s = np.cross(t, (0.0, 0.0, 1.0))
+  s = _unit(s) if np.linalg.norm(s) > 1e-6 else np.array([1.0, 0.0, 0.0])
+  up = np.cross(s, t)
+  vs = [p + s * (i * w / 2) + up * (j * h / 2) for p in (a, b) for (i, j) in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+  B.add(material, vs, _orient(vs, _BOX_F))
+
+
+def bollard(B: Builder, f: Frame, u: float, v: float, h: float = 0.95, r: float = 0.07) -> None:
+  B.lathe(YELLOW, f.pt(u, v, 0.0), [(r + 0.05, 0.0), (r + 0.05, 0.012), (r, 0.014), (r, h - 0.03), (0.6 * r, h), (0.0, h)], n=12)
+  for z in (0.55, 0.75):
+    B.cyl(BLACK, (u, v, z), r + 0.002, 0.07, n=12, frame=f)
+
+
+def ui_bars(B: Builder, f: Frame, u0: float, z0: float, w: float, heights, material: str, gap: float = 0.3, v: float = -0.003) -> None:
+  """Bar chart drawn on a screen face (frame faces local -v)."""
+  n = len(heights)
+  bw = w / n
+  for k, hh in enumerate(heights):
+    B.box(material, (u0 + (k + 0.5) * bw, v, z0 + hh / 2), (bw * (1 - gap), 0.004, hh), frame=f)
+
+
+def ui_line(B: Builder, f: Frame, pts, material: str, t: float = 0.012, v: float = -0.004) -> None:
+  for (a, b) in zip(pts[:-1], pts[1:]):
+    d = _unit(np.array([b[0] - a[0], b[1] - a[1]]))
+    n = np.array([-d[1], d[0]]) * t / 2
+    B.add(material, [(a[0] - n[0], v, a[1] - n[1]), (b[0] - n[0], v, b[1] - n[1]), (b[0] + n[0], v, b[1] + n[1]), (a[0] + n[0], v, a[1] + n[1])],
+          [(0, 1, 2, 3)], f, double=True)
+
+
+def carton(B: Builder, f: Frame, c, size=(0.5, 0.4, 0.3), yaw: float = 0.0) -> None:
+  cbox(B, CARD, c, size, frame=f, bev=0.006, yaw=yaw)
+  B.box(TAPE, (c[0], c[1], c[2] + size[2] / 2 + 0.0008), (size[0] * 0.999, 0.05, 0.0016), frame=f, yaw=yaw)
+
+
+def pallet(B: Builder, f: Frame, c, sx: float = 1.0, sy: float = 0.8) -> None:
+  u, v, z = c
+  for dv in (-sy / 2 + 0.05, 0.0, sy / 2 - 0.05):
+    B.box(TIMBER_D, (u, v + dv, z + 0.05), (sx, 0.10, 0.10), frame=f)
+  for k in range(5):
+    B.box(TIMBER, (u - sx / 2 + 0.06 + k * (sx - 0.12) / 4, v, z + 0.111), (0.11, sy, 0.022), frame=f)
+
+
+# ----------------------------------------------------------------------------
+# 6 PACK house
+# ----------------------------------------------------------------------------
+def build_zone_pack(B: Builder) -> None:
+  B.group = "zone_pack"
+  zn = L.ZONE_BY_KEY["pack"]; fz = zframe(zn); rng = np.random.default_rng(91)
+  acc_m, glow = zone_mat(zn), zone_mat(zn, "glow")
+  f = fz.sub(0, 0.9)
+  sx, sy, hz, rise = 10.0, 6.4, 4.0, 0.9
+  us = np.linspace(-sx / 2, sx / 2, 4)
+  # ---- steel portal frames: chamfered columns on bolted base plates, rafters, ridge, purlins ----
+  for u in us:
+    for sg in (-1, 1):
+      v = sg * sy / 2
+      base_plate(B, f, u, v, size=0.30, t=0.016)
+      cbox(B, WHITE, (u, v, hz / 2 + 0.016), (0.14, 0.14, hz), frame=f, bev=0.014)
+      cbox(B, acc_m, (u, v, 0.32), (0.155, 0.155, 0.6), frame=f, bev=0.014)          # impact sleeve
+      beam(B, WHITE, f.pt(u, v, hz - 0.02), f.pt(u, 0, hz + rise), 0.10, 0.16)
+      gv = [(u + du, v, hz - 0.55) for du in (-0.006, 0.006)] + [(u + du, v - sg * 0.55, hz + 0.02) for du in (-0.006, 0.006)] + [(u + du, v, hz - 0.05) for du in (-0.006, 0.006)]
+      B.add(GREY, gv, _orient(gv, [(0, 2, 4), (1, 3, 5), (0, 2, 3, 1), (2, 4, 5, 3), (4, 0, 1, 5)]), f)   # haunch gusset
+  B.box(WHITE, (0, 0, hz + rise + 0.02), (sx + 0.6, 0.10, 0.14), frame=f)                 # ridge beam
+  for sg in (-1, 1):
+    B.box(WHITE, (0, sg * sy / 2, hz - 0.06), (sx, 0.08, 0.14), frame=f)                 # eaves beams
+    B.box(GALV, (0, sg * (sy / 2 + 0.34), hz - 0.02), (sx + 0.7, 0.12, 0.09), frame=f)   # gutters
+    pipe(B, GALV, [f.pt(sx / 2 + 0.2, sg * (sy / 2 + 0.34), hz - 0.06), f.pt(sx / 2 + 0.2, sg * (sy / 2 + 0.34), hz - 0.4),
+                   f.pt(sx / 2 + 0.085, sg * sy / 2, hz - 0.7), f.pt(sx / 2 + 0.085, sg * sy / 2, 0.05)], 0.035, n=8, bend=0.1)
+    for t in (0.2, 0.4, 0.6, 0.8):                                                        # purlins
+      B.box(GREY, (0, sg * sy / 2 * (1 - t), hz + rise * t + 0.09), (sx + 0.6, 0.05, 0.06), frame=f)
+    B.add(ROOF_ETFE, [f.pt(-sx / 2 - 0.3, sg * (sy / 2 + 0.3), hz + 0.06), f.pt(sx / 2 + 0.3, sg * (sy / 2 + 0.3), hz + 0.06),
+                      f.pt(sx / 2 + 0.3, 0, hz + rise + 0.145), f.pt(-sx / 2 - 0.3, 0, hz + rise + 0.145)], [(0, 1, 2, 3)], double=True)
+  # wind bracing in the two end bays of the back wall
+  for (ua, ub) in ((us[0], us[1]), (us[2], us[3])):
+    for (za, zb) in ((0.3, hz - 0.3), (hz - 0.3, 0.3)):
+      B.tube(GREY, f.pt(ua, sy / 2, za), f.pt(ub, sy / 2, zb), 0.012, n=5)
+  # suspended linear high-bay lights
+  for u in (-3.3, 0.0, 3.3):
+    for v in (-1.5, 1.5):
+      led_bar(B, f, (u, v, 3.45), 1.6, along="u", w=0.09)
+      for du in (-0.6, 0.6):
+        B.tube(DARK, f.pt(u + du, v, 3.48), f.pt(u + du, v, hz + rise * (1 - abs(v) / (sy / 2)) + 0.06), 0.004, n=4)
+  # fascia sign
+  cbox(B, SIGN_BG, (0, -sy / 2 - 0.075, hz - 0.45), (5.2, 0.07, 0.62), frame=f, bev=0.01)
+  B.box(glow, (0, -sy / 2 - 0.112, hz - 0.72), (4.9, 0.006, 0.02), frame=f)
+  B.text(SIGN_TXT, "PACK HOUSE", f.sub(0, -sy / 2 - 0.112), 0.34, z=hz - 0.56)
+  for du in (-2.2, 2.2):
+    B.box(DARK, (du, -sy / 2 - 0.02, hz - 0.3), (0.05, 0.05, 0.5), frame=f)
+  # ---- produce wash flume ----
+  fw = f.sub(-3.2, 0.6)
+  cbox(B, STAINLESS, (0, 0, 0.55), (2.6, 1.0, 0.5), frame=fw, bev=0.02)
+  for (c, s) in (((0, -0.5, 0.815), (2.68, 0.06, 0.03)), ((0, 0.5, 0.815), (2.68, 0.06, 0.03)), ((-1.31, 0, 0.815), (0.06, 0.94, 0.03)), ((1.31, 0, 0.815), (0.06, 0.94, 0.03))):
+    B.box(STAINLESS, c, s, frame=fw)
+  B.box(WATER, (0, 0, 0.806), (2.56, 0.94, 0.012), frame=fw)
+  for su in (-1.15, 1.15):
+    for sv in (-0.4, 0.4):
+      B.box(STAINLESS, (su, sv, 0.175), (0.05, 0.05, 0.25), frame=fw)
+      foot(B, fw, su, sv, h=0.05)
+    B.box(STAINLESS, (su, 0, 0.14), (0.03, 0.8, 0.03), frame=fw)
+  B.box(STAINLESS, (0, 0, 0.14), (2.3, 0.03, 0.03), frame=fw)
+  acc = Acc()
+  for k in range(14):
+    m = (F_TOMATO, F_PEPPER, F_CUKE, F_PEPPER_R, F_TOMATO_O)[k % 5]
+    c = fw.pt(rng.uniform(-1.15, 1.15), rng.uniform(-0.36, 0.36), 0.815)
+    acc.blob(m, c, 0.042, scale=(1.0, 1.0, 0.85) if m != F_CUKE else (2.4, 0.7, 0.7))
+  acc.flush(B)
+  for su in (-0.55, 0.45):                                                                # spray arches
+    pipe(B, STAINLESS, [fw.pt(su, -0.5, 0.83), fw.pt(su, -0.5, 1.28), fw.pt(su, 0.5, 1.28), fw.pt(su, 0.5, 0.83)], 0.018, n=8, bend=0.12)
+    for sv in (-0.3, -0.1, 0.1, 0.3):
+      B.cyl(PVC_B, (su, sv, 1.225), 0.014, 0.04, n=6, frame=fw)
+  pipe(B, PVC_B, [fw.pt(-1.45, 0.25, 0.0), fw.pt(-1.45, 0.25, 0.62), fw.pt(-1.28, 0.25, 0.62)], 0.03, n=8, bend=0.08)
+  B.cyl(RED, (-1.45, 0.25, 0.42), 0.055, 0.012, n=10, frame=fw)
+  B.box(GREY, (-1.42, -0.3, 0.6), (0.05, 0.05, 1.2), frame=fw)                            # control pedestal
+  cbox(B, GREY, (-1.42, -0.3, 1.32), (0.12, 0.34, 0.30), frame=fw, bev=0.01)
+  fsc = fw.sub(-1.36, -0.3, math.pi / 2)
+  B.box(SCREEN, (0, 0, 1.36), (0.2, 0.004, 0.12), frame=fsc)
+  ui_bars(B, fsc, -0.08, 1.32, 0.16, (0.03, 0.06, 0.045, 0.07), UI_C)
+  for k, m in enumerate((LED_GREEN, UI_A, RED)):
+    B.cyl(m, fsc.pt(-0.06 + 0.06 * k, 0.0, 1.22), 0.012, 0.012, n=8)
+  hazard(B, fw, (-1.5, -0.72), (1.5, -0.72), 0.08)
+  # ---- pallet stretch wrapper with a wrapped pallet of cartons ----
+  fp = f.sub(2.45, 1.95)
+  B.lathe(GALV, fp.pt(0, 0, 0), [(0.74, 0.0), (0.74, 0.05), (0.70, 0.07), (0.0, 0.07)], n=28)
+  B.disk(TREAD, fp.pt(0, 0, 0)[:2], 0.69, 0.072, n=28)
+  cbox(B, YELLOW, (0, 0.95, 0.06), (0.5, 0.5, 0.12), frame=fp, bev=0.01)
+  cbox(B, YELLOW, (0, 0.98, 1.2), (0.20, 0.14, 2.2), frame=fp, bev=0.012)
+  B.box(BLACK, (0, 0.905, 1.2), (0.03, 0.006, 2.0), frame=fp)
+  cbox(B, DARK, (0, 0.84, 1.05), (0.30, 0.14, 0.22), frame=fp, bev=0.01)                  # film carriage
+  B.cyl(TRAY, (0.2, 0.80, 0.82), 0.055, 0.5, n=12, frame=fp)
+  B.cyl(DARK, (0.2, 0.80, 0.80), 0.02, 0.56, n=6, frame=fp)
+  cbox(B, GREY, (-0.19, 0.94, 1.45), (0.16, 0.10, 0.26), frame=fp, bev=0.008)
+  B.box(SCREEN, (-0.19, 0.888, 1.49), (0.11, 0.004, 0.08), frame=fp)
+  B.cyl(RED, (-0.19, 0.875, 1.36), 0.02, 0.02, n=8, frame=fp)
+  pallet(B, fp, (0, 0, 0.072))
+  for lvl in range(3):
+    for (du, dv) in ((-0.25, -0.2), (0.25, -0.2), (-0.25, 0.2), (0.25, 0.2)):
+      carton(B, fp, (du, dv, 0.072 + 0.123 + 0.15 + 0.3 * lvl), (0.49, 0.39, 0.3))
+  B.box(FILM, (0, 0, 0.072 + 0.123 + 0.46), (1.02, 0.82, 0.94), frame=fp)
+  # ---- carton stacks + flat-packed blanks ----
+  for (u, v, n) in ((3.6, 1.9, 4), (4.2, 1.9, 3), (3.6, 1.3, 5)):
+    for k in range(n):
+      carton(B, f, (u, v, 0.15 + k * 0.301), yaw=float(rng.uniform(-0.06, 0.06)))
+  for k in range(3):
+    B.box(CARD, (4.3, 1.2, 0.03 + 0.062 * k), (0.62, 0.48, 0.058), frame=f, yaw=0.04 * (k - 1))
+  for du in (-0.18, 0.18):
+    B.box(BLACK, (4.3 + du, 1.2, 0.095), (0.014, 0.49, 0.192), frame=f)
+  # floor: pallet staging bay outline at the dispatch side
+  for (c, s) in (((3.7, -2.35, 0.012), (1.5, 0.06, 0.004)), ((3.7, -1.05, 0.012), (1.5, 0.06, 0.004)), ((2.95, -1.7, 0.012), (0.06, 1.3, 0.004)), ((4.45, -1.7, 0.012), (0.06, 1.3, 0.004))):
+    B.box(YELLOW, c, s, frame=f)
+
+
+# ----------------------------------------------------------------------------
+# 7 STORE + SHIP: glass cold room and dock
+# ----------------------------------------------------------------------------
+def build_zone_store(B: Builder) -> None:
+  B.group = "zone_store"
+  zn = L.ZONE_BY_KEY["store"]; fz = zframe(zn)
+  acc_m, glow = zone_mat(zn), zone_mat(zn, "glow")
+  u, v, sx, sy, h = L.COLD_ROOM
+  f = fz.sub(u, v)
+  hx, hy = sx / 2, sy / 2
+  B.box(COLD_FLOOR, (0, 0, 0.012), (sx, sy, 0.012), frame=f)
+  # insulated kerb, corner posts, mullions and transoms
+  for sg in (-1, 1):
+    cbox(B, WHITE, (0, sg * hy, 0.10), (sx + 0.10, 0.16, 0.2), frame=f, bev=0.015)
+    B.box(ALU, (0, sg * hy, 2.6), (sx, 0.05, 0.06), frame=f)
+    for du in (-1.1, 0.0, 1.1):
+      post(B, f, du, sg * hy, 0.2, h, t=0.05, slots=(2, 3))
+  cbox(B, WHITE, (-hx, 0, 0.10), (0.16, sy - 0.16, 0.2), frame=f, bev=0.015)
+  B.box(ALU, (-hx, 0, 2.6), (0.05, sy, 0.06), frame=f)
+  for dv in (-1.2, 0.0, 1.2):
+    post(B, f, -hx, dv, 0.2, h, t=0.05, slots=(0, 1))
+  for sg in (-1, 1):
+    cbox(B, WHITE, (hx, sg * (hy + 1.0) / 2, 0.10), (0.16, hy - 1.0 - 0.08, 0.2), frame=f, bev=0.015)
+    B.box(ALU, (hx, sg * (hy + 1.0) / 2, 2.6), (0.05, hy - 1.0, 0.06), frame=f)
+    for su in (-1, 1):
+      cbox(B, WHITE, (su * hx, sg * hy, h / 2), (0.16, 0.16, h), frame=f, bev=0.016)
+  # roof slab with accent fascia, ceiling lights
+  cbox(B, WHITE, (0, 0, h + 0.10), (sx + 0.3, sy + 0.3, 0.2), frame=f, bev=0.02)
+  for sg in (-1, 1):
+    B.box(glow, (0, sg * (hy + 0.152), h + 0.03), (sx + 0.2, 0.006, 0.025), frame=f)
+    B.box(glow, (sg * (hx + 0.152), 0, h + 0.03), (0.006, sy + 0.2, 0.025), frame=f)
+  for du in (-1.2, 0.3, 1.5):
+    led_bar(B, f, (du, -0.3, h - 0.05), 3.4, along="v", w=0.08)
+  # glazing
+  def pane(a, b, z0=0.2, z1=h):
+    B.add(COLD_GLASS, [(a[0], a[1], z0), (b[0], b[1], z0), (b[0], b[1], z1), (a[0], a[1], z1)], [(0, 1, 2, 3)], frame=f, double=True)
+  pane((-hx, -hy), (hx, -hy)); pane((-hx, hy), (hx, hy)); pane((-hx, -hy), (-hx, hy))
+  pane((hx, -hy), (hx, -1.0)); pane((hx, 1.0), (hx, hy)); pane((hx, -1.0), (hx, 1.0), 2.66, h)
+  # doorway toward the forklift lane: stainless frame, strip curtain, threshold, bollards
+  for sg in (-1, 1):
+    cbox(B, STAINLESS, (hx, sg * 1.05, 1.33), (0.12, 0.10, 2.66), frame=f, bev=0.01)
+    bollard(B, f, hx + 0.26, sg * 1.42)
+  cbox(B, STAINLESS, (hx, 0, 2.66), (0.14, 2.2, 0.12), frame=f, bev=0.01)
+  B.box(DARK, (hx + 0.03, 0, 2.585), (0.03, 2.0, 0.03), frame=f)
+  for k in range(12):
+    y0 = -0.99 + k * 0.165
+    xo = hx + (0.024 if k % 2 else 0.036)
+    B.add(STRIP, [(xo, y0, 0.03), (xo, y0 + 0.2, 0.03), (xo, y0 + 0.2, 2.58), (xo, y0, 2.58)], [(0, 1, 2, 3)], frame=f, double=True)
+  B.box(TREAD, (hx + 0.05, 0, 0.008), (0.5, 2.0, 0.016), frame=f)
+  hazard(B, f, (hx + 0.36, -1.0), (hx + 0.36, 1.0), 0.08, z=0.018)
+  # temperature controller beside the door
+  ft = f.sub(hx + 0.085, 1.62, math.pi / 2)
+  cbox(B, DARK, (0, 0.02, 1.55), (0.42, 0.04, 0.30), frame=ft, bev=0.008)
+  B.box(SCREEN, (0, -0.002, 1.58), (0.34, 0.004, 0.16), frame=ft)
+  B.text(UI_C, "2.0 C", ft.sub(0, -0.005), 0.085, depth=0.003, z=1.545)
+  for k, m in enumerate((LED_GREEN, UI_C, UI_A)):
+    B.box(m, (-0.12 + 0.12 * k, -0.002, 1.445), (0.05, 0.004, 0.02), frame=ft)
+  # evaporator hung under the ceiling on the back wall, fed by copper lines from the roof unit
+  fe = f.sub(-0.1, hy - 0.42)
+  cbox(B, GREY, (0, 0, h - 0.42), (1.6, 0.5, 0.42), frame=fe, bev=0.015)
+  for du in (-0.5, 0.0, 0.5):
+    B.tube(DARK, fe.pt(du, -0.252, h - 0.42), fe.pt(du, -0.262, h - 0.42), 0.17, n=14)
+    B.tube(BLACK, fe.pt(du, -0.262, h - 0.42), fe.pt(du, -0.266, h - 0.42), 0.15, n=14)
+    B.tube(ALU, fe.pt(du, -0.266, h - 0.42), fe.pt(du, -0.275, h - 0.42), 0.04, n=8)
+  for du in (-0.7, 0.7):
+    B.box(DARK, (du, 0, h - 0.12), (0.03, 0.03, 0.2), frame=fe)
+  # roof condensing unit
+  fr = f.sub(-0.8, 0.6)
+  z0 = h + 0.2
+  for dv in (-0.4, 0.4):
+    B.box(DARK, (0, dv, z0 + 0.04), (1.5, 0.08, 0.08), frame=fr)
+  cbox(B, GREY, (0, 0, z0 + 0.43), (1.6, 1.1, 0.7), frame=fr, bev=0.02)
+  for du in (-0.4, 0.4):
+    B.lathe(DARK, fr.pt(du, 0, z0 + 0.78), [(0.30, 0.0), (0.30, 0.05), (0.27, 0.05), (0.27, 0.0)], n=18)
+    B.disk(BLACK, fr.pt(du, 0, 0)[:2], 0.27, z0 + 0.785, n=18)
+    for k in range(3):
+      a = k * math.pi / 3
+      B.box(ALU, (du, 0, z0 + 0.82), (0.54, 0.014, 0.008), frame=fr, yaw=a)
+    B.cyl(ALU, (du, 0, z0 + 0.79), 0.05, 0.045, n=8, frame=fr)
+  for k in range(7):
+    B.box(DARK, (0, -0.553, z0 + 0.2 + 0.07 * k), (1.3, 0.008, 0.03), frame=fr)
+  for dv in (0.0, 0.07):
+    pipe(B, COPPER, [fr.pt(0.3 + dv, 0.55, z0 + 0.3), fr.pt(0.3 + dv, 0.9, z0 + 0.3), fr.pt(0.3 + dv, 0.9, z0 + 0.06),
+                     f.pt(-0.5 + dv, hy + 0.22, h + 0.26), f.pt(-0.5 + dv, hy + 0.22, h - 0.4), f.pt(-0.5 + dv, hy - 0.17, h - 0.4)], 0.014, n=6, bend=0.06)
+  # signage
+  cbox(B, SIGN_BG, (0, -hy - 0.11, h - 0.45), (3.4, 0.05, 0.56), frame=f, bev=0.008)
+  B.box(glow, (0, -hy - 0.137, h - 0.69), (3.2, 0.005, 0.018), frame=f)
+  B.text(SIGN_TXT, "COLD ROOM  2 C", f.sub(0, -hy - 0.137), 0.30, z=h - 0.56)
+  # forklift lane to the dock door
+  ul = L.FORKLIFT_LANE_U
+  for du in (-0.75, 0.75):
+    B.box(YELLOW, (ul + du, 2.6, 0.013), (0.09, 10.4, 0.004), frame=fz)
+  hazard(B, fz, (ul - 0.7, L.FORKLIFT_DROP_V + 0.9), (ul + 0.7, L.FORKLIFT_DROP_V + 0.9), 0.14, z=0.013)
+  hazard(B, fz, (ul - 0.7, L.FORKLIFT_PICK_V - 0.9), (ul + 0.7, L.FORKLIFT_PICK_V - 0.9), 0.14, z=0.013)
+  for k in range(4):                                                                     # direction chevrons
+    vv = 0.4 + 1.5 * k
+    B.add(YELLOW, [(ul - 0.3, vv, 0.013), (ul, vv + 0.3, 0.013), (ul + 0.3, vv, 0.013), (ul + 0.3, vv + 0.14, 0.013), (ul, vv + 0.44, 0.013), (ul - 0.3, vv + 0.14, 0.013)],
+          [(0, 5, 4, 1), (1, 4, 3, 2)], fz, double=True)
+  B.text(mat("lane_text", (0.96, 0.78, 0.10, 1)), "ROBOT FORKLIFT LANE", fz.sub(ul + 1.15, 2.4, math.pi / 2), 0.20, upright=False, depth=0.004, z=0.012)
+  B.text(SIGN_TXT, "DISPATCH DOCK", fz.sub(0, 8.0, math.pi), 0.34, z=2.95)
+
+
+# ----------------------------------------------------------------------------
+# 8 HARVEST HALL
+# ----------------------------------------------------------------------------
+_STAND_TXT = ("FRESH TODAY", "PICKED AT DAWN", "GROWN RIGHT HERE", "ZERO FOOD MILES", "TASTE THE LOOP")
+
+
+def market_stand(B: Builder, f: Frame, width: float = 2.1, label: str = "FRESH TODAY") -> None:
+  """Three-step timber display stand under a striped awning, front toward local -v.
+  Shelf tops stay at z = 0.445 + 0.30 k (the produce props are placed on them)."""
+  for k in range(3):
+    cbox(B, TIMBER, (0, 0.22 * k, 0.42 + 0.30 * k), (width, 0.46, 0.05), frame=f, bev=0.006)
+    B.box(TIMBER_D, (0, 0.22 * k + 0.20, 0.215 + 0.30 * k), (width - 0.1, 0.03, 0.36), frame=f)
+    for j in range(4):                                                                    # chalk price cards
+      B.box(CHALK_BD, (-0.79 + j * 0.525, 0.22 * k - 0.234, 0.40 + 0.30 * k), (0.11, 0.006, 0.07), frame=f)
+      B.box(CHALK, (-0.79 + j * 0.525, 0.22 * k - 0.2375, 0.40 + 0.30 * k), (0.06, 0.002, 0.012), frame=f)
+  for sg in (-1, 1):
+    cbox(B, TIMBER_D, (sg * (width / 2 - 0.035), 0.22, 0.52), (0.05, 0.90, 1.04), frame=f, bev=0.006)
+    cbox(B, TIMBER_D, (sg * (width / 2 + 0.03), 0.66, 1.085), (0.05, 0.05, 2.17), frame=f, bev=0.005)
+    cbox(B, TIMBER_D, (sg * (width / 2 + 0.03), -0.28, 0.975), (0.05, 0.05, 1.95), frame=f, bev=0.005)
+    beam(B, TIMBER_D, f.pt(sg * (width / 2 + 0.03), 0.80, 2.172), f.pt(sg * (width / 2 + 0.03), -0.55, 1.902), 0.04, 0.05)
+  B.box(CHALK_BD, (0, -0.2, 0.215), (width - 0.16, 0.016, 0.33), frame=f)
+  B.box(TIMBER_D, (0, -0.2, 0.025), (width - 0.1, 0.03, 0.05), frame=f)
+  B.text(CHALK, label, f.sub(0, -0.209), 0.105, depth=0.003, z=0.175)
+  for (vv, zz) in ((0.80, 2.172), (-0.55, 1.902)):
+    B.box(TIMBER_D, (0, vv, zz), (width + 0.34, 0.04, 0.04), frame=f)
+  n = 7
+  w = (width + 0.4) / n
+  for k in range(n):
+    m = CANVAS if k % 2 == 0 else CANVAS_S
+    x0, x1 = -(width + 0.4) / 2 + k * w, -(width + 0.4) / 2 + (k + 1) * w
+    B.add(m, [(x0, -0.6, 1.915), (x1, -0.6, 1.915), (x1, 0.84, 2.203), (x0, 0.84, 2.203)], [(0, 1, 2, 3)], f, double=True)
+    B.add(m, [(x0, -0.6, 1.915), (x1, -0.6, 1.915), (x1, -0.6, 1.82), ((x0 + x1) / 2, -0.6, 1.75), (x0, -0.6, 1.82)], [(0, 4, 3, 2, 1)], f, double=True)
+
+
+def build_zone_hall(B: Builder) -> None:
+  B.group = "zone_hall"
+  zn = L.ZONE_BY_KEY["hall"]; fz = zframe(zn)
+  acc_m, glow = zone_mat(zn), zone_mat(zn, "glow")
+  cu, cv = L.HALL_CENTER
+  fc = fz.sub(cu, cv)
+  R = L.HALL_CANOPY_R
+  # timber deck with a dark border board and an accent inlay
+  B.cyl(TIMBER, fc.pt(0, 0, 0), R + 0.4, 0.02, n=48)
+  B.cyl(TIMBER_D, fc.pt(0, 0, 0), R + 0.5, 0.012, n=48)
+  B.sector(acc_m, R + 0.24, R + 0.30, 0, 360, 0.02, 0.0225, seg_deg=7.5, frame=fc)
+  B.sector(DARK, 1.30, 1.36, 0, 360, 0.02, 0.0225, seg_deg=10, frame=fc)
+  # six tree columns: concrete footing, steel shoe, tapered timber shaft, collar, three branches
+  for k in range(6):
+    a = math.radians(60 * k + 30)
+    px, py = (R - 0.5) * math.cos(a), (R - 0.5) * math.sin(a)
+    B.lathe(CONCRETE, fc.pt(px, py, 0.02), [(0.24, 0.0), (0.24, 0.08), (0.20, 0.12), (0.0, 0.12)], n=14)
+    B.lathe(DARK, fc.pt(px, py, 0.14), [(0.15, 0.0), (0.15, 0.24), (0.135, 0.26), (0.0, 0.26)], n=12)
+    B.lathe(TIMBER, fc.pt(px, py, 0.40), [(0.12, 0.0), (0.115, 1.6), (0.10, 2.9)], n=12)
+    B.lathe(DARK, fc.pt(px, py, 3.12), [(0.125, 0.0), (0.125, 0.12), (0.0, 0.12)], n=12)
+    for da in (-0.5, 0.0, 0.5):
+      B.tube(TIMBER, fc.pt(px, py, 3.2), fc.pt(px * 0.72 + 0.9 * math.cos(a + da * 2), py * 0.72 + 0.9 * math.sin(a + da * 2), 4.2), 0.05, n=6, r1=0.038)
+  # rafters, membrane, ring beams
+  for k in range(48):
+    a = math.radians(k * 7.5)
+    beam(B, TIMBER if k % 2 else TIMBER_D, fc.pt(1.0 * math.cos(a), 1.0 * math.sin(a), 4.55), fc.pt((R + 0.5) * math.cos(a), (R + 0.5) * math.sin(a), 4.15), 0.05, 0.11)
+  vs = []
+  for k in range(48):
+    a = math.radians(k * 7.5 + 3.75)
+    vs.append(fc.pt(0.95 * math.cos(a), 0.95 * math.sin(a), 4.625)); vs.append(fc.pt((R + 0.62) * math.cos(a), (R + 0.62) * math.sin(a), 4.205))
+  B.add(ROOF_ETFE, vs, [(2 * k, 2 * k + 1, (2 * k + 3) % 96, (2 * k + 2) % 96) for k in range(48)], double=True)
+  B.sector(TIMBER_D, R + 0.38, R + 0.56, 0, 360, 4.06, 4.20, seg_deg=7.5, frame=fc)
+  B.sector(glow, R + 0.30, R + 0.38, 0, 360, 4.06, 4.10, seg_deg=7.5, frame=fc)
+  B.sector(DARK, 0.88, 1.06, 0, 360, 4.48, 4.66, seg_deg=15, frame=fc)
+  # festoon bulbs under the ring beam + pendant lamps
+  acc = Acc()
+  for k in range(30):
+    a = math.radians(12 * k + 6)
+    c = fc.pt((R + 0.2) * math.cos(a), (R + 0.2) * math.sin(a), 3.93)
+    B.add(LED_WARM, [(c[0] + 0.035 * dx, c[1] + 0.035 * dy, c[2] + 0.045 * dz) for (dx, dy, dz) in
+                     ((1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))],
+          [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 5), (2, 1, 5), (3, 2, 5), (0, 3, 5)])
+    B.tube(BLACK, (c[0], c[1], c[2] + 0.04), (c[0], c[1], 4.06), 0.008, n=4)
+  for k in range(6):
+    a = math.radians(60 * k)
+    c = fc.pt(2.05 * math.cos(a), 2.05 * math.sin(a), 3.05)
+    B.tube(BLACK, (c[0], c[1], c[2] + 0.2), (c[0], c[1], 4.40), 0.005, n=4)
+    B.lathe(DARK, c, [(0.0, 0.22), (0.035, 0.21), (0.05, 0.13), (0.19, 0.0), (0.18, 0.0), (0.04, 0.12), (0.0, 0.125)], n=14)
+    acc.blob(LED_WARM, (c[0], c[1], c[2] + 0.05), 0.05)
+  acc.flush(B)
+  # market stands in an arc on the outer half, open toward the Loop
+  for k, a_deg in enumerate((18, 54, 90, 126, 162)):
+    a = math.radians(a_deg)
+    market_stand(B, fc.sub(3.35 * math.cos(a), 3.35 * math.sin(a), a - math.pi / 2), label=_STAND_TXT[k])
+  # hero plinth under the rotating "today's harvest" display (turntable disc starts at z = 0.58)
+  B.lathe(CONCRETE, fc.pt(0, 0, 0.02), [(0.86, 0.0), (0.86, 0.07), (0.95, 0.09), (0.95, 0.47), (0.92, 0.50), (0.0, 0.50)], n=36)
+  B.sector(glow, 0.865, 0.94, 0, 360, 0.085, 0.095, seg_deg=10, frame=fc)
+  B.lathe(acc_m, fc.pt(0, 0, 0.52), [(0.0, 0.0), (0.98, 0.0), (1.0, 0.012), (1.0, 0.03), (0.98, 0.04), (0.0, 0.04)], n=36)
+  for k in range(24):
+    a = math.radians(15 * k)
+    B.box(TIMBER, (0.957 * math.cos(a), 0.957 * math.sin(a), 0.30), (0.014, 0.16, 0.34), frame=fc, yaw=a)
+  # sign hung from the ring beam facing the Loop
+  fsn = fc.sub(0, -R - 0.42)
+  cbox(B, SIGN_BG, (0, 0, 3.72), (5.4, 0.10, 0.62), frame=fsn, bev=0.012)
+  B.box(glow, (0, -0.052, 3.46), (5.1, 0.006, 0.02), frame=fsn)
+  B.text(SIGN_TXT, "TODAY'S HARVEST", fsn.sub(0, -0.055), 0.40, z=3.56)
+  for du in (-2.0, 2.0):
+    B.box(DARK, (du, 0.0, 4.07), (0.04, 0.04, 0.10), frame=fsn)
+  for du in (-2.6, 2.6):
+    cbox(B, DARK, (du, 0.02, 2.02), (0.08, 0.08, 4.04), frame=fsn, bev=0.008)
+    base_plate(B, fsn, du, 0.02, size=0.2, material=DARK)
+  # arrivals plinth where the Harvest Express conveyor ends (top stays at z = 0.75)
+  ex, ey = L.express_point(L.EXPRESS_LEN + 0.75)
+  fa = Frame(ex, ey, math.radians(L.EXPRESS_DIR_DEG) - math.pi / 2)        # +v = conveyor travel direction
+  B.box(DARK, (0, 0, 0.03), (1.40, 1.40, 0.06), frame=fa)
+  B.box(TIMBER_D, (0, 0, 0.39), (1.46, 1.46, 0.66), frame=fa)
+  for sg in (-1, 1):
+    for k in range(9):                                                      # vertical slat cladding
+      du = -0.68 + 0.17 * k
+      B.box(TIMBER, (du, sg * 0.737, 0.39), (0.13, 0.014, 0.64), frame=fa)
+      B.box(TIMBER, (sg * 0.737, du, 0.39), (0.014, 0.13, 0.64), frame=fa)
+    for s2 in (-1, 1):
+      B.box(DARK, (sg * 0.735, s2 * 0.735, 0.39), (0.05, 0.05, 0.66), frame=fa)
+  B.box(acc_m, (0, 0.0, 0.735), (1.56, 1.56, 0.03), frame=fa)
+  B.box(glow, (0, -0.752, 0.09), (1.3, 0.006, 0.02), frame=fa)
+  cbox(B, SIGN_BG, (0, 0.9, 1.75), (1.9, 0.06, 0.46), frame=fa, bev=0.008)
+  for sg in (-1, 1):
+    cbox(B, DARK, (sg * 0.9, 0.9, 0.98), (0.05, 0.05, 1.96), frame=fa, bev=0.006)
+    base_plate(B, fa, sg * 0.9, 0.9, size=0.16, material=DARK)
+  B.text(SIGN_TXT, "ARRIVALS", fa.sub(0, 0.865), 0.24, z=1.65)
+  B.text(glow, "FRESH FROM THE COLD DOCK", fa.sub(0, 0.865), 0.07, z=1.54)
+
+
+# ----------------------------------------------------------------------------
+# i ENTRANCE: relief map of the Loop + welcome wall + mission control deck
+# ----------------------------------------------------------------------------
+def build_zone_entrance(B: Builder) -> None:
+  B.group = "zone_entrance"
+  zn = L.ZONE_BY_KEY["entrance"]; fz = zframe(zn)
+  g_grow, g_care = zone_mat(L.ZONE_BY_KEY["grow"], "glow"), zone_mat(L.ZONE_BY_KEY["care"], "glow")
+  # ---- relief map table: the whole campus at 1:16 under a little glass dome ----
+  fm = fz.sub(-1.5, -2.2)
+  s = 1.0 / 16.0
+  B.lathe(CONCRETE, fm.pt(0, 0, 0), [(1.08, 0.0), (1.08, 0.06), (1.20, 0.09), (1.20, 0.80), (1.14, 0.86), (0.0, 0.86)], n=40)
+  B.sector(g_care, 1.09, 1.19, 0, 360, 0.062, 0.075, seg_deg=9, frame=fm)
+  B.lathe(DARK, fm.pt(0, 0, 0.86), [(0.0, 0.0), (1.56, 0.0), (1.62, 0.02), (1.62, 0.05), (0.0, 0.05)], n=48)
+  B.lathe(ALU, fm.pt(0, 0, 0.86), [(1.62, 0.015), (1.645, 0.02), (1.645, 0.07), (1.62, 0.075), (1.60, 0.07), (1.60, 0.05)], n=48)
+  f0 = Frame(fm.x, fm.y, 0.0, 0.91)
+  B.sector(mat("map_base", (0.86, 0.86, 0.83, 1), roughness=0.7, tex="concrete", tile=1.0), 0, L.DOME_BASE_R * s, 0, 360, 0, 0.004, seg_deg=6, frame=f0)
+  B.sector(SIGN_TXT, L.LOOP_R_IN * s, L.LOOP_R_OUT * s, 0, 360, 0, 0.012, seg_deg=6, frame=f0)
+  B.sector(DARK, L.DOME_BASE_R * s, L.DOME_BASE_R * s + 0.02, 0, 360, 0, 0.03, seg_deg=6, frame=f0)
+  cbox(B, mat("core_line", (0.10, 0.45, 0.32, 1)), (0, 0, 0.016), (2 * L.CORE_HALF_X * s, 2 * L.CORE_HALF_Y * s, 0.024), frame=f0, bev=0.004)
+  for z in L.ZONES:
+    B.sector(zone_mat(z), L.ZONE_R_IN * s, L.ZONE_R_OUT * s, z.theta - z.span / 2 + 0.6, z.theta + z.span / 2 - 0.6, 0, 0.02, seg_deg=4, frame=f0)
+    x, y = L.polar(L.ZONE_R_MID * s, z.theta)
+    B.text(DARK, z.number, Frame(fm.x + x, fm.y + y - 0.05, 0.0, 0.91), 0.16, upright=False, depth=0.006, z=0.02)
+  hx, hy = L.polar(L.ZONE_R_MID * s, 180.0)
+  red = mat("you_are_here", (0.95, 0.15, 0.15, 1), emission=0.7)
+  B.lathe(red, (fm.x + hx, fm.y + hy, 0.93), [(0.0, 0.0), (0.012, 0.05), (0.04, 0.10), (0.03, 0.135), (0.0, 0.145)], n=10)
+  rd, hd = L.DOME_BASE_R * s, 0.85
+  B.lathe(GLASS, (fm.x, fm.y, 0.94), [(rd * math.cos(t), hd * math.sin(t)) for t in np.linspace(0, math.pi / 2, 7)], n=32)
+  # ---- welcome wall ----
+  fw = fz.sub(1.9, -2.6)
+  cbox(B, DARK, (0, 0, 0.05), (2.76, 0.30, 0.10), frame=fw, bev=0.012)
+  cbox(B, SIGN_BG, (0, 0, 1.55), (2.6, 0.16, 2.9), frame=fw, bev=0.012)
+  for sg in (-1, 1):
+    cbox(B, ALU, (sg * 1.33, 0, 1.55), (0.06, 0.22, 2.94), frame=fw, bev=0.008)
+  B.box(g_grow, (0, 0, 3.012), (2.6, 0.12, 0.024), frame=fw)
+  for k in range(20):
+    B.box(TIMBER, (-1.2 + 2.4 * k / 19, -0.088, 0.56), (0.085, 0.022, 0.86), frame=fw)
+  B.box(g_grow, (0, -0.085, 2.2), (2.2, 0.01, 0.02), frame=fw)
+  B.text(SIGN_TXT, "ROBOFARM ONE", fw.sub(0, -0.081), 0.26, z=2.40)
+  B.text(SIGN_TXT, "THE INDOOR FARM OF THE FUTURE", fw.sub(0, -0.081), 0.095, z=2.02)
+  for i, line in enumerate(("SEED TO SHELF UNDER ONE DOME", "FOLLOW THE LOOP CLOCKWISE", "1 SEED  2 PROPAGATE  3 GROW  4 CARE", "5 HARVEST  6 PACK  7 STORE  8 HARVEST HALL")):
+    B.text(SIGN_TXT if i < 2 else g_grow, line, fw.sub(0, -0.081), 0.075, z=1.74 - i * 0.2)
+  # ---- mission control: raised deck, glass balustrade, console arc, video wall ----
+  fmc = fz.sub(0.0, 2.6)
+  B.lathe(DARK, fmc.pt(0, 0, 0), [(2.24, 0.0), (2.24, 0.04), (2.30, 0.06), (2.30, 0.28), (2.28, 0.30), (0.0, 0.30)], n=48)
+  B.sector(g_care, 2.25, 2.33, 0, 360, 0.045, 0.058, seg_deg=7.5, frame=fmc)
+  B.sector(RUBBER, 0.0, 2.1, 0, 360, 0.30, 0.304, seg_deg=7.5, frame=fmc)
+  B.sector(ALU, 2.1, 2.14, 0, 360, 0.30, 0.306, seg_deg=7.5, frame=fmc)
+  cbox(B, DARK, (0, -2.42, 0.075), (1.5, 0.45, 0.15), frame=fmc, bev=0.012)
+  B.box(TREAD, (0, -2.42, 0.152), (1.44, 0.40, 0.006), frame=fmc)
+  for (a0, a1) in ((196, 252), (288, 344)):
+    B.sector(GLASS, 2.195, 2.205, a0 + 1, a1 - 1, 0.40, 1.28, seg_deg=7, frame=fmc)
+    B.sector(ALU, 2.17, 2.23, a0, a1, 1.30, 1.34, seg_deg=7, frame=fmc)
+    for a in np.linspace(a0, a1, 5):
+      ar = math.radians(a)
+      B.cyl(ALU, (2.2 * math.cos(ar), 2.2 * math.sin(ar), 0.30), 0.022, 1.0, n=8, frame=fmc)
+  # console arc facing the video wall (+v)
+  B.sector(WHITE, 1.22, 1.80, 38, 142, 1.02, 1.06, seg_deg=6.5, frame=fmc)
+  B.sector(DARK, 1.76, 1.79, 38, 142, 0.30, 1.02, seg_deg=6.5, frame=fmc)
+  B.sector(g_care, 1.79, 1.795, 40, 140, 0.36, 0.38, seg_deg=6.5, frame=fmc)
+  for a in (38.5, 64, 90, 116, 141.5):
+    ar = math.radians(a)
+    B.box(DARK, (1.50 * math.cos(ar), 1.50 * math.sin(ar), 0.66), (0.5, 0.03, 0.72), frame=fmc, yaw=ar)
+  charts = ((0.05, 0.11, 0.08, 0.14, 0.10), (0.12, 0.07, 0.10, 0.05, 0.09), (0.06, 0.09, 0.13, 0.11, 0.15))
+  for k, a in enumerate((52, 71, 90, 109, 128)):
+    ar = math.radians(a)
+    fs = fmc.sub(1.62 * math.cos(ar), 1.62 * math.sin(ar), ar - math.pi / 2, 0.30)
+    B.cyl(DARK, (0, 0.03, 0.76), 0.09, 0.012, n=12, frame=fs)
+    B.box(DARK, (0, 0.03, 0.86), (0.04, 0.02, 0.2), frame=fs)
+    cbox(B, DARK, (0, 0, 1.08), (0.54, 0.03, 0.33), frame=fs, bev=0.006)
+    B.box(SCREEN, (0, -0.016, 1.08), (0.50, 0.004, 0.29), frame=fs)
+    um = (UI_C, UI_G, UI_A)[k % 3]
+    ui_bars(B, fs, -0.22, 0.97, 0.2, charts[k % 3], um, v=-0.02)
+    for j in range(3):
+      B.box((UI_G, UI_C, UI_A)[(j + k) % 3], (0.12, -0.02, 1.16 - 0.06 * j), (0.18 - 0.04 * j, 0.004, 0.018), frame=fs)
+    ui_line(B, fs, [(0.02, 0.99), (0.08, 1.02), (0.14, 1.00), (0.22, 1.05)], UI_C if um != UI_C else UI_G, t=0.008, v=-0.02)
+    cbox(B, DARK, (0, -0.30, 0.772), (0.38, 0.13, 0.016), frame=fs, bev=0.004)            # keyboard
+    B.box(GREY, (0, -0.30, 0.781), (0.34, 0.10, 0.003), frame=fs)
+  for a in (64, 90, 116):                                                                 # operator chairs
+    ar = math.radians(a)
+    fch = fmc.sub(0.80 * math.cos(ar), 0.80 * math.sin(ar), ar - math.pi / 2, 0.304)
+    for j in range(5):
+      aj = 2 * math.pi * j / 5
+      B.box(DARK, (0.13 * math.cos(aj), 0.13 * math.sin(aj), 0.035), (0.26, 0.035, 0.025), frame=fch, yaw=aj)
+    B.cyl(ALU, (0, 0, 0.04), 0.022, 0.40, n=8, frame=fch)
+    cbox(B, RUBBER, (0, 0, 0.47), (0.46, 0.44, 0.07), frame=fch, bev=0.02)
+    cbox(B, RUBBER, (0, -0.21, 0.80), (0.42, 0.06, 0.46), frame=fch, bev=0.02)
+    B.box(DARK, (0, -0.225, 0.54), (0.06, 0.02, 0.14), frame=fch)
+  # video wall
+  fv = fmc.sub(0, 2.0)
+  for sg in (-1, 1):
+    cbox(B, DARK, (sg * 2.0, 0.02, 1.75), (0.10, 0.10, 3.5), frame=fv, bev=0.01)
+    base_plate(B, fv, sg * 2.0, 0.02, size=0.24, material=DARK)
+  cbox(B, DARK, (0, 0.02, 2.3), (3.92, 0.10, 1.62), frame=fv, bev=0.012)
+  cbox(B, SIGN_BG, (0, 0.02, 3.26), (3.92, 0.08, 0.30), frame=fv, bev=0.008)
+  B.text(SIGN_TXT, "MISSION CONTROL", fv.sub(0, -0.022), 0.2, z=3.17)
+  B.box(g_care, (0, -0.032, 3.115), (3.9, 0.006, 0.014), frame=fv)
+  for k in range(3):
+    fs = fv.sub(-1.28 + k * 1.28, -0.034)
+    B.box(SCREEN, (0, 0, 2.3), (1.24, 0.006, 1.5), frame=fs)
+    B.box((UI_G, UI_C, UI_A)[k], (0, -0.004, 3.0), (1.1, 0.004, 0.012), frame=fs)
+  fs = fv.sub(-1.28, -0.034)
+  B.text(UI_G, "YIELD TODAY", fs.sub(-0.52, -0.004), 0.085, depth=0.003, align="LEFT", z=2.86)
+  ui_bars(B, fs, -0.52, 1.68, 1.04, (0.42, 0.66, 0.5, 0.84, 0.72, 0.95, 0.6, 0.78), UI_G)
+  ui_line(B, fs, [(-0.52, 2.2), (-0.3, 2.42), (-0.05, 2.36), (0.2, 2.62), (0.52, 2.72)], UI_A, t=0.016, v=-0.008)
+  B.box(UI_G, (0, -0.004, 1.66), (1.08, 0.004, 0.008), frame=fs)
+  fs = fv.sub(0, -0.034)
+  B.text(UI_C, "ROBOFARM ONE", fs.sub(0, -0.004), 0.12, depth=0.003, z=2.80)
+  B.text(SIGN_TXT, "12 ROBOTS ONLINE", fs.sub(0, -0.004), 0.07, depth=0.003, z=2.64)
+  for j, z in enumerate(L.ZONES):                                                         # one status tile per zone
+    cu_, cz_ = -0.42 + 0.28 * (j % 4), 2.36 - 0.26 * (j // 4)
+    B.box(zone_mat(z, "glow"), (cu_, -0.004, cz_), (0.24, 0.004, 0.2), frame=fs)
+    B.text(DARK, z.number, fs.sub(cu_, -0.007), 0.11, depth=0.003, z=cz_ - 0.05)
+  fs = fv.sub(1.28, -0.034)
+  B.text(UI_A, "CLIMATE", fs.sub(-0.52, -0.004), 0.085, depth=0.003, align="LEFT", z=2.86)
+  for j, (lab, frac, m) in enumerate((("TEMP 22 C", 0.62, UI_A), ("RH 68", 0.68, UI_C), ("CO2 900", 0.8, UI_G), ("EC 1.8", 0.45, UI_C), ("PH 5.9", 0.55, UI_G))):
+    zz = 2.62 - 0.2 * j
+    B.text(SIGN_TXT, lab, fs.sub(-0.52, -0.004), 0.055, depth=0.003, align="LEFT", z=zz)
+    B.box(DARK, (0.22, -0.004, zz + 0.025), (0.6, 0.003, 0.05), frame=fs)
+    B.box(m, (-0.08 + 0.3 * frac, -0.006, zz + 0.025), (0.6 * frac, 0.004, 0.036), frame=fs)
+  ui_line(B, fs, [(-0.52, 1.72), (-0.34, 1.80), (-0.16, 1.74), (0.04, 1.62 + 0.24), (0.26, 1.78), (0.52, 1.9)], UI_C, t=0.014, v=-0.008)
+
+
 STEPS = [("zone_grow", build_zone_grow), ("zone_care", build_zone_care), ("zone_seed", build_zone_seed),
          ("zone_propagate", build_zone_propagate), ("zone_reset", build_zone_reset), ("zone_harvest", build_zone_harvest),
          ("zone_pack", build_zone_pack), ("zone_store", build_zone_store), ("zone_hall", build_zone_hall),
