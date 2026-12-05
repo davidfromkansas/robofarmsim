@@ -2421,8 +2421,7 @@ def _add_core_dressing(spec: mujoco.MjSpec) -> int:
   Built by blender/build_core_pack.py -> assets/packs/core. Each prop instance in the manifest names
   the primitive it has to line up with ("check"); if that primitive moved or changed size (or the
   pack is missing) the instance is skipped and the plain primitives stay. Only visual-only
-  primitives (contype == conaffinity == 0) are ever replaced; colliding geoms are left untouched
-  apart from bench tops getting a neutral worktop texture under their existing rgba tint.
+  primitives (contype == conaffinity == 0) are ever replaced; colliding geoms are never touched.
   Everything added is contype=0, conaffinity=0, group=2, mass=0 and neutral in colour (vision.py).
   """
   import campus as _campus
@@ -2449,16 +2448,6 @@ def _add_core_dressing(spec: mujoco.MjSpec) -> int:
     n = len(c["size"])
     return bool(np.allclose(g.pos, c["pos"], atol=1e-3) and np.allclose(list(g.size)[:n], c["size"], atol=1e-3))
 
-  top_mat = None
-  if _campus._ensure_texture(spec, "core_phenolic", "albedo") is not None:
-    R = mujoco.mjtTextureRole
-    pm = spec.add_material(name="core_worktop_mat", rgba=[1.0, 1.0, 1.0, 1.0], texuniform=True, texrepeat=[1.6, 1.6])
-    for role, slot in (("albedo", R.mjTEXROLE_RGB), ("normal", R.mjTEXROLE_NORMAL), ("rough", R.mjTEXROLE_ROUGHNESS)):
-      t = _campus._ensure_texture(spec, "core_phenolic", role)
-      if t is not None:
-        pm.textures[slot] = t
-    top_mat = "core_worktop_mat"
-
   # Accepted instances are merged per material into world-space meshes (one draw call each), cached
   # next to the static batches. They are named cp_* so the static batcher leaves them alone.
   parts: dict[str, list[tuple[str, list[float], float]]] = {}
@@ -2473,8 +2462,6 @@ def _add_core_dressing(spec: mujoco.MjSpec) -> int:
           del geoms[gname]
       for me in meshes:
         parts.setdefault(me["material"], []).append((me["obj"], ins["pos"], ins["yaw"]))
-      if top_mat and ins.get("retop") in geoms:
-        geoms[ins["retop"]].material = top_mat   # geom rgba still tints it
   pack_meshes = {f"{me['name']}_mesh" for me in man["meshes"]}
   for ms in list(spec.meshes):
     if ms.name in pack_meshes:

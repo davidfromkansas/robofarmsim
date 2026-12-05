@@ -697,8 +697,8 @@
    "obj": "core_cold_portal__cp_core_dark.obj",
    "material": "cp_core_dark",
    "group": "core_cold_portal",
-   "verts": 192,
-   "faces": 132
+   "verts": 128,
+   "faces": 88
   },
   {
    "name": "core_cold_portal__cp_core_galv",
@@ -713,8 +713,8 @@
    "obj": "core_cold_portal__cp_core_stainless.obj",
    "material": "cp_core_stainless",
    "group": "core_cold_portal",
-   "verts": 912,
-   "faces": 576
+   "verts": 848,
+   "faces": 532
   },
   {
    "name": "core_conv_harvest_belt__cp_core_alu_dark",
@@ -1255,8 +1255,7 @@
        0.36,
        0.02
       ]
-     },
-     "retop": "prop_bench_top"
+     }
     }
    ]
   },
@@ -1285,8 +1284,7 @@
        0.15,
        0.02
       ]
-     },
-     "retop": "prop_return_stand_top"
+     }
     }
    ]
   },
@@ -1315,8 +1313,7 @@
        0.42,
        0.02
       ]
-     },
-     "retop": "nft_table_top"
+     }
     }
    ]
   },
@@ -1345,8 +1342,7 @@
        0.14,
        0.02
       ]
-     },
-     "retop": "nft_spent_stand_top"
+     }
     }
    ]
   },
@@ -1375,8 +1371,7 @@
        0.32,
        0.02
       ]
-     },
-     "retop": "care_bench_top"
+     }
     }
    ]
   },
@@ -1405,8 +1400,7 @@
        0.31,
        0.02
       ]
-     },
-     "retop": "wash_infeed_bench_top"
+     }
     }
    ]
   },
@@ -1435,8 +1429,7 @@
        0.21,
        0.02
       ]
-     },
-     "retop": "wash_outfeed_stand_top"
+     }
     }
    ]
   },
@@ -1465,8 +1458,7 @@
        0.22,
        0.02
       ]
-     },
-     "retop": "harvest_bench_top"
+     }
     }
    ]
   },
@@ -1495,8 +1487,7 @@
        0.31,
        0.02
       ]
-     },
-     "retop": "packing_bench_top"
+     }
     }
    ]
   },
@@ -1525,8 +1516,7 @@
        0.22,
        0.02
       ]
-     },
-     "retop": "crate_pickup_table_top"
+     }
     }
    ]
   },
@@ -1555,8 +1545,7 @@
        0.4,
        0.02
       ]
-     },
-     "retop": "cold_dock_table_top"
+     }
     }
    ]
   },
@@ -1911,29 +1900,6 @@
    "instances": [
     {
      "pos": [
-      0.4,
-      1.66,
-      0.78
-     ],
-     "yaw": 0.0,
-     "drop": [],
-     "drop_prefix": [],
-     "check": {
-      "geom": "care_compost_chute_floor",
-      "pos": [
-       0.4,
-       1.66,
-       0.784
-      ],
-      "size": [
-       0.088,
-       0.078,
-       0.004
-      ]
-     }
-    },
-    {
-     "pos": [
       1.94,
       -1.8,
       0.78
@@ -2179,5 +2145,5 @@
    ]
   }
  },
- "build_id": "f9cdfb"
+ "build_id": "487912"
 }

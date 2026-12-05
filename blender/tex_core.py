@@ -1,6 +1,6 @@
 """Texture sets for the robotics-core furniture (benches, conveyors, pedestals, enclosures).
 
-All five sets are neutral (r == g == b) and near-white so a material's rgba tints them; the
+All four sets are neutral (r == g == b) and near-white so a material's rgba tints them; the
 station vision masks in vision.py key on hue, so nothing here may carry colour.
 """
 import numpy as np
@@ -45,14 +45,6 @@ def build() -> list[str]:
   alb = 0.86 + 0.09 * die + 0.06 * (bloom - 0.5) + 0.10 * rub
   T.save_set("core_alu", _grey(alb), die, 0.48 + 0.14 * bloom - 0.2 * rub, 0.9)
 
-  # -- phenolic / epoxy resin worktop: fine dense speckle, faint wipe haze and hairline scratches
-  # (kept within a few percent of white so tinted bench tops keep their brightness for the cameras)
-  speck = T.fbm(N, 731, 0.2, lo=60, hi=220)
-  haze = T.fbm(N, 732, 2.6)
-  hair = np.clip(T.streaks(N, 733, 0, 36.0) * 3.0 - 2.35, 0, 1) + np.clip(T.streaks(N, 734, 1, 36.0) * 3.0 - 2.4, 0, 1)
-  alb = 0.988 + 0.022 * (speck - 0.5) + 0.012 * (haze - 0.5) - 0.02 * hair
-  T.save_set("core_phenolic", _grey(alb), 0.5 + 0.15 * (speck - 0.5) - 0.3 * hair, 0.34 + 0.12 * haze + 0.25 * hair, 0.6)
-
   # -- perforated sheet (under-shelves, cable trays, guards): staggered round holes, 16 x 16 per tile
   k = 16
   row = np.floor(v * k)
@@ -64,4 +56,4 @@ def build() -> list[str]:
   sp = T.streaks(N, 742, 0, 40.0)
   alb = (0.90 + 0.06 * sp + 0.05 * (wear - 0.5)) * (1 - 0.86 * hole)
   T.save_set("core_perf", _grey(alb), 0.6 * (1 - hole) + 0.1 * sp, 0.4 + 0.2 * wear + 0.4 * hole, 2.0)
-  return ["core_stainless", "core_powdercoat", "core_alu", "core_phenolic", "core_perf"]
+  return ["core_stainless", "core_powdercoat", "core_alu", "core_perf"]

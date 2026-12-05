@@ -177,12 +177,10 @@ def prop(group: str, **kw) -> None:
   PROPS[group] = kw
 
 
-def inst(pos, yaw=0.0, check=None, drop=(), drop_prefix=(), retop=None) -> dict:
+def inst(pos, yaw=0.0, check=None, drop=(), drop_prefix=()) -> dict:
   d = {"pos": [round(float(x), 4) for x in pos], "yaw": round(float(yaw), 5), "drop": list(drop), "drop_prefix": list(drop_prefix)}
   if check:
     d["check"] = check
-  if retop:
-    d["retop"] = retop
   return d
 
 
@@ -295,7 +293,7 @@ def bench(name, center, size, shelf=True, tray=False, ctrl=None, cabs=(), rot=Fa
   if rot:
     rot180(g)
   prop(g, instances=[inst((center[0], center[1], 0), 0.0, chk(f"{name}_top", (center[0], center[1], T - 0.02), (hx, hy, 0.02)),
-                          drop_prefix=[f"{name}_leg_"], retop=f"{name}_top")])
+                          drop_prefix=[f"{name}_leg_"])])
 
 
 # ---------------------------------------------------------------------------- roller conveyor frame
@@ -564,14 +562,14 @@ def portal_trim() -> None:
       for z in (0.92, 1.24):
         rod(SS, (sx * 0.026, sy * 0.075, z), (xh, sy * 0.075, z), 0.007, 8)
   cbox(SS, (0, 0, 0.004), (0.36, 1.22, 0.008), 0.003)                                # threshold
-  for sy in (-1, 1):
+  for sy in (-1,):   # south pillar only: the north pillar's aisle face is already at Y = -0.87, nothing may stick out further
     cbox(SS, (0, sy * 0.70, 0.07), (0.288, 0.168, 0.14), 0.004)                      # pillar skirts
     cbox(DARK, (0, sy * 0.70, 1.933), (0.286, 0.166, 0.014), 0.002)                  # shadow reveal under the header
   cbox(DARK, (0.146, -0.70, 1.26), (0.014, 0.075, 0.12), 0.003)                      # access keypad
   box(BLUE, (0.154, -0.70, 1.285), (0.002, 0.052, 0.036))
   for k in range(6):
     box(GALV, (0.154, -0.716 + 0.016 * (k % 3), 1.245 - 0.016 * (k // 3)), (0.003, 0.01, 0.01))
-  bar(SS, (0.163, -0.77, 1.944), (0.163, 0.77, 1.944), 0.01, 0.012, 0.002)           # drip edge
+  bar(SS, (0.163, -0.77, 1.944), (0.163, 0.76, 1.944), 0.01, 0.012, 0.002)           # drip edge
   for z in (2.04, 2.12):
     bar(ALU, (0.168, -0.68, z), (0.168, 0.68, z), 0.018, 0.012, 0.002)               # light-strip bezel
   prop(g, instances=[inst((-4.06, -1.65, 0), 0.0, chk("cold_room_glass_door", (-4.06, -1.65, 1.02), (0.025, 0.62, 0.96)))])
@@ -653,7 +651,7 @@ def build_all() -> None:
   ])
 
   bin_trim("12x11", 0.12, 0.11, 0.07, [("prop_reject_bin", (-2.95, 1.46))])
-  bin_trim("16x14", 0.16, 0.14, 0.09, [("care_compost_chute", (0.40, 1.66)), ("yam_qc_compost_chute", (1.94, -1.80))])
+  bin_trim("16x14", 0.16, 0.14, 0.09, [("yam_qc_compost_chute", (1.94, -1.80))])   # not the care chute: it sits right behind a vine leaf in the care head camera
   bin_trim("12x12", 0.12, 0.12, 0.075, [("wash_waste_chute", (2.26, 1.54))])
 
   trellis("care", 0.75, 1.88, (0.24, 1.26), 0.54, 0.50, back=-1)
