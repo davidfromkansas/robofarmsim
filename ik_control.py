@@ -106,6 +106,7 @@ class MultiRobotIKSolver:
       ori_weight: float = 0.12,
       damping: float = 0.018,
       posture_weight: float = 0.0004,
+      finger_dir_world: np.ndarray | None = None,
   ) -> tuple[np.ndarray, float]:
     """Solves arm IK using live_data context without mutating live_data."""
     sd = self._scratch
@@ -123,6 +124,23 @@ class MultiRobotIKSolver:
       nrm = float(np.linalg.norm(a_des))
       if nrm > 1e-6:
         a_des = a_des / nrm
+
+    # Optional second constraint: line the jaw-opening axis up with a world direction (sign-free),
+    # e.g. so both fingertips of a parallel gripper push squarely on a tray wall.
+    b_des = None
+    fingers = None
+    if finger_dir_world is not None and a_des is not None:
+      try:
+        fingers = (self.model.body(f"{arm.name}_left_finger").id, self.model.body(f"{arm.name}_right_finger").id)
+        b_des = np.asarray(finger_dir_world, dtype=np.float64)[:3]
+        b_des = b_des / max(float(np.linalg.norm(b_des)), 1e-9)
+      except KeyError:
+        fingers = None
+
+    def _finger_axis() -> np.ndarray:
+      v = sd.xpos[fingers[1]] - sd.xpos[fingers[0]]
+      v = v / max(float(np.linalg.norm(v)), 1e-9)
+      return v if float(np.dot(v, b_des)) >= 0.0 else -v
 
     n = len(arm.dof_idx)
     eye_n = np.eye(n, dtype=np.float64)
@@ -146,7 +164,9 @@ class MultiRobotIKSolver:
           if a_des is None:
             return qc, pos_err
           a_cur = sd.site_xmat[arm.site_id].reshape(3, 3) @ arm.approach_axis_local
-          if float(np.dot(a_cur, a_des)) > 0.96:
+          if float(np.dot(a_cur, a_des)) > 0.96 and (
+              fingers is None or float(np.dot(_finger_axis(), b_des)) > 0.985
+          ):
             return qc, pos_err
 
         self._jacp[:] = 0.0
@@ -159,6 +179,8 @@ class MultiRobotIKSolver:
           Jr = self._jacr[:, arm.dof_idx]
           a_cur = sd.site_xmat[arm.site_id].reshape(3, 3) @ arm.approach_axis_local
           er = _rotation_error_axis(a_cur, a_des)
+          if fingers is not None:
+            er = er + _rotation_error_axis(_finger_axis(), b_des)
           J = np.vstack([Jp, ori_weight * Jr])
           err = np.concatenate([ep, ori_weight * er])
         else:

@@ -39,6 +39,8 @@ class WaypointStep:
   speed_scale: float = 1.0
   force_limit_n: float | None = None  # Stop closing gripper at this force (N)
   tracked_item: str | None = None
+  finger_dir: tuple[float, float, float] | None = None  # world axis for the jaw-opening direction
+  tol: float = 0.045  # joint-space arrival tolerance (rad); tighten where height matters
   tag: str = ""
 
 
@@ -93,6 +95,7 @@ class ArmSequencer:
             data,
             self.active.target,
             approach_dir_world=self.active.approach,
+            finger_dir_world=self.active.finger_dir,
         )
       elif self.active.kind == "q" and self.active.target is not None:
         self._q_goal = np.asarray(self.active.target, dtype=np.float64).copy()
@@ -110,7 +113,7 @@ class ArmSequencer:
         self._grip_cur = st.grip_frac
         self.arm.set_gripper(data, self._grip_cur)
       timeout = st.duration_s if st.duration_s > 0 else 2.2
-      if err < 0.045 or self._elapsed >= timeout:
+      if err < st.tol or self._elapsed >= timeout:
         done = True
 
     elif st.kind == "grip":
@@ -602,12 +605,15 @@ class FarmController:
       else:
         # All defective plugs culled! Physically push verified tray onto spinning transfer_belt!
         self._prop_qc_phase = "PUSHING_TRAY"
+        # Push with the jaw open and square to the tray: two fingertips 8 cm apart on the trailing
+        # wall keep the tray straight. A single closed-finger contact let it yaw and wedge on a guide.
+        fd = (0.0, 1.0, 0.0)
         push_steps = [
-            WaypointStep("ik", np.array([-3.32, TRANSFER_Y, BENCH_Z + 0.11]), (0, 0, -1), grip_frac=0.95, tag="PUSH_APPROACH"),
-            WaypointStep("ik", np.array([-3.32, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, duration_s=1.2, tag="PUSH_ENGAGE"),
-            WaypointStep("ik", np.array([-3.12, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.4, tag="PUSH_STROKE_1"),
-            WaypointStep("ik", np.array([-2.94, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.4, tag="PUSH_ONTO_BELT"),
-            WaypointStep("ik", np.array([-2.94, TRANSFER_Y, BENCH_Z + 0.12]), (0, 0, -1), grip_frac=0.0, tag="PUSH_RETRACT"),
+            WaypointStep("ik", np.array([-3.37, TRANSFER_Y, BENCH_Z + 0.11]), (0, 0, -1), grip_frac=0.0, finger_dir=fd, tag="PUSH_APPROACH"),
+            WaypointStep("ik", np.array([-3.37, TRANSFER_Y, BENCH_Z + 0.010]), (0, 0, -1), grip_frac=0.0, finger_dir=fd, duration_s=1.2, tol=0.008, tag="PUSH_ENGAGE"),
+            WaypointStep("ik", np.array([-3.12, TRANSFER_Y, BENCH_Z + 0.014]), (0, 0, -1), grip_frac=0.0, finger_dir=fd, speed_scale=0.65, duration_s=1.4, tag="PUSH_STROKE_1"),
+            WaypointStep("ik", np.array([-2.94, TRANSFER_Y, BENCH_Z + 0.014]), (0, 0, -1), grip_frac=0.0, finger_dir=fd, speed_scale=0.65, duration_s=1.4, tag="PUSH_ONTO_BELT"),
+            WaypointStep("ik", np.array([-2.94, TRANSFER_Y, BENCH_Z + 0.12]), (0, 0, -1), grip_frac=0.0, finger_dir=fd, tag="PUSH_RETRACT"),
             WaypointStep("q", self.park_q["so101_qc"], grip_frac=0.0, tag="QC_VERIFIED"),
         ]
         s_qc.enqueue(push_steps, "PUSHING_TRAY")
