@@ -277,7 +277,7 @@ def _rack_labels(B: Builder, rng) -> None:
           B.box(INK, (u + x + w / 2, v_end - 0.003, z + 0.006), (w, 0.002, 0.034), frame=f)
           x += w + rng.choice((0.003, 0.005))
         B.box(INK, (u + 0.048, v_end - 0.003, z), (0.03, 0.002, 0.03), frame=f)
-    B.box(YELLOW, (ru, v_end, L.RACK_HEIGHT - 0.10), (0.30, 0.006, 0.16), frame=f)
+    B.box(LABEL, (ru, v_end, L.RACK_HEIGHT - 0.10), (0.30, 0.006, 0.16), frame=f)
     B.text(INK, f"BAY {ri + 1:02d}", f.sub(ru, v_end - 0.006, math.pi, 0.0), 0.085, z=L.RACK_HEIGHT - 0.14)
 
 

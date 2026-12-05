@@ -71,6 +71,11 @@ Assets that are not in `codepawl/simready-glb` (partner USD packages) go through
 2. Or open `blender/robofarm_one.blend`, edit by hand, and run `python blender/build_campus.py --from-blend` to re-export `assets/campus/`.
 3. Flat lettering and edge-split normals keep the model small. Check the size of the compiled model after big changes.
 
+### Wear, Dirt and Real-World Scans
+- `blender/tex_wear.py` builds worn versions of the shared texture sets; `bl_core.TEX_WEAR` swaps them in for every material built on the clean sets (`ROBOFARM_NO_WEAR=1` when building keeps the clean look). `blender/bl_wear.py` adds floor decals (tyre tracks, stains, wet patches, dust) and working-farm clutter (fire points, hose reels, cleaning stations, wrapped pallets, conduit, rack labels). Decals are thin translucent slabs at `z = 0.017`; keep new floor markings below that.
+- The Care station camera looks north through its trellis and already picks up tan and yellow background objects as small false "flower" blobs. Keep anything yellow, orange or tan out of the Grow and Propagate zones' core-facing side, and re-run `verify_stations.py` after changing textures or props there.
+- `python -I tools/import_scan.py <scan> --name <n> --height <m>` converts a photogrammetry scan into `assets/packs/scan_<n>/` (cleaned, decimated, baked albedo/normal/roughness atlas). Add a row to `campus.SCAN_PROPS` to place it. `docs/scan_shortlist.md` lists scans worth getting.
+
 ### Modifying Lighting or Produce Textures
 Whenever lighting or fruit textures change, run a quick vision sanity check across all 6 stations (`scan_prop_qc`, `scan_nft_table`, `scan_crop_care`, `scan_selective_harvest`, `scan_conveyor_zone`, `scan_wash_bay` in `vision.py`) and confirm `verify_stations.py` passes with zero NaNs and `RTF >= 1.5x`.
 
