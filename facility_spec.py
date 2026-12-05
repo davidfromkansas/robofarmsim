@@ -3492,6 +3492,12 @@ def build_farm_spec(
   _attach_ur5e_with_robotiq(spec, "yam_qc_", [1.68, -2.08, 0.72], math.pi / 2.0)
   _attach_ur5e_with_robotiq(spec, "yam_pack_", [0.55, -2.08, 0.72], math.pi / 2.0)
   _attach_ur5e_with_robotiq(spec, "yam_pallet_", [-0.36, -2.08, 0.72], math.pi / 2.0)
+  # The UR5e bases are sunk 6 cm into the packing bench, so each shoulder collision capsule sat
+  # permanently inside the bench top. The solver answered that unresolvable overlap with an
+  # effectively infinite contact force whose friction could seize the shoulder-pan joint (the
+  # palletizer never swung to the clamshells). The mount is not a real contact: exclude it.
+  for _p in ("yam_qc_", "yam_pack_", "yam_pallet_"):
+    spec.add_exclude(bodyname1="world", bodyname2=f"{_p}shoulder_link")
   # 12a: Wash & Turnaround Bay (1x Franka Emika Panda)
   _attach_panda(spec, "so101_wash_", [2.48, 2.28, 0.64], -math.pi / 2.0)
   # 12b-12c: Autonomous Aisle Logistics (2x Unitree G1 Humanoids)
