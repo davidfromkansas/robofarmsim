@@ -11,6 +11,7 @@ import os
 import pathlib
 
 import messages as user_messages
+import scene_tree
 from mujoco.studio import messages
 from mujoco.studio import plugin
 from mujoco.studio.app import plugins as app_plugins
@@ -66,6 +67,7 @@ class ViewerPlugin(plugin.ViewerPlugin):
   _tex_secondary: int = 0
   _prim_wh: tuple[int, int] = (0, 0)
   _sec_wh: tuple[int, int] = (0, 0)
+  _scene_tree: scene_tree.SceneTreePanel | None = None
 
   @messages.handler
   def on_telemetry(self, snap: user_messages.FarmTelemetry) -> None:
@@ -332,9 +334,15 @@ class ViewerPlugin(plugin.ViewerPlugin):
   @messages.handler
   def on_build_gui(self, event: messages.BuildGuiEvent) -> None:
     del event
+    # Left-side Scene Tree: browsable asset tree of everything in the scene.
+    if self._scene_tree is None:
+      self._scene_tree = scene_tree.SceneTreePanel()
+    self._scene_tree.draw(imgui, self.viewer)
     if not self.window_open:
       return
     imgui.SetNextWindowSize((490, 760), imgui.Cond.FirstUseEver)
+    # Open beside (not on top of) the left-side Scene Tree pane.
+    imgui.SetNextWindowPos((scene_tree.SceneTreePanel.PANE_WIDTH + 24, 60), imgui.Cond.FirstUseEver)
     expanded, self.window_open = imgui.Begin(
         "CEA Vertical Farm Control Center###CEAFarmControlCenter",
         self.window_open,
@@ -357,6 +365,11 @@ class ViewerPlugin(plugin.ViewerPlugin):
           self._send_config(rebuild=False)
         imgui.SetItemTooltip("Pause or resume the 12-robot controllers.\nTip: press Spacebar in the 3D viewport to pause/play physics.")
         imgui.EndTable()
+      if self._scene_tree is not None:
+        _, self._scene_tree.open = imgui.Checkbox(
+            "Show Scene Tree panel###ShowSceneTreeChk", self._scene_tree.open
+        )
+        imgui.SetItemTooltip("Left-side tree of every robot, item, prop, camera\nand asset in the scene.")
       imgui.Separator()
 
       self._build_camera_feeds_gui()

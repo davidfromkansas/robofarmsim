@@ -27,6 +27,7 @@ Every seed plug, seedling, lettuce head, vine fruit, hinged PET clamshell lid, a
 - **65 Integrated NVIDIA SimReady 3D Assets:**
   - Downloaded and 60-FPS optimized from `nvidia/simready-assets` / `codepawl/simready-glb` via [`import_simready_assets.py`](import_simready_assets.py), spanning 16 real crops (tomatoes, strawberries, oranges, lemons, bok choy, bell peppers, cucumbers, broccoli, mushrooms, dragonfruit, eggplants, banana bunches, grapes, zucchini, avocados), IBC nutrient tanks, drainage pump skids, chillers, high-bay cold racking, forklift, pallet jack, safety guarding, command consoles, and dynamic vented shipping crates.
 - **Interactive MuJoCo Studio Control Center (`viewer_plugin.py` + `sim_plugin.py`):**
+  - **Scene Tree** (left panel, next to Studio's *Options* tab): a searchable tree of everything in the scene, grouped into Robots, Produce/Trays/Crates, Conveyors, Vines, SimReady Props, Scenery, Cameras, Lights, Actuators, Sensors and Assets (meshes, materials, textures). Click an item to highlight it and see live details; double-click (or *Focus camera*) to fly the view to it; *Look through* any station camera. Double-clicking a body in the 3D view selects it in the tree.
   - Dual live station camera feeds (`16` selectable cameras), live yield vs. reject/bruise ImPlot curves, conveyor speed & bruise-limit sliders, physical perturbation triggers (*Spawn Bruised Batch*, *Trigger Tray Turnaround*, *Airflow Vine Jolt*), in-place episode reset (*Start Fresh Cycle*), and live 12-robot status telemetry.
 
 ---
@@ -90,6 +91,7 @@ python render_showcase.py
 ├── vision.py                    # Offscreen MuJoCo RGB pinhole camera perception with timestamp caching
 ├── sim_plugin.py                # MuJoCo Studio SimPlugin (PreStep/PostStep, in-place auto-loop, staggered camera stream)
 ├── viewer_plugin.py             # MuJoCo Studio Dear ImGui + ImPlot Control Center dashboard
+├── scene_tree.py                # Left-side Scene Tree panel (searchable asset tree of the compiled model)
 ├── messages.py                  # Frozen dataclasses for Sim <-> Viewer snapshot/event IPC
 ├── generate_botanical_assets.py # Procedural 3D geodesic dome, 3D Gerstner water, plants, flowers & PBR maps
 ├── import_simready_assets.py    # Parallel downloader, gltf-transform simplifier & Z-up converter for 65 SimReady assets
