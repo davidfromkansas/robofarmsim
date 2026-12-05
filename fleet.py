@@ -259,7 +259,8 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   for me in pack.get("meshes", []):
     groups.setdefault(me["group"], []).append(me)
 
-  def P(body, group: str, name: str, pos=(0.0, 0.0, 0.0), quat=(1.0, 0.0, 0.0, 0.0), remap: dict[str, str] | None = None) -> bool:
+  def P(body, group: str, name: str, pos=(0.0, 0.0, 0.0), quat=(1.0, 0.0, 0.0, 0.0), remap: dict[str, str] | None = None,
+        skip: tuple[str, ...] = ()) -> bool:
     """Attaches every mesh of a pack group to `body` as visual-only geoms. False if the pack lacks the group.
 
     Names starting with `cp_` (used on static bodies) keep the geoms out of the static batcher, like the campus meshes.
@@ -269,6 +270,8 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
       return False
     for me in parts:
       mt = me["material"]
+      if mt in skip:
+        continue
       body.add_geom(name=f"{name}_{mt.replace('cp_fleet_', '')}", type=MESH, meshname=f"{me['name']}_mesh",
                     material=(remap or {}).get(mt, mt), pos=[float(v) for v in pos], quat=[float(v) for v in quat],
                     mass=0.0, contype=0, conaffinity=0, group=2)
@@ -316,11 +319,25 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
         cart.add_geom(name=f"care_cart_w{sx}{sy}", type=CYL, pos=[sx * 0.28, sy * 0.34, 0.085], quat=[0.7071068, 0, 0.7071068, 0], size=[0.055, 0.02], material="fl_dark", mass=0.0, **_VIS)
   add_usd_robot(spec, cart, "fanuc_crx10ia_l", "care_", [0, 0, 0.50], kp=900.0)
   tip = spec.body("care_J6_link")
-  if tip is not None and not P(tip, "care_tool", "care_tool"):
+  has_rg2 = tip is not None and load_robot("onrobot_rg2") is not None
+  # with the OnRobot RG2 mounted, the tool keeps its flange, housing, camera pod and ring light but not its shear blades
+  if tip is not None and not P(tip, "care_tool", "care_tool", skip=("cp_fleet_steel",) if has_rg2 else ()):
     tip.add_geom(name="care_tool_body", type=CYL, pos=[0.07, 0, 0], quat=[0.7071068, 0, 0.7071068, 0], size=[0.04, 0.05], material="fl_dark", mass=0.0, **_VIS)
     for sg in (-1, 1):
       tip.add_geom(name=f"care_tool_f{sg}", type=BOX, pos=[0.16, sg * 0.03, 0], size=[0.045, 0.008, 0.012], material="fl_steel", mass=0.0, **_VIS)
     tip.add_geom(name="care_tool_light", type=SPH, pos=[0.11, 0, 0.05], size=[0.018], material="fl_glow", mass=0.0, **_VIS)
+  if tip is not None:
+    # SimReady OnRobot RG2 two-finger gripper on the tool flange (tool axis = +x of the J6 link). Its four-bar
+    # linkage is driven as six position-controlled hinges that FleetController keeps in step (RG2_COUPLING).
+    if has_rg2:
+      add_usd_robot(spec, tip, "onrobot_rg2", "care_rg2_", [0.14, 0.0, 0.0], quat=[0.7071068, 0.0, 0.7071068, 0.0],
+                    keep=lambda n: n in RG2_COUPLING, kp=4.0)
+      for jn in RG2_COUPLING:
+        j = spec.joint("care_rg2_" + jn)
+        j.range = [-1.3, 1.3]
+        a = spec.actuator("care_rg2_" + jn)
+        a.ctrlrange = [-1.3, 1.3]
+    tip.add_site(name="care_tcp", pos=[0.36 if has_rg2 else 0.20, 0.0, 0.0], size=[0.008], rgba=[0.2, 1.0, 0.8, 0.0])
 
   # ---- Pollinator drones in the vine aisles ---------------------------------
   for d, ua in enumerate(L.CARE_DRONE_AISLES):
@@ -428,6 +445,11 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   _pos_act(spec, "seeder_y", "seeder_y", 300.0, -0.3, 0.3)
   _pos_act(spec, "seeder_z", "seeder_z", 300.0, -0.30, 0.0)
   hmesh = P(hd, "seeder_head", "seeder_head")
+  # SimReady Robotiq Hand-E on the back of the seeding head: lifts the pulp trays on and off the line
+  if load_robot("robotiq_hand_e") is not None:
+    hd.add_geom(name="seeder_he_bracket", type=BOX, pos=[-0.075, 0.0, 0.02], size=[0.045, 0.045, 0.012], material="fl_dark", mass=0.0, **_VIS)
+    hd.add_geom(name="seeder_he_post", type=CYL, pos=[-0.075, 0.0, -0.005], size=[0.02, 0.02], material="fl_steel", mass=0.0, **_VIS)
+    add_usd_robot(spec, hd, "robotiq_hand_e", "seeder_he_", [-0.075, 0.0, -0.025], quat=[0.0, 1.0, 0.0, 0.0], kp=60.0)
   if not hmesh:
     hd.add_geom(name="seeder_hopper", type=BOX, pos=[0, 0, -0.02], size=[0.07, 0.07, 0.07], material="fl_white", mass=0.0, **_VIS)
     hd.add_geom(name="seeder_band", type=BOX, pos=[0, 0, 0.03], size=[0.072, 0.072, 0.012], material="fl_yellow", mass=0.0, **_VIS)
@@ -589,6 +611,10 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
 # Controller
 # ----------------------------------------------------------------------------
 LITE3_STAND = (0.0, -0.80, 1.60)
+# OnRobot RG2 linkage: joint -> sign relative to the grip angle (0 = open, RG2_CLOSED = fingertips together)
+RG2_COUPLING = {"finger_joint": -1.0, "left_outer_proximal_finger_joint": -1.0, "right_inner_proximal_finger_joint": -1.0,
+                "left_inner_proximal_finger_joint": -1.0, "right_finger_base_joint": 1.0, "left_finger_base_joint": 1.0}
+RG2_CLOSED = math.radians(62.0)
 G2_POSE = {
     "idx01_body_joint1": -0.25, "idx02_body_joint2": 0.5, "idx03_body_joint3": -0.25,
 }
@@ -619,6 +645,12 @@ class FleetController:
     i = self._a.get(name)
     if i is not None:
       ctrl[i] = val
+
+  def set_rg2(self, ctrl, grip: float) -> None:
+    """grip 0 (open) .. 1 (closed) for the RG2 on the vine-care arm."""
+    q = RG2_CLOSED * min(1.0, max(0.0, grip))
+    for jn, sg in RG2_COUPLING.items():
+      self._set(ctrl, "care_rg2_" + jn, sg * q)
 
   def _base(self, ctrl, prefix: str, key: str, t: float) -> None:
     if (prefix + "base_x") not in self._a:
@@ -722,6 +754,7 @@ class FleetController:
     S(ctrl, "care_J4", 0.0)
     S(ctrl, "care_J5", -0.5 + 0.4 * reach)
     S(ctrl, "care_J6", 1.5 * math.sin(2.0 * t) * reach)
+    self.set_rg2(ctrl, 1.0 if reach > 0.8 else 0.0)        # snip / grasp at full reach
 
     # Pollinator drones: fly the vine aisles, dip to flower trusses
     for d in range(2):
@@ -761,6 +794,9 @@ class FleetController:
     S(ctrl, "seeder_x", -slen / 2 + 0.35 + col * (slen - 0.7) / (ncol - 1))
     S(ctrl, "seeder_y", 0.22 * math.sin(2 * math.pi * kg / 5.0))
     S(ctrl, "seeder_z", -0.26 if 0.45 < fg < 0.8 else 0.0)
+    he = 0.017 if 0.55 < fg < 0.9 else 0.0                 # Hand-E closes on the tray rim at the bottom of the plunge
+    S(ctrl, "seeder_he_left_finger_joint", he)
+    S(ctrl, "seeder_he_right_finger_joint", he)
 
     # Misting boom sweeps the nursery
     S(ctrl, "boom_v", L.NURSERY_V0 + (L.NURSERY_V1 - L.NURSERY_V0) * _tri(t, 28.0))
