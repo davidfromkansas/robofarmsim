@@ -532,7 +532,7 @@ def build_dome(B: Builder) -> None:
     x, y = L.polar(a, ang)
     fn = Frame(x, y, math.radians(ang) - math.pi / 2)
     for sv in (1, ):
-      B.box(S_GALV, (0, sv * 0.212, 1.185), (0.36, 0.024, 0.21), frame=fn)
+      B.box(CAP, (0, sv * 0.212, 1.185), (0.36, 0.024, 0.21), frame=fn)
       for bu, bz in ((-0.12, 1.13), (0.12, 1.13), (-0.12, 1.24), (0.12, 1.24)):
         stud(B, (bu, sv * 0.224, bz), (0, sv, 0), 0.026, 0.006, S_STEEL, frame=fn)
   # frit / dust band at the foot of the glazing (two translucent courses fading upwards)
