@@ -5144,16 +5144,16 @@
    "obj": "zone_propagate__cp_pl_lettuce.obj",
    "material": "cp_pl_lettuce",
    "group": "zone_propagate",
-   "verts": 23616,
-   "faces": 27584
+   "verts": 23304,
+   "faces": 27248
   },
   {
    "name": "zone_propagate__cp_pl_stem_pale",
    "obj": "zone_propagate__cp_pl_stem_pale.obj",
    "material": "cp_pl_stem_pale",
    "group": "zone_propagate",
-   "verts": 708,
-   "faces": 236
+   "verts": 672,
+   "faces": 224
   },
   {
    "name": "zone_propagate__cp_z_alu",
@@ -5184,8 +5184,8 @@
    "obj": "zone_propagate__cp_z_coir.obj",
    "material": "cp_z_coir",
    "group": "zone_propagate",
-   "verts": 192,
-   "faces": 96
+   "verts": 184,
+   "faces": 92
   },
   {
    "name": "zone_propagate__cp_z_galv",
@@ -5240,16 +5240,16 @@
    "obj": "zone_propagate__cp_z_tray_black.obj",
    "material": "cp_z_tray_black",
    "group": "zone_propagate",
-   "verts": 6336,
-   "faces": 4464
+   "verts": 6000,
+   "faces": 4224
   },
   {
    "name": "zone_propagate__cp_z_tray_white",
    "obj": "zone_propagate__cp_z_tray_white.obj",
    "material": "cp_z_tray_white",
    "group": "zone_propagate",
-   "verts": 1016,
-   "faces": 780
+   "verts": 998,
+   "faces": 768
   },
   {
    "name": "zone_propagate__cp_z_valve_red",

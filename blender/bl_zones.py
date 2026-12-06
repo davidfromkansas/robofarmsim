@@ -925,7 +925,7 @@ def build_zone_seed(B: Builder) -> None:
     B.box(GALV, (sg * (sl / 2 - 0.05), 0, sz - 0.075), (0.03, sw - 0.13, 0.07), frame=ft)
     B.box(STAINLESS, (0, sg * 0.17, sz + 0.009), (sl - 0.24, 0.012, 0.018), frame=ft)
     B.box(GALV, (0, sg * (sw / 2 - 0.08), 0.22), (sl - 0.2, 0.03, 0.03), frame=ft)
-  B.box(RUBBER, (0, 0, sz + 0.001), (sl - 0.3, 0.30, 0.002), frame=ft)
+  B.box(RUBBER, (-0.195, 0, sz + 0.001), (3.51, 0.30, 0.002), frame=ft)      # mat under the conveyor only (ends at the end stop)
   B.box(STAINLESS, (0, 0, 0.245), (sl - 0.24, sw - 0.16, 0.012), frame=ft)
   for sx in (-sl / 2 + 0.1, -sl / 6, sl / 6, sl / 2 - 0.1):
     for sy in (-sw / 2 + 0.08, sw / 2 - 0.08):
@@ -1025,6 +1025,8 @@ def build_zone_propagate(B: Builder) -> None:
       plug_tray(B, acc, f, (0, -ln / 2 + 0.36 + t * 0.62, tz + 0.003), 0.34, 0.54, 4, 5, rng, age)
     for r, pv in enumerate(np.arange(-ln / 2 + 0.3, ln / 2 - 0.2, 0.62)):
       for sg in (-1, 1):
+        if bi == 0 and sg < 0 and r < 3:      # kept clear: the seeded trays from the Seed zone are set out here (handoff.py)
+          continue
         B.lathe(TRAY_K, f.pt(sg * 0.38, float(pv), tz + 0.003), [(0.0, 0.004), (0.14, 0.004), (0.16, 0.02), (0.15, 0.0)], n=12)
         if (r + (sg > 0) + bi) % 2 == 0 and pv + 0.31 < ln / 2 - 0.15:
           plug_tray(B, acc, f, (sg * 0.50, float(pv) + 0.31, tz + 0.003), 0.26, 0.22, 3, 2, rng, min(1.0, (r + bi) / 10 + 0.1))

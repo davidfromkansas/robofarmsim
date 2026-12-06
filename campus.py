@@ -173,26 +173,24 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
 
   H = math.pi / 2
   # ---- 1 SEED: trays on the sowing line, lab kit, seed drums ----------------
-  su, sv, slen, _, sz = L.SEED_LINE
-  for k in range(8):
-    P("seed", ("palatial_seed_tray_pulp_12cell", "palatial_seed_tray_pulp_6cell")[k % 2], su - slen / 2 + 0.35 + k * 0.5, sv, sz)
+  # (the sowing line itself, with its trays, is built by seedline.py)
   P("seed", "table_packing_heavyduty_c01", -2.9, -3.7, 0, 0.0)
   for k in range(4):
     P("seed", first("bottle_laboratory_a01"), -3.3 + 0.2 * k, -3.7, 0.78)
-  P("seed", "furniture_workbench_modular_a01", 3.3, -2.3, 0, -H)
+  P("seed", "furniture_workbench_modular_a01", 3.3, -0.9, 0, -H)       # clear of the germination cart run
   P("seed", "drum_plastic_natural_a03", -3.3, -1.2)
   P("seed", "drum_plastic_natural_a03", -2.85, -1.05)
   P("seed", "digitalSystem_touchTerminal_standing_a01", -2.5, -2.9, 0, 0)
-  P("seed", "storage_box_a01", 3.4, -0.6, 0, 0.3)
+  P("seed", "storage_box_a01", 3.9, 0.4, 0, 0.3)
 
   # ---- 2 PROPAGATE: potted herbs + seedlings on the nursery benches ----------
   pots = [a for a in ("palatial_potted_basil", "palatial_potted_thyme", "palatial_potted_herb_white", "palatial_potted_basil_b") if a in cat]
   for bi, bu in enumerate(L.NURSERY_BENCH_U):
     for r, v in enumerate(np.arange(L.NURSERY_V0 + 0.3, L.NURSERY_V1 - 0.2, 0.62)):
       for c, du in enumerate((-0.38, 0.38)):
-        if pots:
+        if pots and not (bi == 0 and c == 0 and r < 3):   # bench 1, left lane, Loop end: the seeded trays land here (handoff.py)
           P("propagate", pots[(bi + r + c) % len(pots)], bu + du, float(v), L.NURSERY_TOP_Z, float(rng.uniform(0, 6.28)))
-  P("propagate", "humidifier_a01", -3.9, -3.3)
+  P("propagate", "humidifier_a01", -4.0, -1.2)
   P("propagate", "humidifier_a01", 3.9, -3.3)
   P("propagate", "trolley_cleaning_a01", 1.2, -4.2, 0, 0.1)
   P("propagate", "digitalSystem_infoKiosk_vertical_a01", -1.2, -4.3, 0, H)

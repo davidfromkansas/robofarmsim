@@ -148,7 +148,7 @@ def _collect_static_bodies(spec: mujoco.MjSpec) -> set[str]:
 
 def _fingerprint_static_geoms(spec: mujoco.MjSpec, static_bodies: set[str]) -> str:
   h = hashlib.md5()
-  h.update(b"static_batch_v2")
+  h.update(b"static_batch_v3")
   for g in spec.geoms:
     pname = g.parent.name if g.parent is not None else "world"
     if pname not in static_bodies:
@@ -244,6 +244,13 @@ def bake_static_visual_batches(spec: mujoco.MjSpec) -> dict[str, int]:
         lv, luv, lf = lm
         pos = d_tmp.geom_xpos[gid]
         rot = d_tmp.geom_xmat[gid].reshape(3, 3)
+        if gtype == int(mujoco.mjtGeom.mjGEOM_MESH):
+          # The compiler re-centres and re-orients mesh vertices to the mesh's inertial frame
+          # (mesh_pos / mesh_quat); geom_xpos / geom_xmat refer to that frame, not to the OBJ file frame.
+          mid = int(m_tmp.geom_dataid[gid])
+          mrot = np.zeros(9)
+          mujoco.mju_quat2Mat(mrot, m_tmp.mesh_quat[mid])
+          lv = (lv - m_tmp.mesh_pos[mid][None, :]) @ mrot.reshape(3, 3)
         wv = (lv @ rot.T) + pos[None, :]
         v_list.append(wv)
         if luv is not None:
