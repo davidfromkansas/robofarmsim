@@ -415,16 +415,16 @@
    "shininess": 0.05,
    "roughness": 0.95
   },
-  "cp_fleet_mist": {
+  "cp_fleet_droplet": {
    "rgba": [
-    0.78,
-    0.92,
+    0.93,
+    0.98,
     1.0,
-    0.16
+    0.9
    ],
-   "emission": 0.0,
-   "specular": 0.0,
-   "shininess": 0.0
+   "emission": 0.6,
+   "specular": 0.6,
+   "shininess": 0.8
   },
   "cp_fleet_glow": {
    "rgba": [
@@ -940,14 +940,6 @@
    "group": "boom_frame",
    "verts": 384,
    "faces": 432
-  },
-  {
-   "name": "boom_mist__cp_fleet_mist",
-   "obj": "boom_mist__cp_fleet_mist.obj",
-   "material": "cp_fleet_mist",
-   "group": "boom_mist",
-   "verts": 660,
-   "faces": 660
   },
   {
    "name": "care_cart__cp_fleet_alu",
@@ -2052,6 +2044,38 @@
    "group": "m20_mast",
    "verts": 144,
    "faces": 84
+  },
+  {
+   "name": "mist_puff0__cp_fleet_droplet",
+   "obj": "mist_puff0__cp_fleet_droplet.obj",
+   "material": "cp_fleet_droplet",
+   "group": "mist_puff0",
+   "verts": 720,
+   "faces": 528
+  },
+  {
+   "name": "mist_puff1__cp_fleet_droplet",
+   "obj": "mist_puff1__cp_fleet_droplet.obj",
+   "material": "cp_fleet_droplet",
+   "group": "mist_puff1",
+   "verts": 720,
+   "faces": 528
+  },
+  {
+   "name": "mist_puff2__cp_fleet_droplet",
+   "obj": "mist_puff2__cp_fleet_droplet.obj",
+   "material": "cp_fleet_droplet",
+   "group": "mist_puff2",
+   "verts": 720,
+   "faces": 528
+  },
+  {
+   "name": "mist_puff3__cp_fleet_droplet",
+   "obj": "mist_puff3__cp_fleet_droplet.obj",
+   "material": "cp_fleet_droplet",
+   "group": "mist_puff3",
+   "verts": 720,
+   "faces": 528
   },
   {
    "name": "nu_carriage__cp_fleet_alu",

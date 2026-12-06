@@ -63,6 +63,7 @@ CRUMB = mat("fleet_crumb", (0.66, 0.55, 0.42, 1), specular=0.03, shininess=0.05,
 VERM = mat("fleet_vermiculite", (1.0, 1.0, 1.0, 1), specular=0.15, shininess=0.2, roughness=0.85, tex="zones_vermiculite", tile=0.07)
 SEED = mat("fleet_seed", (0.70, 0.55, 0.32, 1), specular=0.05, shininess=0.1)
 BRISTLE = mat("fleet_bristle", (0.99, 0.84, 0.22, 1), specular=0.05, shininess=0.05, roughness=0.95)
+DROPLET = mat("fleet_droplet", (0.93, 0.98, 1.0, 0.9), emission=0.6, specular=0.6, shininess=0.8)
 MIST = mat("fleet_mist", (0.78, 0.92, 1.0, 0.16), specular=0.0, shininess=0.0)
 GLOW = mat("fleet_glow", (0.35, 0.95, 0.85, 1), emission=0.95, specular=0.0)
 LED_G = mat("fleet_led_green", (0.25, 1.0, 0.45, 1), emission=1.0, specular=0.0)
@@ -1290,12 +1291,13 @@ def boom(K: Kit) -> None:
     K.box(GLOW, (x, 0, -0.0405), (0.04, 0.02, 0.001))
 
   # ---- mist cones ---------------------------------------------------------------------------------------------------
-  K.group = "boom_mist"
-  for k in range(15):
-    ux = -hs + 0.3 + k * (span - 0.6) / 14
-    with K.at((ux, 0, -0.095), AX["-z"]):
-      K.lathe2(MIST, [(0.17, 0.80), (0.006, 0.0)], 12, cap0=False, cap1=False)
-      K.lathe2(MIST, [(0.08, 0.55), (0.004, 0.0)], 10, cap0=False, cap1=False)
+  # fine mist: small clusters of droplets (mist.py moves them from the nozzles down onto the plants)
+  drng = np.random.default_rng(5)
+  for q in range(4):
+    K.group = f"mist_puff{q}"
+    for _ in range(12):
+      p = drng.normal(0.0, 0.024, 3)
+      K.ball(DROPLET, (float(p[0]), float(p[1]), float(p[2]) * 1.6), float(drng.uniform(0.003, 0.0055)), n=6, k=3)
 
 
 def turntable(K: Kit) -> None:

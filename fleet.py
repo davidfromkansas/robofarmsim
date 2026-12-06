@@ -445,13 +445,19 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   _inertial(bm, 10.0, (span, 0.1, 0.1))
   bm.add_joint(name="boom_v", type=SLIDE, axis=[0, 1, 0], range=[L.NURSERY_V0, L.NURSERY_V1], damping=80.0)
   _pos_act(spec, "boom_v", "boom_v", 800.0, L.NURSERY_V0, L.NURSERY_V1)
-  bmesh_ok = P(bm, "boom", "boom") and P(bm, "boom_mist", "boom_mist")
+  bmesh_ok = P(bm, "boom", "boom")
   if not bmesh_ok:
     bm.add_geom(name="boom_beam", type=BOX, size=[span / 2, 0.035, 0.03], material="fl_white", mass=0.0, **_VIS)
   for k in range(0 if bmesh_ok else 15):
     ux = -span / 2 + 0.3 + k * (span - 0.6) / 14
     bm.add_geom(name=f"boom_nozzle{k}", type=CYL, pos=[ux, 0, -0.06], size=[0.012, 0.03], material="fl_steel", mass=0.0, **_VIS)
-    bm.add_geom(name=f"boom_mist{k}", type=CYL, pos=[ux, 0, -0.50], size=[0.11, 0.40], material="fl_mist", mass=0.0, **_VIS)
+
+  # fine mist from the nozzles over the benches (visual only; mist.py)
+  import mist
+  puffs = [f"{groups[f'mist_puff{q}'][0]['name']}_mesh" for q in range(mist.N_VARIANTS) if groups.get(f"mist_puff{q}")]
+  mat("fl_droplet", [0.90, 0.97, 1.0, 0.85], emission=0.45)
+  mat("fl_haze", [0.90, 0.96, 1.0, 0.04], emission=0.7, specular=0.0, shininess=0.0)
+  mist.add_mist(spec, world, puffs, groups["mist_puff0"][0]["material"] if puffs else "fl_droplet", "fl_haze")
 
   # ---- UV-C robot circling the Reset pond ----------------------------------
   x, y, yaw = paths["uvc"].at(0.0)
@@ -678,6 +684,8 @@ class FleetController:
     self._t_now = 0.0
     from seedline import SeedLineController
     self.seedline = SeedLineController(model)
+    from mist import MistFX
+    self.mist = MistFX(model)
     from handoff import HandoffController
     self.handoff = HandoffController(model, ready=lambda: self.seedline.stage == "done")
 
@@ -729,6 +737,7 @@ class FleetController:
     self._write(data.ctrl, self._t_now)
     self.seedline.pre_step(data)
     self.handoff.pre_step(data)
+    self.mist.pre_step(data)
     if self.enable_vision:
       if self.vision is None:
         try:
