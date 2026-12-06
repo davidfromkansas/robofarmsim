@@ -423,7 +423,7 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
                        material="lettuce_red_mat" if (ring + t) % 4 == 2 else "lettuce_green_mat",
                        pos=[tx + 0.075 * math.cos(ang), ty + 0.075 * math.sin(ang), 0.35 + ring * 0.34], zaxis=ax.tolist(), mass=0.0, **_VIS)
 
-  # ---- Seeding line on the Seed table: destack, fill, dibble, vacuum-sow, check, cover, mist, label ----
+  # ---- Seeding line on the Seed table: destack, fill, dibble, vacuum-sow, check, cover ----
   su, sv, slen, swid, sz = L.SEED_LINE
   px, py = L.zone_point("seed", su, sv)
   import seedline

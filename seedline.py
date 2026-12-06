@@ -4,15 +4,15 @@ Flow along local +x (the line frame sits on the table top):
 
   tray stack -> [gantry lifts an empty tray onto the rollers] -> FILL (growing mix) ->
   SEED (gantry dibbles the cells, vacuum needles sow one seed per cell, camera checks and
-  re-sows misses) -> FINISH (vermiculite cover + mist) -> PICKUP (label, then the gantry
-  lifts the finished tray onto the germination cart).
+  re-sows misses) -> FINISH (vermiculite cover) -> PICKUP (the gantry lifts the finished
+  tray onto the germination cart).
 
 What is physical: trays (free bodies) are lifted by hook fingers under their rim, ride motorized
 rollers and are squared up against pop-up gates; seeds are free spheres held on the needle tips by
 MuJoCo adhesion actuators and dropped into the cells; the dibble pins really push the dimples
-down; labels are free cards carried by the same vacuum needle.
+down.
 What is animated: growing mix and the vermiculite cover are rigid inserts on slide joints inside
-each tray (MuJoCo has no granular media), and the mist is a set of translucent cones.
+each tray (MuJoCo has no granular media).
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ HINGE = mujoco.mjtJoint.mjJNT_HINGE
 # ---- layout (metres, line frame: x along the line, y across, z up from the table top) ----
 N_TRAYS = 3                      # trays in the stack
 TL, TW, TH = 0.54, 0.28, 0.05    # tray shell
-FLANGE = 0.035                   # label flange on the trailing end
+FLANGE = 0.035                   # handling flange on the trailing end
 NX, NY = 5, 3                    # cells along / across
 PX, PY = 0.10, 0.085             # cell pitch
 ROLL_R, ROLL_TOP = 0.02, 0.06
@@ -45,7 +45,6 @@ STACK_X, STACK_Z = -1.84, 0.02
 PLACE_X = -1.25
 CART_X, CART_Z = 1.86, 0.02
 PLATE_Y, PLATE_Z = 0.34, 0.10
-LABEL_Y, LABEL_Z = 0.33, 0.10
 HEAD_Z0 = 0.62                   # head origin height with gz = 0
 HOOK_LEDGE = -0.30               # ledge top below the head origin
 PIN_TIP, PIN_STROKE = -0.24, 0.12
@@ -68,12 +67,12 @@ def zone_center(name: str) -> float:
 
 
 def line_info() -> dict[str, Any]:
-  """Where the seeds, spares and labels start (line frame). Shared by the builder and the controller."""
+  """Where the seeds and spares start (line frame). Shared by the builder and the controller."""
   n_rows = NX * N_TRAYS
   row_dx = 0.028
   x0 = zone_center("seed") - (n_rows - 1) * row_dx / 2 - 0.02
   return {"seed_x0": x0, "row_dx": row_dx, "spare_x": [x0 + (n_rows - 1) * row_dx + 0.026 + 0.026 * k for k in range(2)],
-          "label_x": [zone_center("pickup") - 0.07 + 0.07 * k for k in range(N_TRAYS)], "miss": (2, 1)}
+          "miss": (2, 1)}
 
 
 def cell_xy(i: int, j: int) -> tuple[float, float]:
@@ -106,7 +105,7 @@ _M: dict[str, list[float]] = {
     "sl_steel": [0.72, 0.74, 0.77, 1], "sl_dark": [0.16, 0.17, 0.19, 1], "sl_yellow": [0.96, 0.74, 0.10, 1],
     "sl_white": [0.93, 0.94, 0.95, 1], "sl_tray": [0.13, 0.13, 0.14, 1], "sl_soil": [0.20, 0.13, 0.08, 1],
     "sl_dimple": [0.12, 0.075, 0.045, 1], "sl_verm": [0.62, 0.54, 0.38, 1], "sl_seed": [0.10, 0.62, 0.95, 1],
-    "sl_label": [0.98, 0.98, 0.96, 1], "sl_green": [0.18, 0.70, 0.42, 1], "sl_mist": [0.75, 0.90, 1.0, 0.28],
+    "sl_green": [0.18, 0.70, 0.42, 1],
     "sl_rubber": [0.08, 0.08, 0.09, 1], "sl_plate": [0.86, 0.88, 0.90, 1], "sl_soilfall": [0.24, 0.16, 0.10, 0.9],
 }
 
@@ -115,8 +114,7 @@ def _materials(spec):
   have = {m.name for m in spec.materials}
   for n, c in _M.items():
     if n not in have:
-      spec.add_material(name=n, rgba=c, specular=0.3, shininess=0.4,
-                        emission=0.5 if n == "sl_mist" else 0.0)
+      spec.add_material(name=n, rgba=c, specular=0.3, shininess=0.4)
 
 
 def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dict[str, Any]:
@@ -160,7 +158,7 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
   root.add_geom(name="sl_endstop", type=BOX, pos=[END_STOP_X, 0, ROLL_TOP + 0.016], size=[0.006, 0.12, 0.018], material="sl_yellow",
                 friction=[0.3, 0.005, 0.001], contype=1, conaffinity=1)
 
-  # ---- stack pad, cart shelf, seed plate, label pad ------------------------------------------
+  # ---- stack pad, cart shelf, seed plate ------------------------------------------
   root.add_geom(name="sl_stackpad", type=BOX, pos=[STACK_X - FLANGE / 2, 0, STACK_Z / 2], size=[(TL + FLANGE) / 2 + 0.01, TW / 2 + 0.01, STACK_Z / 2],
                 material="sl_dark", friction=[1.0, 0.01, 0.001], contype=1, conaffinity=1)
   for sg in (-1, 1):   # corner posts that keep the stack square (clear of the hook fingers)
@@ -173,8 +171,6 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
   px = zone_center("seed")
   root.add_geom(name="sl_seedplate", type=BOX, pos=[px, PLATE_Y, PLATE_Z / 2], size=[0.24, 0.125, PLATE_Z / 2], material="sl_plate",
                 friction=[1.0, 0.02, 0.01], condim=6, contype=1, conaffinity=1)
-  root.add_geom(name="sl_labelpad", type=BOX, pos=[zone_center("pickup"), LABEL_Y, LABEL_Z / 2], size=[0.12, 0.05, LABEL_Z / 2], material="sl_plate",
-                friction=[1.0, 0.02, 0.01], contype=1, conaffinity=1)
 
   # ---- fill hopper and finishing bar (low, cantilevered from the -y side so the gantry flies over) ----
   fx, nx_ = zone_center("fill"), zone_center("finish")
@@ -192,16 +188,6 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
     root.add_geom(name="sl_fin_body", type=BOX, pos=[nx_ - 0.14, -0.33, 0.20], size=[0.12, 0.10, 0.09], material="sl_white", **vis)
     root.add_geom(name="sl_fin_leg", type=BOX, pos=[nx_, -0.33, 0.055], size=[0.05, 0.05, 0.055], material="sl_steel", **vis)
     root.add_geom(name="sl_fin_spout", type=BOX, pos=[nx_ - 0.14, -0.11, 0.255], size=[0.11, 0.12, 0.012], material="sl_steel", **vis)
-    root.add_geom(name="sl_mistbar", type=BOX, pos=[nx_ + 0.14, -0.10, 0.26], size=[0.015, 0.26, 0.015], material="sl_steel", **vis)
-    root.add_geom(name="sl_mistpost", type=BOX, pos=[nx_ + 0.14, -0.33, 0.13], size=[0.02, 0.02, 0.13], material="sl_steel", **vis)
-  mist = root.add_body(name="sl_mist", pos=[nx_ + 0.14, 0.0, 0.25])
-  mist.add_joint(name="sl_mist", type=SLIDE, axis=[0, 0, 1], range=[0.0, 0.12], damping=5.0)
-  _inertial(mist, 0.05, (0.1, 0.3, 0.1)); mist.gravcomp = 1.0
-  for j in range(NY):   # cones hidden inside the bar until the valve "opens" (slides them down)
-    mist.add_geom(name=f"sl_mistcone{j}", type=CYL, pos=[0, (j - 1) * PY, 0.06], size=[0.035, 0.05], material="sl_mist", **vis)
-  _pos(spec, "sl_mist", "sl_mist", 60.0, -0.12, 0.0)
-  spec.actuators[-1].ctrlrange = [-0.12, 0.0]
-  mist.joints[0].range = [-0.12, 0.0]
 
   # ---- gantry: bridge (x), head (y, z), hook fingers, dibble pins, vacuum needles ------------
   rail_y, rail_z = 0.58, 0.86
@@ -356,14 +342,6 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
     b.add_geom(name=f"sl_seed{sid}_g", type=SPH, size=[SEED_R], material="sl_seed", mass=0.0004, friction=[1.2, 0.05, 0.03], condim=6,
                contype=5, conaffinity=5, solref=[0.01, 1.0])
     sid += 1
-  # ---- labels on the label pad -----------------------------------------------------------------
-  lab_x = li["label_x"]
-  for k, lx in enumerate(lab_x):
-    b = world.add_body(name=f"sl_label{k}", pos=wpos(lx, LABEL_Y, LABEL_Z + 0.002), quat=q)
-    b.add_freejoint(name=f"sl_label{k}_free")
-    b.add_geom(name=f"sl_label{k}_g", type=BOX, size=[0.012, 0.035, 0.0012], material="sl_label", mass=0.002, friction=[1.5, 0.05, 0.01], condim=6,
-               contype=1, conaffinity=1, solref=[0.01, 1.0])
-    b.add_geom(name=f"sl_label{k}_bar", type=BOX, pos=[0, 0.0, 0.0013], size=[0.007, 0.026, 0.0002], material="sl_dark", **vis)
   # overhead check camera above the seeding zone (looks straight down)
   root.add_camera(name="sl_checkcam", pos=[zone_center("seed"), 0, 0.75], quat=[1, 0, 0, 0], fovy=40.0)
   return {**li, "n_seeds": sid}
@@ -434,7 +412,9 @@ class SeedLineController:
 
   def _grab(self, x: float, lip_z: float):
     """Hover over a tray at x, come down with the hooks open, close under the rim lips."""
-    yield from self._move(1.6, sl_gx=x, sl_gy=0.0, sl_gz=0.0)
+    travel = abs(x - self.cmd.get("sl_gx", x))
+    yield from self._move(max(1.6, travel / 0.7), sl_gx=x, sl_gy=0.0, sl_gz=0.0)   # long runs take longer, so the head arrives settled
+    yield from self._wait(0.3)
     yield from self._move(1.2, sl_gz=self._gz(lip_z - 0.004, HOOK_LEDGE))
     yield from self._move(0.5, sl_hook_l=0.019, sl_hook_r=0.019)
     yield from self._wait(0.15)
@@ -514,36 +494,20 @@ class SeedLineController:
       yield from self._wait(0.3)
       yield from self._move(0.4, sl_gz=hover)
     yield from self._move(0.8, sl_gz=0.0, sl_needles=0.0, sl_gy=0.0)
-    # 5. finishing: vermiculite cover, then mist
+    # 5. finishing: vermiculite cover
     self._say("to_finish")
     self._set(sl_gate_seed=0.0, sl_gate_finish=0.035)
     yield from self._wait(0.25)
     yield from self._roll_to(zone_center("finish") - zone_center("seed"))
     self._say("cover")
     yield from self._move(1.6, **{cover: DIMPLE + 0.0215})
-    self._say("mist")
-    yield from self._move(0.4, sl_mist=-0.12)
-    yield from self._wait(1.3)
-    yield from self._move(0.4, sl_mist=0.0)
-    # 6. pickup zone: label, then onto the germination cart
+    yield from self._wait(0.6)
+    # 6. pickup zone: onto the germination cart
     self._say("to_pickup")
     self._set(sl_gate_finish=0.0)
     yield from self._wait(0.25)
     yield from self._roll_to(zone_center("pickup") - zone_center("finish"))
-    self._say("label")
     ux = zone_center("pickup")
-    lx = self.info["label_x"][order]
-    yield from self._move(0.5, sl_needles=-NEEDLE_STROKE)
-    yield from self._move(1.2, sl_gx=lx - NEEDLE_DX, sl_gy=LABEL_Y, sl_gz=hover)
-    yield from self._move(0.5, sl_gz=self._gz(LABEL_Z + 0.0044 + 0.0003, tip))
-    self._set(sl_vacuum=1.0)
-    yield from self._wait(0.3)
-    yield from self._move(0.5, sl_gz=hover)
-    yield from self._move(1.1, sl_gx=ux - TL / 2 - FLANGE / 2 - NEEDLE_DX, sl_gy=0.0)
-    yield from self._move(0.5, sl_gz=self._gz(top + 0.0024 + 0.002, tip))
-    self._set(sl_vacuum=0.0)
-    yield from self._wait(0.3)
-    yield from self._move(0.6, sl_gz=0.0, sl_needles=0.0)
     self._say("to_cart")
     yield from self._grab(ux, lip_on_rollers)
     yield from self._move(1.0, sl_gz=0.0)

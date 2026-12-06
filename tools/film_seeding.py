@@ -1,4 +1,4 @@
-"""Films one tray going through the seeding line, start to finish (about 45 s, 1080p30, H.264).
+"""Films one tray going through the seeding line, start to finish (about 40 s, 1080p30, H.264).
 
   python tools/film_seeding.py stills            # one frame per step -> contact sheet (fast framing check)
   python tools/film_seeding.py render            # the full video
@@ -40,14 +40,12 @@ SEGMENTS = [
      ((SX + 0.85, 0.70, 0.34), (SX + 0.05, 0.0, 0.12)), ((SX + 0.62, 0.52, 0.24), (SX, 0.0, 0.10)), 42),
     (25.0, 46.5, 2.5, "SOW", "Vacuum needles lift seeds and drop one in each cell",
      ((SX + 0.40, 0.80, 0.36), (SX - 0.02, 0.16, 0.10)), ((SX - 0.34, 0.78, 0.34), (SX + 0.02, 0.14, 0.10)), 36),
-    (46.5, 53.5, 1.5, "CHECK", "A camera finds the empty cell and the robot reseeds it",
+    (46.5, 53.6, 1.5, "CHECK", "A camera finds the empty cell and the robot reseeds it",
      ((SX + 0.02, -0.55, 0.72), (SX, 0.02, 0.08)), ((SX - 0.05, -0.85, 0.36), (SX, 0.0, 0.10)), 40),
-    (53.5, 61.7, 1.5, "COVER + MIST", "A light layer of vermiculite, then water",
+    (53.6, 60.4, 1.5, "COVER", "A light layer of vermiculite covers the seeds",
      ((NXF + 0.60, 0.85, 0.52), (NXF - 0.05, 0.0, 0.10)), ((NXF + 0.42, 0.78, 0.46), (NXF + 0.04, 0.0, 0.10)), 44),
-    (61.7, 71.3, 2.0, "LABEL", "The tray gets its label",
-     ((PKX - 0.55, 0.62, 0.30), (PKX - 0.05, 0.33, 0.10)), ((PKX - 0.62, 0.45, 0.30), (PKX - 0.27, 0.05, 0.08)), 40),
-    (71.3, 80.6, 2.0, "STACK", "Seeded tray goes on the cart for the germination room",
-     ((1.25, -1.20, 0.75), (1.55, 0.0, 0.14)), ((0.60, -2.30, 1.25), (0.60, 0.0, 0.25)), 48),
+    (60.4, 74.2, 2.0, "STACK", "Seeded tray goes on the cart for the germination room",
+     ((1.05, -1.25, 0.75), (1.35, 0.0, 0.14)), ((0.60, -2.30, 1.25), (0.60, 0.0, 0.25)), 48),
 ]
 T_END = SEGMENTS[-1][1]
 

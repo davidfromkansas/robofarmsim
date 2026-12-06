@@ -2474,16 +2474,8 @@
    "obj": "sl_finish__cp_fleet_alu.obj",
    "material": "cp_fleet_alu",
    "group": "sl_finish",
-   "verts": 192,
-   "faces": 96
-  },
-  {
-   "name": "sl_finish__cp_fleet_brass",
-   "obj": "sl_finish__cp_fleet_brass.obj",
-   "material": "cp_fleet_brass",
-   "group": "sl_finish",
-   "verts": 144,
-   "faces": 84
+   "verts": 96,
+   "faces": 48
   },
   {
    "name": "sl_finish__cp_fleet_clear",
@@ -2506,24 +2498,16 @@
    "obj": "sl_finish__cp_fleet_ink_white.obj",
    "material": "cp_fleet_ink_white",
    "group": "sl_finish",
-   "verts": 93,
-   "faces": 79
-  },
-  {
-   "name": "sl_finish__cp_fleet_pipe_blue",
-   "obj": "sl_finish__cp_fleet_pipe_blue.obj",
-   "material": "cp_fleet_pipe_blue",
-   "group": "sl_finish",
-   "verts": 296,
-   "faces": 268
+   "verts": 54,
+   "faces": 48
   },
   {
    "name": "sl_finish__cp_fleet_steel",
    "obj": "sl_finish__cp_fleet_steel.obj",
    "material": "cp_fleet_steel",
    "group": "sl_finish",
-   "verts": 192,
-   "faces": 200
+   "verts": 96,
+   "faces": 108
   },
   {
    "name": "sl_finish__cp_fleet_white",

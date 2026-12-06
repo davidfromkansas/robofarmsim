@@ -10,7 +10,7 @@
 
 | # | Zone | What happens | Robots and machines at work |
 | :-- | :-- | :-- | :-- |
-| 1 | **Seed** | Seed vault, sowing line, germination chambers | Seeding line: gantry destacks trays, fills, dibbles, vacuum-sows, camera-checks, covers, mists, labels |
+| 1 | **Seed** | Seed vault, sowing line, germination chambers | Seeding line: gantry destacks trays, fills, dibbles, vacuum-sows, camera-checks, covers, stacks on the cart |
 | 2 | **Propagate** | Seedling nursery benches | Misting boom (plus core Station 1: plug loading + camera QC) |
 | 3 | **Grow** | Six-tier vertical racks, tower carousels | Rack shuttle lifts, DEEP Robotics M20 rack scanner (plus core Station 2) |
 | 4 | **Care** | High-wire vine house | FANUC CRX-10iA/L on a rail cart, pollinator drones (plus core Station 3) |

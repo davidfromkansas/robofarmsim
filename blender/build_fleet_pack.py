@@ -995,7 +995,7 @@ def seeder(K: Kit) -> None:
   K.plate_label(["GROWING MIX"], (fx, -0.4415, 0.21), "-y", 0.30, 0.05, bg=GRAPH, fg=INK_W, size=0.03)
   K.led_bar((fx, -0.4408, 0.14), (0.3, 0.0016, 0.008), GLOW, axis_out=None)
 
-  # ---- finishing station: vermiculite coverer + mist bar -----------------------------------------------
+  # ---- finishing station: vermiculite coverer -----------------------------------------------
   K.group = "sl_finish"
   nx = S.zone_center("finish")
   K.rbox(WHITE, (nx - 0.14, -0.33, 0.20), (0.24, 0.20, 0.18), r=0.012, seg=3)
@@ -1005,13 +1005,6 @@ def seeder(K: Kit) -> None:
   K.extr(ALU, (nx - 0.14, -0.33, 0.0), (nx - 0.14, -0.33, 0.11), 0.05, caps=None)
   K.rbox(STEEL, (nx - 0.14, -0.11, 0.255), (0.22, 0.24, 0.024), r=0.004)
   K.plate_label(["COVER"], (nx - 0.14, -0.4315, 0.21), "-y", 0.16, 0.05, bg=GRAPH, fg=INK_W, size=0.03)
-  K.extr(ALU, (nx + 0.14, -0.33, 0.0), (nx + 0.14, -0.33, 0.275), 0.04, caps=None)
-  K.can(STEEL, (nx + 0.14, -0.36, 0.26), "y", 0.014, 0.52, 12, bv=0.002)             # mist manifold
-  for j in range(S.NY):
-    y = (j - 1) * S.PY
-    K.can(BRASS, (nx + 0.14, y, 0.246), "-z", 0.008, 0.012, 8, r1=0.004)
-  K.hose(PIPE, [(nx + 0.14, -0.36, 0.26), (nx + 0.18, -0.40, 0.2), (nx + 0.18, -0.42, 0.05), (nx + 0.14, -0.44, 0.0)], 0.006, 6, 6)
-  K.plate_label(["MIST"], (nx + 0.14, -0.3515, 0.12), "-y", 0.10, 0.04, bg=PIPE, fg=INK_W, size=0.024)
 
   # ---- 15-cell seed tray (origin: tray body = underside centre) ---------------------------------------
   K.group = "sl_tray"
@@ -1021,7 +1014,7 @@ def seeder(K: Kit) -> None:
     K.rbox(DARK, (0, sg * (TW / 2 - th / 2), TH / 2), (TL, th, TH), r=0.0015)
     K.rbox(DARK, (sg * (TL / 2 - th / 2), 0, TH / 2), (th, TW, TH), r=0.0015)
     K.rbox(DARK, (0, sg * (TW / 2 + 0.0075), TH - 0.002), (TL, 0.015, 0.004), r=0.0015)       # rim lips
-  K.rbox(DARK, (-TL / 2 - FL / 2, 0, TH - 0.002), (FL, TW, 0.004), r=0.0015)                  # label flange
+  K.rbox(DARK, (-TL / 2 - FL / 2, 0, TH - 0.002), (FL, TW, 0.004), r=0.0015)                  # handling flange
   for i in range(1, S.NX):
     K.box(DARK, ((i - S.NX / 2) * S.PX, 0, TH / 2), (0.003, TW - 2 * th, TH - 0.002))
   for j in range(1, S.NY):
