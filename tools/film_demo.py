@@ -1,10 +1,12 @@
-"""Films the RoboFarm One demo reel (under 31 s, 1080p30, H.264) from a real simulated episode.
+"""Films the RoboFarm One demo reel (about 56 s, 1080p30, H.264) from a real simulated episode.
 
-  python tools/film_demo.py            # record (if no cache) + render + encode -> /tmp/video/robofarm_demo.mp4
-  python tools/film_demo.py record     # simulate seed 42 with the real controller + vision, cache the state history
+The reel follows the produce in lifecycle order, seed to Harvest Hall, one robot task per scene.
+
+  python tools/film_demo.py record --duration 64   # simulate seed 42 with the real controller + vision, cache the state
   python tools/film_demo.py events     # print when things happen in the cached episode (for editing the shot list)
   python tools/film_demo.py render     # render every shot from the cache and encode
-  python tools/film_demo.py stills     # one frame per shot -> contact sheet only (fast framing check)
+  python tools/film_demo.py stills     # a few frames per shot -> contact sheet only (fast framing check)
+  python tools/film_demo.py            # record (if no cache) + render
 
 Options: --out DIR (default /tmp/video), --name NAME, --seed N, --duration S, --size 1920x1080, --shots a,b,c
 
@@ -588,7 +590,7 @@ if __name__ == "__main__":
   ap.add_argument("--out", default=os.environ.get("ROBOFARM_FILM_DIR", "/tmp/video"))
   ap.add_argument("--name", default="robofarm_demo.mp4")
   ap.add_argument("--seed", type=int, default=42)
-  ap.add_argument("--duration", type=float, default=48.0)
+  ap.add_argument("--duration", type=float, default=64.0)
   ap.add_argument("--size", default="1920x1080")
   ap.add_argument("--shots", default="")
   ap.add_argument("--at", default="0.5")
