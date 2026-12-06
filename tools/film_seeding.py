@@ -32,17 +32,17 @@ FX, SX, NXF, PKX = (S.zone_center(z) for z in ("fill", "seed", "finish", "pickup
 
 # (sim t0, sim t1, speed, title, subtitle, camera start (pos, target), camera end (pos, target), fovy) in the line frame
 SEGMENTS = [
-    (0.3, 9.3, 2.0, "PICK A TRAY", "The gantry lifts an empty tray off the stack",
+    (0.3, 9.6, 2.0, "PICK A TRAY", "The gantry lifts an empty tray off the stack",
      ((-1.05, -1.25, 0.80), (-1.62, 0.0, 0.14)), ((-0.80, -1.15, 0.70), (-1.35, 0.0, 0.10)), 46),
-    (9.3, 16.2, 1.5, "FILL", "Rollers carry it under the filler for growing mix",
+    (9.6, 17.7, 1.5, "FILL", "Rollers carry it under the filler for growing mix",
      ((FX + 0.75, 0.80, 0.55), (FX - 0.15, 0.0, 0.08)), ((FX + 0.50, 0.72, 0.48), (FX, 0.0, 0.08)), 44),
-    (16.2, 25.0, 1.5, "DIBBLE", "Pins press a dimple into every cell",
+    (17.7, 27.9, 1.5, "DIBBLE", "Pins press a dimple into every cell",
      ((SX + 0.85, 0.70, 0.34), (SX + 0.05, 0.0, 0.12)), ((SX + 0.62, 0.52, 0.24), (SX, 0.0, 0.10)), 42),
-    (25.0, 46.5, 2.5, "SOW", "Vacuum needles lift seeds and drop one in each cell",
+    (27.9, 50.2, 2.5, "SOW", "Vacuum needles lift seeds and drop one in each cell",
      ((SX + 0.40, 0.80, 0.36), (SX - 0.02, 0.16, 0.10)), ((SX - 0.34, 0.78, 0.34), (SX + 0.02, 0.14, 0.10)), 36),
-    (53.6, 60.4, 1.5, "COVER", "A light layer of vermiculite covers the seeds",
+    (50.2, 58.0, 1.5, "COVER", "A light layer of vermiculite covers the seeds",
      ((NXF + 0.60, 0.85, 0.52), (NXF - 0.05, 0.0, 0.10)), ((NXF + 0.42, 0.78, 0.46), (NXF + 0.04, 0.0, 0.10)), 44),
-    (60.4, 74.2, 2.0, "STACK", "Seeded tray goes on the cart for the germination room",
+    (58.0, 73.0, 2.0, "STACK", "Seeded tray goes on the cart for the germination room",
      ((1.05, -1.25, 0.75), (1.35, 0.0, 0.14)), ((0.60, -2.30, 1.25), (0.60, 0.0, 0.25)), 48),
 ]
 T_END = SEGMENTS[-1][1]
@@ -92,7 +92,11 @@ def main() -> None:
   ap.add_argument("--name", default="robofarm_seeding")
   ap.add_argument("--size", default="1920x1080")
   ap.add_argument("--at", default="0.5", help="stills: fractions of each step, comma separated")
+  ap.add_argument("--total", type=float, default=0.0, help="render: squeeze the whole video into this many seconds (titles only)")
   a = ap.parse_args()
+  if a.total > 0:
+    k = sum((g[1] - g[0]) / g[2] for g in SEGMENTS) / a.total
+    SEGMENTS[:] = [(g[0], g[1], g[2] * k, g[3], "", *g[5:]) for g in SEGMENTS]
   W, H = (int(v) for v in a.size.split("x"))
   os.makedirs(a.out, exist_ok=True)
 
@@ -121,7 +125,7 @@ def main() -> None:
       n = int(round((seg[1] - seg[0]) / seg[2] * FPS))
       for k in range(n):
         frames.append((seg[0] + (k / n) * (seg[1] - seg[0]), si, k / n))
-    frames += [(T_END, len(SEGMENTS) - 1, 1.0)] * int(1.2 * FPS)      # short hold on the last frame
+    frames += [(T_END, len(SEGMENTS) - 1, 1.0)] * (0 if a.total > 0 else int(1.2 * FPS))      # short hold on the last frame
   frames.sort(key=lambda f: f[0])
 
   enc = _encoder(os.path.join(a.out, a.name + ".mp4"), (W, H)) if a.mode == "render" else None
@@ -135,10 +139,10 @@ def main() -> None:
     ren.update_scene(data, camera=cam)
     im = post.grade(ren.render())
     dur = (seg[1] - seg[0]) / seg[2]
-    fade = min(1.0, u * dur / 0.35, (1 - u) * dur / 0.25) if a.mode == "render" and si < len(SEGMENTS) - 1 else min(1.0, u * dur / 0.35 + (a.mode != "render"))
+    fade = (1.0 if a.total > 0 else min(1.0, u * dur / 0.35, (1 - u) * dur / 0.25)) if a.mode == "render" and si < len(SEGMENTS) - 1 else min(1.0, u * dur / 0.35 + (a.mode != "render"))
     im = post.caption(im, str(si + 1), seg[3], seg[4], max(0.0, fade), step=si + 1, nsteps=len(SEGMENTS))
     if seg[2] != 1.0:
-      im = speed_tag(im, seg[2])
+      im = speed_tag(im, round(seg[2], 1))
     if enc:
       enc.stdin.write(np.ascontiguousarray(im).tobytes())
       if fi % 60 == 0:
