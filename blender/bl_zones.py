@@ -1025,6 +1025,8 @@ def build_zone_propagate(B: Builder) -> None:
       plug_tray(B, acc, f, (0, -ln / 2 + 0.36 + t * 0.62, tz + 0.003), 0.34, 0.54, 4, 5, rng, age)
     for r, pv in enumerate(np.arange(-ln / 2 + 0.3, ln / 2 - 0.2, 0.62)):
       for sg in (-1, 1):
+        if bi == 0 and sg < 0 and r < 3:      # kept clear: the seeded trays from the Seed zone are set out here (handoff.py)
+          continue
         B.lathe(TRAY_K, f.pt(sg * 0.38, float(pv), tz + 0.003), [(0.0, 0.004), (0.14, 0.004), (0.16, 0.02), (0.15, 0.0)], n=12)
         if (r + (sg > 0) + bi) % 2 == 0 and pv + 0.31 < ln / 2 - 0.15:
           plug_tray(B, acc, f, (sg * 0.50, float(pv) + 0.31, tz + 0.003), 0.26, 0.22, 3, 2, rng, min(1.0, (r + bi) / 10 + 0.1))

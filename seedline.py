@@ -42,7 +42,7 @@ GATE_K = {"seed": 20}
 END_STOP_X = CONV_X0 + 34 * PITCH                      # fixed stop at the pickup zone
 STACK_X, STACK_Z = -1.84, 0.02
 PLACE_X = -1.25
-CART_X, CART_Z = 1.86, 0.02
+CART_X, CART_Z = 2.52, 0.02          # tray centre on the germination cart (handoff.py), parked past the table end
 PLATE_Y, PLATE_Z = 0.34, 0.10
 HEAD_Z0 = 0.62                   # head origin height with gz = 0
 HOOK_LEDGE = -0.30               # ledge top below the head origin
@@ -164,7 +164,7 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
   root.add_geom(name="sl_endstop", type=BOX, pos=[END_STOP_X, 0, ROLL_TOP + 0.016], size=[0.006, 0.12, 0.018], material="sl_yellow",
                 friction=[0.3, 0.005, 0.001], contype=1, conaffinity=1)
 
-  # ---- stack pad, cart shelf, seed plate ------------------------------------------
+  # ---- stack pad, seed plate ------------------------------------------
   root.add_geom(name="sl_stackpad", type=BOX, pos=[STACK_X - FLANGE / 2, 0, STACK_Z / 2], size=[(TL + FLANGE) / 2 + 0.01, TW / 2 + 0.01, STACK_Z / 2],
                 material="sl_dark", friction=[1.0, 0.01, 0.001], contype=1, conaffinity=1)
   for sg in (-1, 1):   # corner posts that keep the stack square (clear of the hook fingers)
@@ -172,8 +172,6 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
       root.add_geom(name=f"sl_stackpost{sg}{ex}", type=BOX,
                     pos=[STACK_X + (ex * (TL / 2 + 0.008) if ex > 0 else -(TL / 2 + FLANGE + 0.008)), sg * (TW / 2 - 0.03), 0.13],
                     size=[0.004, 0.02, 0.13], material="sl_steel", friction=[0.1, 0.002, 0.001], contype=1, conaffinity=1)
-  root.add_geom(name="sl_cartshelf", type=BOX, pos=[CART_X - FLANGE / 2, 0, CART_Z / 2], size=[(TL + FLANGE) / 2 + 0.015, TW / 2 + 0.02, CART_Z / 2],
-                material="sl_green", friction=[1.0, 0.01, 0.001], contype=1, conaffinity=1)
   px = zone_center("seed")
   root.add_geom(name="sl_seedplate", type=BOX, pos=[px, PLATE_Y, PLATE_Z / 2], size=[0.24, 0.125, PLATE_Z / 2], material="sl_plate",
                 friction=[1.0, 0.02, 0.01], condim=6, contype=1, conaffinity=1)
@@ -230,11 +228,11 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
       for ex in (-1, 0, 1):
         root.add_geom(name=f"sl_post{sg}{ex}", type=BOX, pos=[ex * 2.05, sg * rail_y, rail_z / 2 - 0.2], size=[0.03, 0.03, rail_z / 2 + 0.2], material="sl_steel", **vis)
   br = root.add_body(name="sl_bridge", pos=[0, 0, rail_z + 0.05])
-  br.add_joint(name="sl_gx", type=SLIDE, axis=[1, 0, 0], range=[-1.95, 1.95], damping=80.0)
+  br.add_joint(name="sl_gx", type=SLIDE, axis=[1, 0, 0], range=[-1.95, 2.60], damping=80.0)
   _inertial(br, 6.0, (0.1, 1.2, 0.1)); br.gravcomp = 1.0
   if not P(br, "sl_bridge", "sl_bridge_v"):
     br.add_geom(name="sl_beam", type=BOX, size=[0.05, rail_y + 0.05, 0.04], material="sl_yellow", **vis)
-  _pos(spec, "sl_gx", "sl_gx", 3000.0, -1.95, 1.95)
+  _pos(spec, "sl_gx", "sl_gx", 3000.0, -1.95, 2.60)
   car = br.add_body(name="sl_carriage", pos=[0, 0, 0])
   car.add_joint(name="sl_gy", type=SLIDE, axis=[0, 1, 0], range=[-0.45, 0.45], damping=40.0)
   _inertial(car, 2.0, (0.2, 0.2, 0.2)); car.gravcomp = 1.0
@@ -514,7 +512,8 @@ class SeedLineController:
     self._say("to_cart")
     yield from self._grab(ux, lip_on_rollers)
     yield from self._move(1.0, sl_gz=0.0)
-    yield from self._move(1.5, sl_gx=CART_X)
+    yield from self._move(2.4, sl_gx=CART_X)
+    yield from self._wait(0.3)
     yield from self._move(1.2, sl_gz=self._gz(CART_Z + order * (TH + 0.001) + TH - 0.004 - 0.003, HOOK_LEDGE))   # ledges drop clear of the lips
     yield from self._move(0.5, sl_hook_l=0.0, sl_hook_r=0.0)
     yield from self._wait(0.3)                                 # both hooks fully open before the head lifts

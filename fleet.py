@@ -428,6 +428,9 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   px, py = L.zone_point("seed", su, sv)
   import seedline
   seedline.add_seed_line(spec, world, [px, py, sz], L.zone_yaw("seed"), pack=P)
+  # ---- Seed -> Propagate hand-off: germination cart on an AMR, nursery unloader ----
+  import handoff
+  handoff.add_handoff(spec, world, pack=P)
 
   # ---- Misting boom over the nursery benches --------------------------------
   px, py = L.zone_point("propagate", 0.0, 0.0)
@@ -675,6 +678,8 @@ class FleetController:
     self._t_now = 0.0
     from seedline import SeedLineController
     self.seedline = SeedLineController(model)
+    from handoff import HandoffController
+    self.handoff = HandoffController(model, ready=lambda: self.seedline.stage == "done")
 
   def has(self, name: str) -> bool:
     return name in self._a
@@ -723,6 +728,7 @@ class FleetController:
     self._t_now = float(data.time)
     self._write(data.ctrl, self._t_now)
     self.seedline.pre_step(data)
+    self.handoff.pre_step(data)
     if self.enable_vision:
       if self.vision is None:
         try:
@@ -739,6 +745,7 @@ class FleetController:
     m = self.model
     self.plants.initialize_pose(data)
     self.seedline.initialize_pose(data)
+    self.handoff.initialize_pose(data)
     tmp = np.zeros(m.nu)
     self._write(tmp, 0.0)
     for name, i in self._a.items():

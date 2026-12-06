@@ -885,12 +885,14 @@ def seeder(K: Kit) -> None:
   floor = -L.SEED_LINE[4]
   # ---- static gantry frame: floor-standing portal over the table -------------------------------------
   K.group = "sl_gantry_frame"
+  hx2, xp = 2.80, 2.76                     # the +x end reaches past the table, over the germination cart
+  xm = (hx2 - hx) / 2
   for sg in (-1, 1):
     y = sg * hy
-    K.extr(ALU, (-hx, y, rz), (hx, y, rz), 0.06)
-    K.rbox(STEEL, (0, y, rz + 0.036), (2 * hx - 0.16, 0.020, 0.012), r=0.002)
+    K.extr(ALU, (-hx, y, rz), (hx2, y, rz), 0.06)
+    K.rbox(STEEL, (xm, y, rz + 0.036), (hx + hx2 - 0.16, 0.020, 0.012), r=0.002)
     for ex in (-1, 1):                      # clear span: no middle posts in front of the work
-      x = ex * 2.05
+      x = xp if ex > 0 else -2.05
       K.extr(ALU, (x, y, floor + 0.012), (x, y, rz - 0.03), 0.06, caps=None)
       K.rbox(STEEL, (x, y, floor + 0.006), (0.16, 0.16, 0.012), r=0.003)
       for dx in (-0.055, 0.055):
@@ -898,18 +900,18 @@ def seeder(K: Kit) -> None:
           K.bolt((x + dx, y + dy, floor + 0.012), "z", 0.006, 0.004)
       if True:
         K.tri_plate(GRAPH, (x - ex * 0.03, y, rz - 0.15), (x - ex * 0.03, y, rz - 0.03), (x - ex * 0.16, y, rz - 0.03), 0.008)
-        K.rbox(RUBBER, (ex * (hx - 0.08), y, rz + 0.05), (0.03, 0.03, 0.03), r=0.006)
-    K.box(RUBBER, (0, y + sg * 0.0312, rz + 0.015), (2 * hx - 0.3, 0.002, 0.016))
-    K.box(RUBBER, (0, y + sg * 0.0312, rz - 0.015), (2 * hx - 0.3, 0.002, 0.016))
-  for ex in (-1, 1):
-    K.extr(ALU, (ex * 2.05, -hy + 0.03, rz - 0.06), (ex * 2.05, hy - 0.03, rz - 0.06), 0.04, caps=None)
+        K.rbox(RUBBER, ((hx2 - 0.08) if ex > 0 else -(hx - 0.08), y, rz + 0.05), (0.03, 0.03, 0.03), r=0.006)
+    K.box(RUBBER, (xm, y + sg * 0.0312, rz + 0.015), (hx + hx2 - 0.3, 0.002, 0.016))
+    K.box(RUBBER, (xm, y + sg * 0.0312, rz - 0.015), (hx + hx2 - 0.3, 0.002, 0.016))
+  for x in (-2.05, xp):
+    K.extr(ALU, (x, -hy + 0.03, rz - 0.06), (x, hy - 0.03, rz - 0.06), 0.04, caps=None)
   K.rbox(GRAPH, (-hx + 0.15, hy + 0.075, rz), (0.09, 0.07, 0.09), r=0.008)
   K.motor((-hx + 0.15, hy + 0.11, rz), "y", 0.036, 0.13, body=GRAPH, fins=5, cap=GREEN)
   K.box(GALV, (0.1, hy + 0.075, rz - 0.034), (2 * hx - 0.5, 0.07, 0.003))
   K.chain([-hx + 0.4, hy + 0.075, rz - 0.018], 0, 2 * hx - 0.9, (0.05, 0.026), pitch=0.065)
-  K.estop((2.05, -hy - 0.031, 0.25), "-y")
+  K.estop((xp, -hy - 0.031, 0.25), "-y")
   K.warn((-2.05, -hy - 0.0312, 0.25), "-y", 0.045)
-  K.stack_light((2.05, hy, rz + 0.032), r=0.022, seg=0.04, pole=0.16)
+  K.stack_light((xp, hy, rz + 0.032), r=0.022, seg=0.04, pole=0.16)
   K.plate_label(["SEEDING LINE SL-1"], (-1.0, -hy - 0.0305, rz), "-y", 0.52, 0.044, bg=GRAPH, fg=INK_W, size=0.026)
   K.plate_label(["ROBOFARM ONE"], (1.0, -hy - 0.0305, rz), "-y", 0.34, 0.044, bg=GREEN, fg=INK_W, size=0.026)
 
@@ -1069,6 +1071,121 @@ def seeder(K: Kit) -> None:
     K.box(SOIL, (0, S.cell_xy(0, j)[1], -0.003), (0.0336, 0.0336, 0.006))
   K.group = "sl_cover_row"                 # origin: cover top
   K.box(VERM, (0, 0, -0.001), (S.PX - 0.0004, 2 * iy - 0.001, 0.002))
+
+
+def handoff_meshes(K: Kit) -> None:
+  """Visual meshes for the Seed -> Propagate hand-off (handoff.py): germination cart, the AMR under it and the
+  nursery unloader. Frames match the bodies there."""
+  import handoff as H
+  import seedline as S
+  TL, TW, FL = S.TL, S.TW, S.FLANGE
+  cx, dz = H.CX, H.DECK_Z
+  dhx, dhy = (TL + FL) / 2 + 0.02, 0.21
+  lx, ly = dhx - 0.03, dhy - 0.015
+  # ---- germination cart (origin: floor under the tray centre, x along the tray) ----------------------
+  K.group = "gc_cart"
+  K.rbox(GREEN, (cx, 0, dz - 0.008), (2 * dhx, 2 * dhy, 0.016), r=0.006, seg=3)
+  K.rbox(WHITE, (cx, 0, dz - 0.03), (2 * dhx - 0.02, 2 * dhy - 0.02, 0.03), r=0.006)
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      x, y = cx + sx * lx, sy * ly
+      K.extr(ALU, (x, y, 0.062), (x, y, dz - 0.04), 0.03, caps=None)
+      K.rbox(GRAPH, (x, y, 0.052), (0.05, 0.04, 0.02), r=0.004)            # caster fork
+      K.wheel((x, y, 0.024), "y", 0.024, 0.02, n=14)
+  for sy in (-1, 1):                                                        # side rails
+    for z in (0.60, H.SADDLE_Z + 0.02):
+      K.extr(ALU, (cx - lx, sy * ly, z), (cx + lx, sy * ly, z), 0.024, caps=None)
+  for sx in (-1, 1):
+    for z in (0.60, H.SADDLE_Z + 0.02):
+      K.extr(ALU, (cx + sx * lx, -ly, z), (cx + sx * lx, ly, z), 0.024, caps=None)
+  # saddle the AMR lifts by, with a locating skirt
+  K.rbox(GRAPH, (cx, 0, H.SADDLE_Z + 0.006), (2 * lx, 2 * ly, 0.012), r=0.004)
+  gap, sk = 0.004, 0.006
+  for sg in (-1, 1):
+    K.rbox(STEEL, (cx + sg * (H.PLATE_HX + gap + sk), 0, H.SADDLE_Z - 0.019), (2 * sk, 2 * (H.PLATE_HY + gap + 2 * sk), 0.038), r=0.002)
+    K.rbox(STEEL, (cx, sg * (H.PLATE_HY + gap + sk), H.SADDLE_Z - 0.019), (2 * (H.PLATE_HX + gap), 2 * sk, 0.038), r=0.002)
+  K.led_bar((cx, -ly - 0.0128, H.SADDLE_Z + 0.02), (0.30, 0.0016, 0.008), GLOW, axis_out=None)
+  # end posts that keep the tray stack square
+  for sg in (-1, 1):
+    for ex in (-1, 1):
+      K.rbox(STEEL, ((TL / 2 + 0.010) if ex > 0 else -(TL / 2 + FL + 0.010), sg * (TW / 2 - 0.03), dz + 0.085), (0.008, 0.04, 0.17), r=0.002)
+  # push handle and labels
+  for sy in (-1, 1):
+    K.can(ALU, (cx - lx - 0.03, sy * (ly - 0.02), dz - 0.02), "z", 0.011, 0.16, 10)
+  K.can(YELLOW, (cx - lx - 0.03, -(ly - 0.02), dz + 0.14), "y", 0.013, 2 * (ly - 0.02), 10)
+  K.plate_label(["GERMINATION CART", "GC-1"], (cx, -dhy - 0.0005, dz - 0.03), "-y", 0.30, 0.05, bg=GRAPH, fg=INK_W, size=0.016)
+  K.plate_label(["TO NURSERY"], (cx, dhy + 0.0005, dz - 0.03), "+y", 0.22, 0.04, bg=YELLOW, fg=INK_K, size=0.018)
+
+  # ---- AMR body (origin: floor under the tray centre; drives along +x) ------------------------------
+  K.group = "amr_body"
+  K.rbox(GRAPH, (cx, 0, 0.065), (0.66, 0.35, 0.07), r=0.02, seg=3)                 # bumper skirt
+  K.rbox(WHITE, (cx, 0, 0.145), (0.62, 0.33, 0.13), r=0.03, seg=4)                 # shell
+  K.rbox(GREEN, (cx, 0, 0.214), (0.50, 0.25, 0.008), r=0.004)
+  for sy in (-1, 1):
+    K.wheel((cx, sy * 0.158, 0.06), "y" if sy > 0 else "-y", 0.06, 0.028, n=18)
+    K.led_bar((cx, sy * 0.1658, 0.165), (0.44, 0.0016, 0.010), GLOW, axis_out=None)
+  for sx in (-1, 1):
+    K.led_bar((cx + sx * 0.3108, 0, 0.165), (0.0016, 0.20, 0.010), LED_G if sx > 0 else LED_R, axis_out=None)
+    K.rbox(LENS, (cx + sx * 0.311, 0, 0.115), (0.004, 0.16, 0.035), r=0.002)       # safety scanner window
+  K.can(GRAPH, (cx + 0.255, 0, 0.21), "z", 0.036, 0.03, 16)                       # lidar
+  K.can(LENS, (cx + 0.255, 0, 0.222), "z", 0.037, 0.012, 16)
+  K.estop((cx - 0.20, -0.166, 0.15), "-y")
+  K.txt(INK_K, "MULE M-1", (cx + 0.10, -0.1655, 0.115), "-y", 0.022)
+  K.txt(INK_K, "MULE M-1", (cx - 0.10, 0.1655, 0.115), "+y", 0.022)
+
+  # ---- AMR lift plate (origin: plate top centre) ----------------------------------------------------
+  K.group = "amr_lift"
+  K.rbox(RUBBER, (0, 0, -0.006), (2 * H.PLATE_HX, 2 * H.PLATE_HY, 0.012), r=0.003)
+  K.rbox(YELLOW, (0, 0, -0.016), (2 * H.PLATE_HX - 0.02, 2 * H.PLATE_HY - 0.02, 0.008), r=0.003)
+  for sx in (-1, 1):
+    K.can(STEEL, (sx * 0.11, 0, -0.10), "z", 0.028, 0.08, 12)
+
+  # ---- nursery unloader frame (origin: lane centre on the floor, x = zone u, y = zone v) -------------
+  K.group = "nu_frame"
+  rx, rz = H.RAIL_DU, H.RAIL_Z
+  v0, v1 = H.PARK_V - 0.42, H.SLOT_V[0] + 0.40
+  K.extr(ALU, (rx, v0 - 0.06, rz), (rx, v1 + 0.06, rz), 0.07, 0.09)
+  K.rbox(STEEL, (rx + 0.039, (v0 + v1) / 2, rz), (0.008, v1 - v0 - 0.1, 0.02), r=0.002)       # linear guide
+  K.box(RUBBER, (rx - 0.0362, (v0 + v1) / 2, rz), (0.002, v1 - v0 - 0.2, 0.03))
+  for vv in (v0, v1):
+    K.extr(ALU, (rx, vv, 0.012), (rx, vv, rz - 0.045), 0.07, caps=None)
+    K.rbox(STEEL, (rx, vv, 0.006), (0.20, 0.20, 0.012), r=0.003)
+    for dx in (-0.07, 0.07):
+      for dy in (-0.07, 0.07):
+        K.bolt((rx + dx, vv + dy, 0.012), "z", 0.006, 0.004)
+    sg = 1 if vv == v0 else -1
+    K.tri_plate(GRAPH, (rx, vv + sg * 0.035, rz - 0.20), (rx, vv + sg * 0.035, rz - 0.045), (rx, vv + sg * 0.19, rz - 0.045), 0.008)
+  K.chain([rx - 0.06, v0 + 0.25, rz + 0.06], 1, v1 - v0 - 0.5, (0.05, 0.026), pitch=0.065)
+  K.box(GALV, (rx - 0.06, (v0 + v1) / 2, rz + 0.045), (0.07, v1 - v0 - 0.3, 0.003))
+  K.estop((rx - 0.036, v0, 1.0), "-x")
+  K.stack_light((rx, v0, rz + 0.045), r=0.02, seg=0.035, pole=0.10)
+  K.plate_label(["NURSERY LOADER NL-1"], (rx - 0.0355, (v0 + v1) / 2, rz), "-x", 0.50, 0.044, bg=GRAPH, fg=INK_W, size=0.024)
+
+  # ---- unloader carriage with its cantilever arm (origin: rail centre) -------------------------------
+  K.group = "nu_carriage"
+  reach = -rx
+  K.rbox(GRAPH, (0.03, 0, 0.0), (0.15, 0.20, 0.17), r=0.012, seg=3)
+  K.rbox(YELLOW, (0.03, 0, 0.091), (0.156, 0.206, 0.012), r=0.004)
+  K.motor((-0.01, 0, 0.097), "z", 0.03, 0.08, body=GRAPH, fins=4, cap=GREEN)
+  for sy in (-1, 1):
+    K.extr(ALU, (0.08, sy * 0.062, 0.02), (reach + 0.075, sy * 0.062, 0.02), 0.04, 0.07, caps=YELLOW)
+    K.led_bar((reach / 2 + 0.08, sy * 0.0828, 0.02), (reach - 0.2, 0.0016, 0.008), GLOW, axis_out=None)
+  K.rbox(GRAPH, (reach, 0.062 + 0.02, 0.02), (0.13, 0.012, 0.10), r=0.003)          # z-drive housing at the arm tip
+  K.rbox(GRAPH, (reach, -0.062 - 0.02, 0.02), (0.13, 0.012, 0.10), r=0.003)
+  K.motor((reach + 0.03, 0.062 + 0.026, 0.02), "y", 0.024, 0.06, body=GRAPH, fins=3, cap=GREEN)
+  K.txt(INK_K, "NL-1", (reach / 2 + 0.08, -0.0832, 0.045), "-y", 0.02)
+
+  # ---- unloader head: ram + hook tool plate (origin: head body) -------------------------------------
+  K.group = "nu_head"
+  K.extr(ALU, (0, 0, -0.14), (0, 0, 0.40), 0.06, caps=DARK)
+  K.rbox(STEEL, (0.032, 0, 0.13), (0.006, 0.016, 0.50), r=0.002)
+  K.rbox(WHITE, (0, 0, -0.15), (0.42, 0.40, 0.022), r=0.008, seg=3)
+  K.rbox(GREEN, (0, 0, -0.137), (0.26, 0.26, 0.006), r=0.003)
+  K.rbox(GRAPH, (0, 0, -0.12), (0.11, 0.11, 0.04), r=0.006)
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      K.bolt((sx * 0.18, sy * 0.17, -0.139), "z", 0.006, 0.004)
+  K.txt(INK_K, "TRAY LIFT", (0, -0.2008, -0.15), "-y", 0.012)
 
 
 def boom(K: Kit) -> None:
@@ -1364,6 +1481,7 @@ def build() -> dict:
   shuttle(K)
   carousel(K)
   seeder(K)
+  handoff_meshes(K)
   boom(K)
   turntable(K)
   express(K)
