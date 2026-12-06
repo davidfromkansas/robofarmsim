@@ -142,7 +142,7 @@ def bake(terrain_dir: str, span: float) -> None:
   def mean(name, fallback):
     q = os.path.join(tex, name + "_albedo.png")
     return np.asarray(Image.open(q).convert("RGB"), dtype=np.float64).reshape(-1, 3).mean(0) / 255.0 if os.path.isfile(q) else np.array(fallback)
-  sand, reg, rock = mean("mars_dune", (0.78, 0.46, 0.25)), mean("mars_regolith", (0.72, 0.45, 0.27)), mean("mars_rock", (0.50, 0.34, 0.25))
+  sand, reg, rock = mean("mars_scan_sand", (0.76, 0.43, 0.23)), mean("mars_scan_gravel", (0.60, 0.35, 0.21)), mean("mars_scan_cliff", (0.50, 0.29, 0.18))
   ss = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
   w_reg = ss(0.24, 0.36, slope)[..., None]; w_rock = ss(0.48, 0.62, slope)[..., None]
   strata = 0.86 + 0.14 * np.sin(1.7 * Hd + 0.6 * mid)               # layered beds across the cliffs
@@ -154,7 +154,7 @@ def bake(terrain_dir: str, span: float) -> None:
     g = gaussian_filter(g, 3.0)
     lo, hi = np.percentile(g, 1), np.percentile(g, 99)
     rgb = rgb * (0.90 + 0.20 * np.clip((g - lo) / max(hi - lo, 1e-6), 0, 1))[..., None]
-  rgb = rgb * (1.0 + 0.05 * fine)[..., None] * (0.80 + 0.22 * np.clip(shade, 0, 1.5))[..., None]
+  rgb = rgb * (0.95 + 0.05 * fine)[..., None] * (0.80 + 0.22 * np.clip(shade, 0, 1.5))[..., None]
   Image.fromarray((np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(tex, "mars_ortho_albedo.png"), optimize=True)
   Image.new("RGB", (64, 64), (128, 128, 255)).save(os.path.join(tex, "mars_ortho_normal.png"))
   Image.new("RGB", (64, 64), (235, 235, 235)).save(os.path.join(tex, "mars_ortho_rough.png"))

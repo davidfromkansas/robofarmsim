@@ -24,8 +24,10 @@ from bl_campus import (DARK, GLASS, GREY, JOINT, LED_AMBER, LED_RED, LED_W, LED_
 REGOLITH = mat("mars_regolith", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.92, tex="mars_regolith", tile=3.0)
 SAND = mat("mars_sand", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.95, tex="mars_sand", tile=2.2)
 ROCK = mat("mars_rock", (1.0, 1.0, 1.0, 1), specular=0.08, shininess=0.1, roughness=0.85, tex="mars_rock", tile=1.4)
-DUNE = mat("mars_dune", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.95, tex="mars_dune", tile=12.0)
-CLIFF = mat("mars_cliff", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, roughness=0.88, tex="mars_rock", tile=4.5)
+# real-terrain surfaces: scanned ground (Poly Haven, see tools/import_scans.py) pulled to Mars colours
+DUNE = mat("mars_dune", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.95, tex="mars_scan_sand", tile=5.0)
+SCREE = mat("mars_scree", (1.0, 1.0, 1.0, 1), specular=0.04, shininess=0.05, roughness=0.92, tex="mars_scan_gravel", tile=4.0)
+CLIFF = mat("mars_cliff", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, roughness=0.88, tex="mars_scan_cliff", tile=7.0)
 PAD = mat("mars_pad", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, roughness=0.85, tex="mars_pad", tile=2.4)
 TRACK = mat("mars_track", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.9, tex="mars_track", tile=3.2)
 PV = mat("solar_pv", (1.0, 1.0, 1.0, 1), specular=0.85, shininess=0.9, roughness=0.12, tex="solar_cell", tile=1.0, uv="mesh")
@@ -285,7 +287,7 @@ def build_terrain(B: Builder) -> None:
   D = dune_mask(X, Y)
   verts = np.stack([X, Y, Z], -1).reshape(-1, 3)
   nr = len(rings)
-  faces = {REGOLITH: [], SAND: [], DUNE: [], CLIFF: []}
+  faces = {REGOLITH: [], SAND: [], DUNE: [], SCREE: [], CLIFF: []}
   # real ground, rebuilt sharp: smooth sand on the flats, pebbly regolith on the slopes, bare bedrock on the cliffs
   real = dtm() is not None
   if real:
@@ -297,7 +299,7 @@ def build_terrain(B: Builder) -> None:
       q = ((i + 1) * na + j, (i + 1) * na + j2, i * na + j2, i * na + j)
       if real:
         sl = 0.25 * (S[i, j] + S[i + 1, j] + S[i, j2] + S[i + 1, j2]) + DZ[i, j]
-        faces[CLIFF if sl > 0.55 else REGOLITH if sl > 0.30 else DUNE].append(q)
+        faces[CLIFF if sl > 0.55 else SCREE if sl > 0.30 else DUNE].append(q)
       else:
         sand = (D[i, j] + D[i + 1, j] + D[i, j2] + D[i + 1, j2]) > 1.4
         faces[SAND if sand else REGOLITH].append(q)

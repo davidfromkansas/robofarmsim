@@ -1398,8 +1398,8 @@
    "specular": 0.06,
    "shininess": 0.08,
    "roughness": 0.88,
-   "tex": "mars_rock",
-   "tile": 4.5
+   "tex": "mars_scan_cliff",
+   "tile": 7.0
   },
   "cp_mars_dune": {
    "rgba": [
@@ -1412,10 +1412,10 @@
    "specular": 0.03,
    "shininess": 0.04,
    "roughness": 0.95,
-   "tex": "mars_dune",
-   "tile": 12.0
+   "tex": "mars_scan_sand",
+   "tile": 5.0
   },
-  "cp_mars_regolith": {
+  "cp_mars_scree": {
    "rgba": [
     1.0,
     1.0,
@@ -1423,11 +1423,11 @@
     1.0
    ],
    "emission": 0.0,
-   "specular": 0.03,
-   "shininess": 0.04,
+   "specular": 0.04,
+   "shininess": 0.05,
    "roughness": 0.92,
-   "tex": "mars_regolith",
-   "tile": 3.0
+   "tex": "mars_scan_gravel",
+   "tile": 4.0
   },
   "cp_wear_black_rubber": {
    "rgba": [
@@ -4027,9 +4027,9 @@
    "faces": 118678
   },
   {
-   "name": "mars_terrain__cp_mars_regolith",
-   "obj": "mars_terrain__cp_mars_regolith.obj",
-   "material": "cp_mars_regolith",
+   "name": "mars_terrain__cp_mars_scree",
+   "obj": "mars_terrain__cp_mars_scree.obj",
+   "material": "cp_mars_scree",
    "group": "mars_terrain",
    "verts": 61200,
    "faces": 2450
