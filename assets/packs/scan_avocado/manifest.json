@@ -1,0 +1,37 @@
+{
+ "source": "KhronosGroup/glTF-Sample-Assets Models/Avocado (Microsoft)",
+ "license": "CC0 1.0 Universal",
+ "height_m": 0.11,
+ "size_m": [
+  0.0745,
+  0.0485,
+  0.1101
+ ],
+ "materials": {
+  "scan_avocado": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.2,
+   "shininess": 0.3,
+   "roughness": 1.0,
+   "metallic": 0.0,
+   "tex": "scan_avocado",
+   "tile": 1.0
+  }
+ },
+ "meshes": [
+  {
+   "name": "scan_avocado",
+   "obj": "avocado.obj",
+   "material": "scan_avocado",
+   "group": "scan",
+   "verts": 268,
+   "faces": 435
+  }
+ ]
+}

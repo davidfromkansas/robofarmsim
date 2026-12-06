@@ -72,7 +72,7 @@
    "shininess": 0.3,
    "roughness": 0.6,
    "metallic": 0.0,
-   "tex": "plastic_grain",
+   "tex": "wear_plastic",
    "tile": 0.25
   },
   "cp_fleet_rubber": {
@@ -87,7 +87,7 @@
    "shininess": 0.1,
    "roughness": 0.9,
    "metallic": 0.0,
-   "tex": "rubber_tread",
+   "tex": "wear_rubber",
    "tile": 0.12
   },
   "cp_fleet_alu": {
@@ -102,7 +102,7 @@
    "shininess": 0.8,
    "roughness": 0.32,
    "metallic": 1.0,
-   "tex": "steel_brushed",
+   "tex": "wear_stainless",
    "tile": 0.5
   },
   "cp_fleet_steel": {
@@ -117,7 +117,7 @@
    "shininess": 0.85,
    "roughness": 0.3,
    "metallic": 1.0,
-   "tex": "steel_brushed",
+   "tex": "wear_stainless",
    "tile": 0.4
   },
   "cp_fleet_galv": {
@@ -454,8 +454,8 @@
    "specular": 0.3,
    "shininess": 0.4,
    "roughness": 0.55,
-   "tex": "plastic_grain",
-   "tile": 0.2
+   "tex": "wear_crate",
+   "tile": 0.6
   },
   "cp_fleet_crate_green": {
    "rgba": [
@@ -468,8 +468,8 @@
    "specular": 0.3,
    "shininess": 0.4,
    "roughness": 0.55,
-   "tex": "plastic_grain",
-   "tile": 0.2
+   "tex": "wear_crate",
+   "tile": 0.6
   },
   "cp_fleet_crate_red": {
    "rgba": [
@@ -482,8 +482,8 @@
    "specular": 0.3,
    "shininess": 0.4,
    "roughness": 0.55,
-   "tex": "plastic_grain",
-   "tile": 0.2
+   "tex": "wear_crate",
+   "tile": 0.6
   },
   "cp_fleet_crate_yellow": {
    "rgba": [
@@ -496,8 +496,8 @@
    "specular": 0.3,
    "shininess": 0.4,
    "roughness": 0.55,
-   "tex": "plastic_grain",
-   "tile": 0.2
+   "tex": "wear_crate",
+   "tile": 0.6
   },
   "cp_fleet_crate_blue": {
    "rgba": [
@@ -510,8 +510,8 @@
    "specular": 0.3,
    "shininess": 0.4,
    "roughness": 0.55,
-   "tex": "plastic_grain",
-   "tile": 0.2
+   "tex": "wear_crate",
+   "tile": 0.6
   }
  },
  "meshes": [
