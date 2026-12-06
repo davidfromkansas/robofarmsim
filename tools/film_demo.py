@@ -365,7 +365,7 @@ def shot_seed(ep, u):
   c = np.array([-11.2, 5.1, 1.2])          # middle of the seeding table
   tgt = lerp(c, h, 0.9) + [0, 0, -0.3]
   e = ease(u)
-  pos = tgt + polar([0, 0, 0], lerp(2.0, 1.75, e), lerp(197, 204, e), lerp(0.62, 0.55, e))
+  pos = tgt + polar([0, 0, 0], lerp(2.0, 1.75, e), lerp(-28, -16, e), lerp(0.62, 0.55, e))
   return pos, tgt, 50, False
 
 
@@ -425,16 +425,24 @@ def shot_s6(ep, u):
   p = ep.body("g1_dispatch_pelvis")
   cr = ep.body("shipping_crate_0")
   e = ease(u)
-  pos = lerp([-3.0, 1.2, 1.45], [-3.4, 0.9, 1.5], e)
+  pos = lerp([-2.9, 1.2, 1.45], [-3.1, 1.05, 1.5], e)
   return pos, lerp(p + [0.0, -0.3, 0.1], cr, 0.4), lerp(50, 44, e), False
+
+
+def shot_s6b(ep, u):
+  p = ep.body("g1_dispatch_pelvis")
+  cr = ep.body("shipping_crate_0")
+  e = ease(u)
+  pos = lerp([-2.3, -3.5, 1.55], [-2.75, -3.3, 1.45], e)
+  return pos, lerp(p + [0.0, -0.3, 0.1], cr, 0.5), lerp(46, 40, e), False
 
 
 def shot_express(ep, u):
   c = ep.body("express_crate1")
   deck = np.array([-11.35, -4.62, 0.78])
   e = ease(u)
-  pos = deck + lerp([1.3, -1.9, 1.15], [0.5, -1.55, 1.0], e)
-  return pos, lerp(c, deck + [0.5, 0.2, 0.0], 0.6) + [0, 0, -0.38], 56, False
+  pos = deck + lerp([0.9, -1.7, 1.0], [0.3, -1.5, 0.9], e)
+  return pos, lerp(c, deck + [0.5, 0.2, 0.0], 0.6) + [0, 0, -0.2], 56, False
 
 
 def shot_hall(ep, u):
@@ -462,7 +470,8 @@ SHOTS = [
     ("drone",     4.0, [(0, 6.9), (1, 11.6)],                              4,    shot_drone),
     ("s4",        5.2, [(0, 4.6), (0.3, 6.0), (0.6, 7.0), (1, 9.4)],       5,    shot_s4),
     ("s5",        5.2, [(0, 12.4), (0.55, 15.9), (0.8, 16.5), (1, 17.6)],  6,    shot_s5),
-    ("s6",        6.4, [(0, 22.8), (1, 33.8)],                             7,    shot_s6),
+    ("s6",        3.4, [(0, 22.8), (1, 28.6)],                             7,    shot_s6),
+    ("s6b",       3.4, [(0, 28.6), (0.8, 33.4), (1, 34.0)],                7,    shot_s6b),
     ("express",   3.8, [(0, 42.0), (1, 47.6)],                             7,    shot_express),
     ("hall",      3.2, [(0, 48.0), (1, 53.0)],                             8,    shot_hall),
     ("close",     4.2, [(0, 53.0), (1, 60.0)],                             None, shot_close),
