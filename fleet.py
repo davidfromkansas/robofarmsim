@@ -688,6 +688,8 @@ class FleetController:
       enable_vision = os.environ.get("ROBOFARM_FLEET_VISION", "1") not in ("0", "false", "off")
     self.enable_vision = bool(enable_vision)
     self.vision = None                      # FleetVision, created lazily on the simulation thread
+    from living_plants import LivingPlants
+    self.plants = LivingPlants(model)       # breeze on the vine shoots + Growth Lab time-lapse (visual only)
     self._lag: dict[str, float] = {}        # seconds a mobile base has been held back along its path
     self._held: dict[str, float] = {}       # sim time of the last hold request per base
     self.paths = _paths()
@@ -740,6 +742,7 @@ class FleetController:
     return {k: v for k, v in ctrl.items()}
 
   def pre_step(self, data: mujoco.MjData) -> None:
+    self.plants.pre_step(data)
     if not self.enabled:
       return
     self._t_now = float(data.time)
@@ -758,6 +761,7 @@ class FleetController:
   def initialize_pose(self, data: mujoco.MjData) -> None:
     """Start every position-controlled fleet joint on its t=0 target (no start-up lurch)."""
     m = self.model
+    self.plants.initialize_pose(data)
     tmp = np.zeros(m.nu)
     self._write(tmp, 0.0)
     for name, i in self._a.items():

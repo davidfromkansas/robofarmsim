@@ -639,8 +639,8 @@ def vine_plant(B: Builder, acc: Acc, f: Frame, v: float, rng, crop: str, z0: flo
         d = np.array([math.cos(a2), math.sin(a2), 0.0])
         nf = 4 if k < 4 else 3
         PL.tomato_truss(acc, p, a2, 1.15 - 0.32 * (k - 1), nf, rng)      # ripe at the bottom, green higher up
-      if k >= nn - 3:
-        PL.flower_truss(acc, p, ang + math.pi + rng.uniform(-0.5, 0.5), rng, n=int(rng.integers(2, 5)))
+      if k == nn - 2:       # one small flower truss near the tip (kept sparse: the pollinator drones look for yellow)
+        PL.flower_truss(acc, p, ang + math.pi + rng.uniform(-0.5, 0.5), rng, n=int(rng.integers(2, 4)))
     elif crop == "cucumber":
       d = np.array([math.cos(ang), math.sin(ang), 0.0])
       PL.cucumber_leaf(acc, p, ang, rng.uniform(0.85, 1.2) * (1.0 if k < nn - 1 else 0.6), rng)

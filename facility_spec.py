@@ -2662,6 +2662,8 @@ def build_farm_spec(
   _campus.add_campus_statics(world, campus_man)
   _campus.add_zone_dressing(world, sr_catalog, rng, _place_simready_asset)
   fleet_info = _fleet.add_fleet(spec, world, sr_catalog, rng)
+  import living_plants as _living_plants
+  _living_plants.add_living_plants(spec, world)   # swaying vine shoots + Growth Lab time-lapse (own RNG)
 
   # Slow-spinning SimReady HVLS fan hanging under the dome's oculus
   if "ventilation_ceilingFan_hvls_a01" in sr_catalog:
