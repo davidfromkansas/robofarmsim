@@ -289,7 +289,7 @@ def remap(keys, u: float) -> float:
 EVENT_PREFIXES = ("seed_plug_supply_", "qc_plug_", "prop_tray_", "lettuce_", "nft_harvest_tray", "damaged_leaf_",
                   "vine_tomato_", "vine_strawberry_", "belt_", "perturb_bruised_", "clamshell_", "shipping_crate_",
                   "wash_plug_", "wash_tray_active", "spent_", "g1_dispatch_pelvis", "g1_turnaround_pelvis",
-                  "express_crate", "seeder_head", "shuttle0_fork", "care_cart", "drone0", "forklift", "g2_base",
+                  "express_crate", "sl_head", "shuttle0_fork", "care_cart", "drone0", "forklift", "g2_base",
                   "m20_base", "scout_base", "boom", "uvc_base", "tug_base")
 
 
@@ -363,7 +363,7 @@ def shot_open(ep, u):
 
 
 def shot_seed(ep, u):
-  h = ep.body("seeder_head")
+  h = ep.body("sl_head")
   c = np.array([-11.2, 5.1, 1.2])          # middle of the seeding table
   tgt = lerp(c, h, 0.9) + [0, 0, -0.3]
   e = ease(u)

@@ -54,6 +54,9 @@ PIPE = mat("fleet_pipe_blue", (0.12, 0.42, 0.78, 1), specular=0.5, shininess=0.7
 RED = mat("fleet_red", (0.84, 0.10, 0.08, 1), specular=0.5, shininess=0.7, roughness=0.35)
 PU = mat("fleet_pu_orange", (0.95, 0.45, 0.08, 1), specular=0.5, shininess=0.7, roughness=0.35)
 CLEAR = mat("fleet_clear", (0.80, 0.90, 0.96, 0.30), specular=0.9, shininess=0.95, roughness=0.1)
+SOIL = mat("fleet_soil", (0.30, 0.20, 0.13, 1), specular=0.03, shininess=0.05, roughness=0.95, tex="zones_substrate", tile=0.12)
+SOIL_D = mat("fleet_soil_dark", (0.17, 0.11, 0.07, 1), specular=0.03, shininess=0.05, roughness=0.95, tex="zones_substrate", tile=0.12)
+VERM = mat("fleet_vermiculite", (0.74, 0.64, 0.44, 1), specular=0.08, shininess=0.1, roughness=0.9, tex="zones_substrate", tile=0.05)
 SEED = mat("fleet_seed", (0.70, 0.55, 0.32, 1), specular=0.05, shininess=0.1)
 BRISTLE = mat("fleet_bristle", (0.99, 0.84, 0.22, 1), specular=0.05, shininess=0.05, roughness=0.95)
 MIST = mat("fleet_mist", (0.78, 0.92, 1.0, 0.16), specular=0.0, shininess=0.0)
@@ -870,103 +873,182 @@ def carousel(K: Kit) -> None:
 
 
 def seeder(K: Kit) -> None:
-  su, sv, slen, swid, sz = L.SEED_LINE
-  hy = swid / 2 + 0.06                      # rail centre line (0.51)
-  hx = slen / 2                             # 2.1
-  # ---- static gantry frame (origin = centre of the tray line, z = table top) -------------------------
-  K.group = "seeder_frame"
+  """Visual meshes for the seeding line (seedline.py). Frames match the bodies there; origin of the static
+  groups is the table-top centre with x along the line."""
+  import seedline as S
+  TL, TW, TH, FL = S.TL, S.TW, S.TH, S.FLANGE
+  hy, rz, hx = 0.58, 0.86, 2.08
+  floor = -L.SEED_LINE[4]
+  # ---- static gantry frame: floor-standing portal over the table -------------------------------------
+  K.group = "sl_gantry_frame"
   for sg in (-1, 1):
     y = sg * hy
-    K.extr(ALU, (-hx, y, 0.55), (hx, y, 0.55), 0.06)
-    K.rbox(STEEL, (0, y, 0.586), (2 * hx - 0.16, 0.020, 0.012), r=0.002)                       # profiled linear rail
-    for ex in (-1, 1):
-      x = ex * (hx - 0.03)
-      K.extr(ALU, (x, y, 0.0), (x, y, 0.52), 0.06, caps=None)
-      # clamp foot: angle bracket gripping the table edge
-      K.rbox(STEEL, (x, y - sg * 0.06, 0.006), (0.10, 0.18, 0.012), r=0.003)
-      K.rbox(STEEL, (x, y + sg * 0.036, -0.03), (0.10, 0.012, 0.085), r=0.003)
-      for dx in (-0.03, 0.03):
-        K.bolt((x + dx, y - sg * 0.11, 0.012), "z", 0.006, 0.004)
-      K.tri_plate(GRAPH, (x - ex * 0.03, y, 0.40), (x - ex * 0.03, y, 0.52), (x - ex * 0.16, y, 0.52), 0.008)   # corner gusset
-      K.tri_plate(GRAPH, (x, y - sg * 0.03, 0.012), (x, y - sg * 0.12, 0.012), (x, y - sg * 0.03, 0.12), 0.008)
-      K.rbox(RUBBER, (ex * (hx - 0.11), y, 0.60), (0.03, 0.03, 0.03), r=0.006)                  # travel end stop
-    # x-axis timing belt on the outer face, end pulleys
-    K.box(RUBBER, (0, y + sg * 0.0312, 0.565), (2 * hx - 0.3, 0.002, 0.016))
-    K.box(RUBBER, (0, y + sg * 0.0312, 0.535), (2 * hx - 0.3, 0.002, 0.016))
-    for ex in (-1, 1):
-      K.can(STEEL, (ex * (hx - 0.15), y + sg * 0.030, 0.55), "y" if sg > 0 else "-y", 0.024, 0.012, 12, bv=0.002)
-  # end cross ties keep the frame square
+    K.extr(ALU, (-hx, y, rz), (hx, y, rz), 0.06)
+    K.rbox(STEEL, (0, y, rz + 0.036), (2 * hx - 0.16, 0.020, 0.012), r=0.002)
+    for ex in (-1, 0, 1):
+      x = ex * 2.05
+      K.extr(ALU, (x, y, floor + 0.012), (x, y, rz - 0.03), 0.06, caps=None)
+      K.rbox(STEEL, (x, y, floor + 0.006), (0.16, 0.16, 0.012), r=0.003)
+      for dx in (-0.055, 0.055):
+        for dy in (-0.055, 0.055):
+          K.bolt((x + dx, y + dy, floor + 0.012), "z", 0.006, 0.004)
+      if ex:
+        K.tri_plate(GRAPH, (x - ex * 0.03, y, rz - 0.15), (x - ex * 0.03, y, rz - 0.03), (x - ex * 0.16, y, rz - 0.03), 0.008)
+        K.rbox(RUBBER, (ex * (hx - 0.08), y, rz + 0.05), (0.03, 0.03, 0.03), r=0.006)
+    K.box(RUBBER, (0, y + sg * 0.0312, rz + 0.015), (2 * hx - 0.3, 0.002, 0.016))
+    K.box(RUBBER, (0, y + sg * 0.0312, rz - 0.015), (2 * hx - 0.3, 0.002, 0.016))
   for ex in (-1, 1):
-    K.extr(ALU, (ex * (hx - 0.03), -hy + 0.03, 0.49), (ex * (hx - 0.03), hy - 0.03, 0.49), 0.04, caps=None)
-  # servo drive on the -x end, synchronising shaft
-  K.rbox(GRAPH, (-hx + 0.15, hy + 0.075, 0.55), (0.09, 0.07, 0.09), r=0.008)
-  K.motor((-hx + 0.15, hy + 0.11, 0.55), "y", 0.036, 0.13, body=GRAPH, fins=5, cap=GREEN)
-  K.can(STEEL, (-hx + 0.15, -hy, 0.55), "y", 0.008, 2 * hy, 8)
-  # cable chain tray along the +y rail
-  K.box(GALV, (0.1, hy + 0.075, 0.516), (2 * hx - 0.5, 0.07, 0.003))
-  K.box(GALV, (0.1, hy + 0.110, 0.528), (2 * hx - 0.5, 0.003, 0.026))
-  K.chain([-hx + 0.4, hy + 0.075, 0.532], 0, 2 * hx - 0.9, (0.05, 0.026), pitch=0.065)
-  # e-stop, stack light, ID plate
-  K.estop((hx - 0.03, -hy - 0.031, 0.36), "-y")
-  K.warn((-hx + 0.03, -hy - 0.0312, 0.36), "-y", 0.045)
-  K.stack_light((hx - 0.03, hy, 0.582), r=0.022, seg=0.04, pole=0.16)
-  K.plate_label(["GANTRY SEEDER GS-1"], (0.0, -hy - 0.0305, 0.55), "-y", 0.52, 0.044, bg=GRAPH, fg=INK_W, size=0.026)
-  K.plate_label(["ROBOFARM ONE"], (1.2, -hy - 0.0305, 0.55), "-y", 0.34, 0.044, bg=GREEN, fg=INK_W, size=0.026)
+    K.extr(ALU, (ex * 2.05, -hy + 0.03, rz - 0.06), (ex * 2.05, hy - 0.03, rz - 0.06), 0.04, caps=None)
+  K.rbox(GRAPH, (-hx + 0.15, hy + 0.075, rz), (0.09, 0.07, 0.09), r=0.008)
+  K.motor((-hx + 0.15, hy + 0.11, rz), "y", 0.036, 0.13, body=GRAPH, fins=5, cap=GREEN)
+  K.box(GALV, (0.1, hy + 0.075, rz - 0.034), (2 * hx - 0.5, 0.07, 0.003))
+  K.chain([-hx + 0.4, hy + 0.075, rz - 0.018], 0, 2 * hx - 0.9, (0.05, 0.026), pitch=0.065)
+  K.estop((2.05, -hy - 0.031, 0.25), "-y")
+  K.warn((-2.05, -hy - 0.0312, 0.25), "-y", 0.045)
+  K.stack_light((2.05, hy, rz + 0.032), r=0.022, seg=0.04, pole=0.16)
+  K.plate_label(["SEEDING LINE SL-1"], (-1.0, -hy - 0.0305, rz), "-y", 0.52, 0.044, bg=GRAPH, fg=INK_W, size=0.026)
+  K.plate_label(["ROBOFARM ONE"], (1.0, -hy - 0.0305, rz), "-y", 0.34, 0.044, bg=GREEN, fg=INK_W, size=0.026)
 
-  # ---- travelling bridge (origin: 0.62 above the table) -------------------------------------------------------
-  K.group = "seeder_bridge"
-  K.extr(ALU, (-0.07, -hy - 0.05, 0.045), (-0.07, hy + 0.05, 0.045), 0.06, 0.09, caps=YELLOW)
+  # ---- travelling bridge (origin: rail + 0.05) ---------------------------------------------------
+  K.group = "sl_bridge"
+  K.extr(ALU, (0, -hy - 0.06, 0.03), (0, hy + 0.06, 0.03), 0.08, 0.09, caps=YELLOW)
   for sg in (-1, 1):
     y = sg * hy
-    K.rbox(GRAPH, (-0.045, y, -0.012), (0.17, 0.085, 0.024), r=0.004)                          # saddle plate
-    for dx in (-0.10, 0.01):
-      K.rbox(STEEL, (dx, y, -0.030), (0.05, 0.046, 0.018), r=0.003)                             # bearing blocks
-      K.box(GREEN, (dx, y, -0.030), (0.052, 0.040, 0.004))
-    for dx in (-0.11, 0.02):
-      K.bolt((dx, y + 0.028, 0.0), "z", 0.005, 0.004)
-      K.bolt((dx, y - 0.028, 0.0), "z", 0.005, 0.004)
-    K.rbox(YELLOW, (-0.045, y + sg * 0.048, -0.022), (0.12, 0.008, 0.06), r=0.002)              # belt clamp
-  # y-axis: linear rail + belt on the front (+x) face, stepper, chain on top
-  K.rbox(STEEL, (-0.037, 0, 0.045), (0.008, 2 * hy - 0.12, 0.018), r=0.002)
-  K.box(RUBBER, (-0.039, 0, 0.078), (0.002, 2 * hy - 0.1, 0.012))
-  K.rbox(GRAPH, (-0.07, hy + 0.09, 0.05), (0.06, 0.06, 0.06), r=0.006)
-  K.motor((-0.07, hy + 0.09, 0.08), "z", 0.026, 0.07, body=GRAPH, fins=3, cap=GREEN)
-  K.box(GALV, (-0.07, -0.05, 0.0915), (0.05, 2 * hy - 0.3, 0.003))
-  K.chain([-0.07, -hy + 0.1, 0.105], 1, 2 * hy - 0.45, (0.04, 0.022), pitch=0.045)
-  K.led_bar((-0.1008, 0, 0.045), (0.0016, 0.5, 0.008), GLOW, axis_out=-1)
-  K.txt(INK_K, "GS-1", (-0.1008, 0.36, 0.045), "-x", 0.03)
+    K.rbox(GRAPH, (0, y, -0.012), (0.19, 0.09, 0.024), r=0.004)
+    for dx in (-0.06, 0.06):
+      K.rbox(STEEL, (dx, y, -0.022), (0.05, 0.046, 0.018), r=0.003)
+      K.box(GREEN, (dx, y, -0.022), (0.052, 0.040, 0.004))
+    K.rbox(YELLOW, (0, y + sg * 0.05, -0.02), (0.12, 0.008, 0.06), r=0.002)
+  K.rbox(STEEL, (0.042, 0, 0.03), (0.008, 2 * hy - 0.14, 0.018), r=0.002)
+  K.box(RUBBER, (0.044, 0, 0.062), (0.002, 2 * hy - 0.12, 0.012))
+  K.rbox(GRAPH, (0, hy + 0.10, 0.04), (0.06, 0.06, 0.06), r=0.006)
+  K.motor((0, hy + 0.10, 0.07), "z", 0.026, 0.07, body=GRAPH, fins=3, cap=GREEN)
+  K.led_bar((-0.0408, 0, 0.03), (0.0016, 0.7, 0.008), GLOW, axis_out=-1)
+  K.txt(INK_K, "SL-1", (-0.0408, 0.42, 0.03), "-x", 0.03)
 
-  # ---- seeding head (origin: bridge - 0.06; plunges 0.26 m) --------------------------------------------------
-  K.group = "seeder_head"
-  K.extr(ALU, (-0.014, 0, -0.02), (-0.014, 0, 0.44), 0.04, caps=DARK)                           # z ram
-  K.rbox(STEEL, (0.0075, 0, 0.21), (0.006, 0.014, 0.42), r=0.002)
-  K.rbox(GRAPH, (-0.014, 0, 0.455), (0.05, 0.05, 0.03), r=0.006)
-  K.motor((-0.014, 0, 0.47), "z", 0.022, 0.06, body=GRAPH, fins=3, cap=GREEN)
-  K.rbox(GRAPH, (0.016, 0, 0.0), (0.016, 0.15, 0.17), r=0.004)                                   # tool plate
+  # ---- y carriage ----------------------------------------------------------------------------------
+  K.group = "sl_carriage"
+  K.rbox(GRAPH, (0, 0, -0.02), (0.18, 0.18, 0.14), r=0.012, seg=3)
+  K.rbox(YELLOW, (0, 0, 0.056), (0.186, 0.186, 0.012), r=0.004)
+  K.motor((0.0, 0.0, 0.062), "z", 0.03, 0.09, body=GRAPH, fins=4, cap=GREEN)
   for sy in (-1, 1):
-    for z in (-0.06, 0.06):
-      K.bolt((0.024, sy * 0.06, z), "x", 0.005, 0.004)
-  # vacuum manifold + four seeding needles with brass tips
-  K.rbox(ALU, (0.062, 0, -0.078), (0.07, 0.14, 0.03), r=0.004)
-  K.box(GREEN, (0.0975, 0, -0.078), (0.0008, 0.12, 0.012))
-  for k in range(4):
-    y = -0.045 + 0.03 * k
-    K.can(STEEL, (0.062, y, -0.165), "z", 0.0045, 0.072, 8)
-    K.can(BRASS, (0.062, y, -0.19), "z", 0.0018, 0.025, 8, r1=0.0045)
-    K.can(BRASS, (0.062, y, -0.063), "z", 0.008, 0.012, 6)                                       # fittings
-    K.hose(PIPE, [(0.062, y, -0.051), (0.062, y * 0.8, -0.03), (0.035, y * 0.5, -0.02), (0.03, y * 0.3, 0.05)], 0.003, 5, 4)
-  # clear seed hopper with lid
-  K.rbox(WHITE, (0.068, 0, -0.045), (0.078, 0.12, 0.036), r=0.006)
-  K.rbox(SEED, (0.068, 0, 0.0), (0.078, 0.122, 0.055), r=0.008)
-  K.rbox(CLEAR, (0.068, 0, 0.022), (0.088, 0.132, 0.10), r=0.01, seg=3)
-  K.rbox(YELLOW, (0.068, 0, 0.078), (0.094, 0.138, 0.014), r=0.005)
-  K.can(GRAPH, (0.068, 0, 0.085), "z", 0.018, 0.008, 12, bv=0.002)
-  K.txt(INK_K, "SEED", (0.1125, 0, 0.045), "+x", 0.018)
-  # vision camera + ring light looking at the tray
-  K.rbox(WHITE, (0.062, -0.10, -0.06), (0.05, 0.045, 0.05), r=0.008, seg=3)
-  K.can(DARK, (0.062, -0.10, -0.094), "z", 0.016, 0.01, 12)
-  K.ring(GLOW, (0.062, -0.10, -0.095), "z", 0.021, 0.003, 14, 4)
-  K.ball(LED_G, (0.088, -0.10, -0.045), 0.0035, 6, 3)
+    K.led_bar((0, sy * 0.0908, -0.02), (0.10, 0.0016, 0.008), GLOW, axis_out=None)
+
+  # ---- z head: ram, tool plate, check camera (origin: head body; tool plate underside at -0.162) ----
+  K.group = "sl_head"
+  K.extr(ALU, (0, 0, -0.14), (0, 0, 0.30), 0.07, caps=DARK)
+  K.rbox(STEEL, (0.037, 0, 0.08), (0.006, 0.016, 0.42), r=0.002)
+  K.rbox(WHITE, (0, 0, -0.15), (0.48, 0.40, 0.024), r=0.008, seg=3)
+  K.rbox(GREEN, (0, 0, -0.136), (0.30, 0.26, 0.006), r=0.003)
+  K.rbox(GRAPH, (0, 0, -0.12), (0.12, 0.12, 0.04), r=0.006)
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      K.bolt((sx * 0.21, sy * 0.17, -0.138), "z", 0.006, 0.004)
+  K.txt(INK_K, "SOW  /  DIBBLE  /  LIFT", (0, -0.2008, -0.15), "-y", 0.012)
+  # vacuum generator with hoses to the needle bar side
+  K.rbox(ALU, (0.14, 0.10, -0.122), (0.09, 0.06, 0.032), r=0.004)
+  K.box(GREEN, (0.14, 0.131, -0.122), (0.07, 0.0008, 0.012))
+  for k in range(3):
+    yy = 0.08 + 0.02 * k
+    K.can(BRASS, (0.17, yy, -0.106), "z", 0.006, 0.01, 6)
+  # vision camera + ring light
+  K.rbox(WHITE, (-0.17, 0, -0.185), (0.05, 0.06, 0.05), r=0.008, seg=3)
+  K.can(DARK, (-0.17, 0, -0.222), "z", 0.018, 0.012, 12)
+  K.ring(GLOW, (-0.17, 0, -0.222), "z", 0.024, 0.003, 14, 4)
+  K.ball(LED_G, (-0.144, 0.02, -0.17), 0.0035, 6, 3)
+
+  # ---- conveyor frame: side channels, legs, drive box (rollers are separate bodies) ----------------
+  K.group = "sl_conveyor"
+  ln = S.N_ROLL * S.PITCH
+  xc = S.CONV_X0 + ln / 2
+  for sg in (-1, 1):
+    y = sg * (TW / 2 + 0.03)
+    K.rbox(GRAPH, (xc, y, S.ROLL_TOP / 2 - 0.004), (ln + 0.04, 0.024, S.ROLL_TOP - 0.008), r=0.003)
+    K.rbox(STEEL, (xc + 0.03, sg * (TW / 2 + 0.012), S.ROLL_TOP + 0.014), (ln + 0.06, 0.012, 0.032), r=0.003)   # tray guide rail
+    K.box(GREEN, (xc, y + sg * 0.0125, S.ROLL_TOP - 0.012), (ln, 0.0008, 0.010))
+    for i in range(0, S.N_ROLL, 2):
+      K.bolt((S.CONV_X0 + (i + 0.5) * S.PITCH, y + sg * 0.012, S.ROLL_TOP - 0.03), "y" if sg > 0 else "-y", 0.006, 0.004)
+  K.rbox(GRAPH, (S.CONV_X0 + 0.10, -(TW / 2 + 0.085), 0.045), (0.16, 0.08, 0.085), r=0.008)
+  K.motor((S.CONV_X0 + 0.10, -(TW / 2 + 0.125), 0.045), "-y", 0.03, 0.10, body=GRAPH, fins=4, cap=GREEN)
+  for g in S.GATE_K:
+    gx = S.gate_x(g)
+    K.warn((gx, -(TW / 2 + 0.0425), 0.03), "-y", 0.03)
+
+  K.group = "sl_roller"                    # origin: roller axis
+  K.can(ROLLER, (0, -(TW / 2 + 0.004), 0), "y", S.ROLL_R, TW + 0.008, 14, bv=0.002)
+  K.can(STEEL, (0, -(TW / 2 + 0.018), 0), "y", 0.006, TW + 0.036, 8)
+
+  # ---- growing-mix filler (cantilevered from the -y side) --------------------------------------------
+  K.group = "sl_fill"
+  fx = S.zone_center("fill")
+  K.rbox(WHITE, (fx, -0.33, 0.20), (0.52, 0.22, 0.18), r=0.012, seg=3)
+  K.rbox(GREEN, (fx, -0.33, 0.297), (0.526, 0.226, 0.014), r=0.005)
+  K.rbox(CLEAR, (fx, -0.33, 0.37), (0.46, 0.18, 0.13), r=0.01, seg=3)                # clear hopper, half full of mix
+  K.rbox(SEED, (fx, -0.33, 0.335), (0.45, 0.17, 0.06), r=0.006)
+  K.rbox(YELLOW, (fx, -0.33, 0.44), (0.47, 0.19, 0.012), r=0.005)
+  for sx in (-1, 1):
+    K.extr(ALU, (fx + sx * 0.2, -0.33, 0.0), (fx + sx * 0.2, -0.33, 0.11), 0.05, caps=None)
+    K.rbox(STEEL, (fx + sx * 0.2, -0.33, 0.004), (0.10, 0.10, 0.008), r=0.002)
+  K.rbox(STEEL, (fx, -0.11, 0.255), (0.50, 0.24, 0.024), r=0.004)                    # dosing chute over the lane
+  K.rbox(STEEL, (fx, 0.0, 0.245), (0.50, 0.024, 0.04), r=0.004)
+  K.motor((fx + 0.27, -0.33, 0.20), "x", 0.034, 0.10, body=GRAPH, fins=4, cap=GREEN)
+  K.plate_label(["GROWING MIX"], (fx, -0.4415, 0.21), "-y", 0.30, 0.05, bg=GRAPH, fg=INK_W, size=0.03)
+  K.led_bar((fx, -0.4408, 0.14), (0.3, 0.0016, 0.008), GLOW, axis_out=None)
+
+  # ---- finishing station: vermiculite coverer + mist bar -----------------------------------------------
+  K.group = "sl_finish"
+  nx = S.zone_center("finish")
+  K.rbox(WHITE, (nx - 0.14, -0.33, 0.20), (0.24, 0.20, 0.18), r=0.012, seg=3)
+  K.rbox(YELLOW, (nx - 0.14, -0.33, 0.297), (0.246, 0.206, 0.014), r=0.005)
+  K.rbox(CLEAR, (nx - 0.14, -0.33, 0.36), (0.20, 0.16, 0.11), r=0.01, seg=3)
+  K.rbox(WHITE, (nx - 0.14, -0.33, 0.33), (0.19, 0.15, 0.05), r=0.006)
+  K.extr(ALU, (nx - 0.14, -0.33, 0.0), (nx - 0.14, -0.33, 0.11), 0.05, caps=None)
+  K.rbox(STEEL, (nx - 0.14, -0.11, 0.255), (0.22, 0.24, 0.024), r=0.004)
+  K.plate_label(["COVER"], (nx - 0.14, -0.4315, 0.21), "-y", 0.16, 0.05, bg=GRAPH, fg=INK_W, size=0.03)
+  K.extr(ALU, (nx + 0.14, -0.33, 0.0), (nx + 0.14, -0.33, 0.275), 0.04, caps=None)
+  K.can(STEEL, (nx + 0.14, -0.36, 0.26), "y", 0.014, 0.52, 12, bv=0.002)             # mist manifold
+  for j in range(S.NY):
+    y = (j - 1) * S.PY
+    K.can(BRASS, (nx + 0.14, y, 0.246), "-z", 0.008, 0.012, 8, r1=0.004)
+  K.hose(PIPE, [(nx + 0.14, -0.36, 0.26), (nx + 0.18, -0.40, 0.2), (nx + 0.18, -0.42, 0.05), (nx + 0.14, -0.44, 0.0)], 0.006, 6, 6)
+  K.plate_label(["MIST"], (nx + 0.14, -0.3515, 0.12), "-y", 0.10, 0.04, bg=PIPE, fg=INK_W, size=0.024)
+
+  # ---- 15-cell seed tray (origin: tray body = underside centre) ---------------------------------------
+  K.group = "sl_tray"
+  th = 0.004
+  K.rbox(DARK, (0, 0, th / 2), (TL, TW, th), r=0.0015)
+  for sg in (-1, 1):
+    K.rbox(DARK, (0, sg * (TW / 2 - th / 2), TH / 2), (TL, th, TH), r=0.0015)
+    K.rbox(DARK, (sg * (TL / 2 - th / 2), 0, TH / 2), (th, TW, TH), r=0.0015)
+    K.rbox(DARK, (0, sg * (TW / 2 + 0.0075), TH - 0.002), (TL, 0.015, 0.004), r=0.0015)       # rim lips
+  K.rbox(DARK, (-TL / 2 - FL / 2, 0, TH - 0.002), (FL, TW, 0.004), r=0.0015)                  # label flange
+  for i in range(1, S.NX):
+    K.box(DARK, ((i - S.NX / 2) * S.PX, 0, TH / 2), (0.003, TW - 2 * th, TH - 0.002))
+  for j in range(1, S.NY):
+    K.box(DARK, (0, (j - S.NY / 2) * S.PY, TH / 2), (TL - 2 * th, 0.003, TH - 0.002))
+
+
+  # ---- growing mix (origin: tray body; surface at CAP_TOP - SOIL_RISE), dimple caps, cover ------------
+  K.group = "sl_soil"
+  hole, zt = 0.034, S.CAP_TOP - S.SOIL_RISE
+  ix, iy = TL / 2 - th - 0.001, TW / 2 - th - 0.001
+  for i in range(S.NX + 1):
+    x = (i - S.NX / 2) * S.PX
+    lo, hi = max(x - (S.PX - hole) / 2, -ix), min(x + (S.PX - hole) / 2, ix)
+    K.box(SOIL, ((lo + hi) / 2, 0, zt - 0.006), (hi - lo, 2 * iy, 0.012))
+  for j in range(S.NY + 1):
+    y = (j - S.NY / 2) * S.PY
+    lo, hi = max(y - (S.PY - hole) / 2, -iy), min(y + (S.PY - hole) / 2, iy)
+    for i in range(S.NX):
+      K.box(SOIL, (S.cell_xy(i, 0)[0], (lo + hi) / 2, zt - 0.006), (hole, hi - lo, 0.012))
+  K.box(SOIL_D, (0, 0, zt - S.DIMPLE - 0.012), (2 * ix, 2 * iy, 0.012))
+  K.group = "sl_caps"                      # origin: cap top
+  for i in range(S.NX):
+    for j in range(S.NY):
+      cx, cy = S.cell_xy(i, j)
+      K.box(SOIL, (cx, cy, -0.003), (0.0336, 0.0336, 0.006))
+  K.group = "sl_cover"                     # origin: cover top
+  K.box(VERM, (0, 0, -0.001), (2 * ix - 0.001, 2 * iy - 0.001, 0.002))
 
 
 def boom(K: Kit) -> None:

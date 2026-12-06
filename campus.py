@@ -173,9 +173,7 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
 
   H = math.pi / 2
   # ---- 1 SEED: trays on the sowing line, lab kit, seed drums ----------------
-  su, sv, slen, _, sz = L.SEED_LINE
-  for k in range(8):
-    P("seed", ("palatial_seed_tray_pulp_12cell", "palatial_seed_tray_pulp_6cell")[k % 2], su - slen / 2 + 0.35 + k * 0.5, sv, sz)
+  # (the sowing line itself, with its trays, is built by seedline.py)
   P("seed", "table_packing_heavyduty_c01", -2.9, -3.7, 0, 0.0)
   for k in range(4):
     P("seed", first("bottle_laboratory_a01"), -3.3 + 0.2 * k, -3.7, 0.78)

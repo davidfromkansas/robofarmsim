@@ -67,6 +67,15 @@ def zone_center(name: str) -> float:
   return lead - 0.008 - TL / 2
 
 
+def line_info() -> dict[str, Any]:
+  """Where the seeds, spares and labels start (line frame). Shared by the builder and the controller."""
+  n_rows = NX * N_TRAYS
+  row_dx = 0.028
+  x0 = zone_center("seed") - (n_rows - 1) * row_dx / 2 - 0.02
+  return {"seed_x0": x0, "row_dx": row_dx, "spare_x": [x0 + (n_rows - 1) * row_dx + 0.026 + 0.026 * k for k in range(2)],
+          "label_x": [zone_center("pickup") - 0.07 + 0.07 * k for k in range(N_TRAYS)], "miss": (2, 1)}
+
+
 def cell_xy(i: int, j: int) -> tuple[float, float]:
   """Cell (i along x, j across y) relative to the tray centre."""
   return (i - (NX - 1) / 2) * PX, (j - (NY - 1) / 2) * PY
@@ -96,7 +105,7 @@ def _inertial(body, mass, size):
 _M: dict[str, list[float]] = {
     "sl_steel": [0.72, 0.74, 0.77, 1], "sl_dark": [0.16, 0.17, 0.19, 1], "sl_yellow": [0.96, 0.74, 0.10, 1],
     "sl_white": [0.93, 0.94, 0.95, 1], "sl_tray": [0.13, 0.13, 0.14, 1], "sl_soil": [0.20, 0.13, 0.08, 1],
-    "sl_dimple": [0.12, 0.075, 0.045, 1], "sl_verm": [0.78, 0.70, 0.52, 1], "sl_seed": [0.10, 0.62, 0.95, 1],
+    "sl_dimple": [0.12, 0.075, 0.045, 1], "sl_verm": [0.62, 0.54, 0.38, 1], "sl_seed": [0.10, 0.62, 0.95, 1],
     "sl_label": [0.98, 0.98, 0.96, 1], "sl_green": [0.18, 0.70, 0.42, 1], "sl_mist": [0.75, 0.90, 1.0, 0.28],
     "sl_rubber": [0.08, 0.08, 0.09, 1], "sl_plate": [0.86, 0.88, 0.90, 1], "sl_soilfall": [0.24, 0.16, 0.10, 0.9],
 }
@@ -301,7 +310,8 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
         y = (j - NY / 2) * PY
         hw = (PY - hole) / 2
         lo, hi = max(y - hw, -TW / 2 + th), min(y + hw, TW / 2 - th)
-        sb.add_geom(name=f"sl_tray{k}_soil_y{j}", type=BOX, pos=[0, (lo + hi) / 2, zt - 0.006], size=[TL / 2 - th - 0.001, (hi - lo) / 2, 0.006], material="sl_soil", **vis)
+        for i in range(NX):   # only between the x strips, so no two coplanar faces overlap
+          sb.add_geom(name=f"sl_tray{k}_soil_y{j}_{i}", type=BOX, pos=[cell_xy(i, 0)[0], (lo + hi) / 2, zt - 0.006], size=[hole / 2, (hi - lo) / 2, 0.006], material="sl_soil", **vis)
       sb.add_geom(name=f"sl_tray{k}_soil_sub", type=BOX, pos=[0, 0, zt - DIMPLE - 0.012], size=[TL / 2 - th - 0.001, TW / 2 - th - 0.001, 0.006], material="sl_dimple", **vis)
     _pos(spec, f"sl_tray{k}_soil", f"sl_tray{k}_soil", 40.0, 0.0, SOIL_RISE)
     # dimple caps: flush with the mix until the dibble pins push them down; they are the floor seeds land on
@@ -325,10 +335,8 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
 
   # ---- seeds on the seed plate (one row per tray row; one deliberate gap; spares for re-sowing) ----
   seeds: list[dict[str, Any]] = []
-  n_rows = NX * N_TRAYS
-  row_dx = 0.028
-  x0 = px - (n_rows - 1) * row_dx / 2 - 0.02
-  miss = (2, 1)           # row 2 of the first tray is missing its middle seed
+  li = line_info()
+  n_rows, row_dx, x0, miss = NX * N_TRAYS, li["row_dx"], li["seed_x0"], li["miss"]   # row 2 of the first tray lacks its middle seed
   sid = 0
   for r in range(n_rows):
     for j in range(NY):
@@ -341,7 +349,7 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
                  contype=5, conaffinity=5, solref=[0.01, 1.0])
       seeds.append({"row": r, "j": j})
       sid += 1
-  spare_x = [x0 + (n_rows - 1) * row_dx + 0.026 + 0.026 * k for k in range(2)]
+  spare_x = li["spare_x"]
   for k, sx in enumerate(spare_x):
     b = world.add_body(name=f"sl_seed{sid}", pos=wpos(sx, PLATE_Y, PLATE_Z + SEED_R + 0.0005))
     b.add_freejoint(name=f"sl_seed{sid}_free")
@@ -349,7 +357,7 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
                contype=5, conaffinity=5, solref=[0.01, 1.0])
     sid += 1
   # ---- labels on the label pad -----------------------------------------------------------------
-  lab_x = [zone_center("pickup") - 0.07 + 0.07 * k for k in range(N_TRAYS)]
+  lab_x = li["label_x"]
   for k, lx in enumerate(lab_x):
     b = world.add_body(name=f"sl_label{k}", pos=wpos(lx, LABEL_Y, LABEL_Z + 0.002), quat=q)
     b.add_freejoint(name=f"sl_label{k}_free")
@@ -358,7 +366,7 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
     b.add_geom(name=f"sl_label{k}_bar", type=BOX, pos=[0, 0.0, 0.0013], size=[0.007, 0.026, 0.0002], material="sl_dark", **vis)
   # overhead check camera above the seeding zone (looks straight down)
   root.add_camera(name="sl_checkcam", pos=[zone_center("seed"), 0, 0.75], quat=[1, 0, 0, 0], fovy=40.0)
-  return {"seed_x0": x0, "row_dx": row_dx, "spare_x": spare_x, "label_x": lab_x, "miss": miss, "n_seeds": sid}
+  return {**li, "n_seeds": sid}
 
 
 # ================================================================================================
@@ -374,7 +382,7 @@ class SeedLineController:
       return
     self.a = {model.actuator(i).name: i for i in range(model.nu) if model.actuator(i).name.startswith("sl_")}
     self.rollers = np.array([i for n, i in self.a.items() if n.startswith("sl_ra")], dtype=int)
-    self.info = info or {}
+    self.info = info or line_info()
     self.enable_vision = enable_vision
     self.renderer = None
     self.cmd: dict[str, float] = {"sl_gx": STACK_X, "sl_gy": 0.0, "sl_gz": 0.0}
