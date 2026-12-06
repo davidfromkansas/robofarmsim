@@ -11,6 +11,7 @@ everything placed outside sits on it.
 from __future__ import annotations
 
 import math
+import os
 
 import numpy as np
 
@@ -129,6 +130,8 @@ def _noise(x, y):
 
 
 def dune_mask(x, y):
+  if dtm() is not None:
+    return np.zeros_like(np.asarray(x, float))
   ang = np.degrees(np.arctan2(y, x)); r = np.hypot(x, y)
   def sector(a0, a1, r0, r1):
     da = ((ang - (a0 + a1) / 2 + 180) % 360) - 180
@@ -174,9 +177,62 @@ def _hills(x, y):
   return mesa * (0.25 + 0.75 * cut)
 
 
+# ----------------------------------------------------------------------------
+# Real Martian ground: a NASA HiRISE DTM patch (tools/import_mars_dtm.py -> assets/terrain/mars_dtm.npz).
+# When present it replaces the procedural basin (rocks, solar farms and the graded pads stay).
+# ----------------------------------------------------------------------------
+_DTM_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "terrain", "mars_dtm.npz")
+_DTM = None
+
+
+def dtm():
+  """(heights, metres per pixel, lift) or None. Heights are detrended (the site is levelled) and lifted so the
+  visible ground stays above the z = 0 floor plane."""
+  global _DTM
+  if _DTM is None:
+    if not os.path.isfile(_DTM_PATH) or os.environ.get("ROBOFARM_MARS_DTM", "1") in ("0", "off"):
+      _DTM = False
+    else:
+      z = np.load(_DTM_PATH)
+      H = z["heights"].astype(np.float64)
+      mpp = float(z["mpp"])
+      n = H.shape[0]
+      yy, xx = np.mgrid[0:n, 0:n]
+      X = (xx - n / 2) * mpp; Y = (n / 2 - yy) * mpp
+      w = np.exp(-(X ** 2 + Y ** 2) / (2 * 150.0 ** 2))          # level the site: remove the local plane
+      A = np.stack([X.ravel(), Y.ravel(), np.ones(X.size)], 1) * np.sqrt(w.ravel())[:, None]
+      coef = np.linalg.lstsq(A, H.ravel() * np.sqrt(w.ravel()), rcond=None)[0]
+      H = H - (coef[0] * X + coef[1] * Y + coef[2])
+      near = H[np.hypot(X, Y) < 140.0]
+      # keep the real shapes but fit the relief around the site to the scene (<= ~14 m within 140 m)
+      span = float(np.percentile(near, 97) - np.percentile(near, 3))
+      k = float(np.clip(14.0 / max(span, 1e-3), 0.35, 1.0))
+      H = H * k
+      near = near * k
+      lift = float(np.clip(-np.percentile(near, 4), 0.0, 3.0))
+      print(f"[mars] HiRISE DTM {z['source']}: relief x{k:.2f}, lift {lift:.2f} m")
+      _DTM = (H, mpp, lift, str(z["source"]))
+  return _DTM or None
+
+
+def _dtm_sample(x, y):
+  H, mpp, lift, _ = dtm()
+  n = H.shape[0]
+  c = np.clip(np.asarray(x, float) / mpp + n / 2 - 0.5, 0, n - 1.001)
+  r = np.clip(n / 2 - np.asarray(y, float) / mpp - 0.5, 0, n - 1.001)
+  c0 = np.floor(c).astype(int); r0 = np.floor(r).astype(int)
+  fc = c - c0; fr = r - r0
+  h = (H[r0, c0] * (1 - fc) + H[r0, c0 + 1] * fc) * (1 - fr) + (H[r0 + 1, c0] * (1 - fc) + H[r0 + 1, c0 + 1] * fc) * fr
+  return h + lift
+
+
 def terrain_height(x, y):
   x = np.asarray(x, float); y = np.asarray(y, float)
   r = np.hypot(x, y)
+  if dtm() is not None:
+    h = _dtm_sample(x, y)
+    h = 0.5 * (h + 0.06 + np.sqrt((h - 0.06) ** 2 + 0.04))
+    return 0.004 + h * (1.0 - flat_mask(x, y))
   rough = 0.30 * (_noise(x, y) + 1.0) * _ss(A + 4, A + 16, r)
   h = rough + dune_mask(x, y) * _dunes(x, y) + _craters(x, y) + _hills(x, y)
   h = 0.5 * (h + 0.06 + np.sqrt((h - 0.06) ** 2 + 0.04))         # soft floor: sand-filled crater bottoms stay above z = 0
@@ -226,7 +282,17 @@ def build_terrain(B: Builder) -> None:
     for j in range(na):
       j2 = (j + 1) % na
       ff.append(((i + 1) * na + j, (i + 1) * na + j2, i * na + j2, i * na + j))
-  B.add(FAR, vf, ff, group="mars_far")
+  tex_dir = os.path.join(os.path.dirname(_DTM_PATH), "..", "textures")
+  if dtm() is not None and os.path.isfile(os.path.join(tex_dir, "mars_ortho_albedo.png")):
+    # real HiRISE orthophoto draped over the real ground (mesh UVs span the whole DTM patch)
+    H, mpp, _, _ = dtm()
+    span = H.shape[0] * mpp
+    ortho = mat("mars_ortho", (1.0, 1.0, 1.0, 1), specular=0.02, shininess=0.03, roughness=0.95, tex="mars_ortho",
+                tile=1.0, uv="mesh")
+    uv = np.stack([vf[:, 0] / span + 0.5, vf[:, 1] / span + 0.5], 1)
+    B.add(ortho, vf, ff, group="mars_far", uvs=uv)
+  else:
+    B.add(FAR, vf, ff, group="mars_far")
 
 
 def _rock_mesh(rng, size, sub=1):
