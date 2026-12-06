@@ -1934,6 +1934,22 @@
    "faces": 80
   },
   {
+   "name": "gh_leaf0__cp_fleet_seedling_leaf",
+   "obj": "gh_leaf0__cp_fleet_seedling_leaf.obj",
+   "material": "cp_fleet_seedling_leaf",
+   "group": "gh_leaf0",
+   "verts": 43,
+   "faces": 96
+  },
+  {
+   "name": "gh_leaf1__cp_fleet_seedling_leaf_light",
+   "obj": "gh_leaf1__cp_fleet_seedling_leaf_light.obj",
+   "material": "cp_fleet_seedling_leaf_light",
+   "group": "gh_leaf1",
+   "verts": 35,
+   "faces": 96
+  },
+  {
    "name": "gs_bridge__cp_fleet_dark",
    "obj": "gs_bridge__cp_fleet_dark.obj",
    "material": "cp_fleet_dark",

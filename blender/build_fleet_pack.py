@@ -1227,6 +1227,25 @@ def growline_meshes(K: Kit) -> None:
         vs = [tuple(base + ln * t * d + wd * q * w + ln * c * nrm) for (t, q, c) in prof]
         K.add(LEAF_GL if young else LEAF_G, vs, [(0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 5, 6), (5, 0, 6)], double=True)
 
+  # ---- lettuce leaves that grow out of the shelved tray (growline.GrowthFX): base at the origin, blade along +x ----
+  for q, (ln, wd, m) in enumerate(((G.LEAF_LEN[0], 0.074, LEAF_G), (G.LEAF_LEN[1], 0.050, LEAF_GL))):
+    K.group = f"gh_leaf{q}"
+    nt, nq = 6, 4
+    vs, fs = [], []
+    for it in range(nt + 1):
+      t = it / nt
+      half = 0.5 * wd * (math.sin(math.pi * min(1.0, t * 1.08) ** 0.62) * 0.96 + 0.04)
+      for iq in range(nq + 1):
+        c = 2.0 * iq / nq - 1.0
+        ruff = 0.006 * math.sin(7.0 * t + 2.3 * c + q) * t
+        z = 0.30 * half * c * c + 0.16 * ln * t * t + ruff * abs(c)
+        vs.append((ln * t, half * c, z))
+    for it in range(nt):
+      for iq in range(nq):
+        o = it * (nq + 1) + iq
+        fs.append((o, o + nq + 1, o + nq + 2, o + 1))
+    K.add(m, vs, fs, double=True)
+
   # ---- shuttle 0: bridge on the lift car that carries the telescopic gripper (origin: car) -------------------
   fz = G.FORK_Z
   K.group = "gs_bridge"

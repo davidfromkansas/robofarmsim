@@ -46,6 +46,12 @@ HOOK_DROP = -0.13                             # hook ledge tops below the head o
 RUN_MIN = STATION_V - HOME_V - 0.10
 DRIVE_T = 20.0
 SPIN_T = 3.5
+# growth time-lapse on the shelf (visual): leaves per plant, blade lengths of the two leaf meshes, timing
+N_LEAF = 5
+LEAF_LEN = (0.088, 0.060)
+RISE_T, DELAY_T = 4.2, 2.6
+GROW_T = RISE_T + DELAY_T + 0.4
+LEAVE_V = -3.55                                # where the cart heads once the grown tray is back on it
 
 
 def _path_table(n: int = 400) -> np.ndarray:
@@ -79,7 +85,7 @@ def _qz(yaw: float) -> list[float]:
   return [math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)]
 
 
-def add_growline(spec: mujoco.MjSpec, world, car, pack=None) -> dict[str, Any]:
+def add_growline(spec: mujoco.MjSpec, world, car, pack=None, leaf_meshes=()) -> dict[str, Any]:
   """Adds the tray of grown seedlings, the landing pads and the tray gripper on shuttle 0's lift car (`car`)."""
   S._materials(spec)
   P = pack or (lambda *a, **k: False)
@@ -144,7 +150,64 @@ def add_growline(spec: mujoco.MjSpec, world, car, pack=None) -> dict[str, Any]:
     fb.add_geom(name=f"shuttle0_hook_{nm}_ledge", type=BOX, pos=[0, -sg * 0.010, HOOK_DROP - 0.003], size=[0.11, 0.006, 0.003], material="sl_rubber",
                 friction=[1.5, 0.01, 0.001], **col)
     S._pos(spec, f"shuttle0_hook_{nm}", f"shuttle0_hook_{nm}", 1500.0, 0.0, 0.020, force=25.0)
+  # ---- leaves that grow out of the shelved tray (visual only: mocap bodies in group 1, see GrowthFX) --------
+  kw = dict(mass=0.0, contype=0, conaffinity=0, group=1)
+  for n in range(S.NX * S.NY * N_LEAF):
+    q = 0 if n % N_LEAF < 3 else 1
+    b = world.add_body(name=f"gh_leaf{n}", pos=[0, 0, -1.0], mocap=True)
+    if len(leaf_meshes) == 2 and leaf_meshes[q][0]:
+      b.add_geom(name=f"gh_leaf{n}_g", type=MESH, meshname=leaf_meshes[q][0], material=leaf_meshes[q][1], **kw)
+    else:
+      b.add_geom(name=f"gh_leaf{n}_g", type=mujoco.mjtGeom.mjGEOM_ELLIPSOID, pos=[LEAF_LEN[q] / 2, 0, 0], size=[LEAF_LEN[q] / 2, LEAF_LEN[q] * 0.38, 0.002], rgba=[0.3, 0.7, 0.22, 1], **kw)
   return {"station": station()}
+
+
+class GrowthFX:
+  """Time-lapse growth of the shelved seedlings into lettuce heads: every leaf is a mocap body that slides out of
+  the growing mix along its own blade and leans outward as it comes. The leaves ride with the tray body afterwards
+  (purely visual: they have no mass and touch nothing)."""
+
+  def __init__(self, model: mujoco.MjModel) -> None:
+    n = S.NX * S.NY * N_LEAF
+    ids = [mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, f"gh_leaf{k}") for k in range(n)]
+    self.tray = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "gt_tray")
+    self.ok = min(ids) >= 0 and self.tray >= 0
+    if not self.ok:
+      return
+    self.ids = np.array([int(model.body_mocapid[b]) for b in ids])
+    rng = np.random.default_rng(57)
+    cell = np.array([S.cell_xy(i, j) for i in range(S.NX) for j in range(S.NY)])
+    self.base = np.zeros((n, 3))
+    self.base[:, :2] = np.repeat(cell, N_LEAF, axis=0) + rng.uniform(-0.005, 0.005, (n, 2))
+    self.base[:, 2] = S.CAP_TOP + 0.004
+    k = np.tile(np.arange(N_LEAF), S.NX * S.NY)
+    plant = np.repeat(np.arange(S.NX * S.NY), N_LEAF)
+    outer = k < 3
+    a0 = rng.uniform(0, 2 * math.pi, S.NX * S.NY)[plant]
+    self.yaw = a0 + np.where(outer, k * 2.094, (k - 3) * math.pi + 1.0) + rng.uniform(-0.3, 0.3, n)
+    self.len = np.where(outer, LEAF_LEN[0], LEAF_LEN[1])
+    self.elev = np.radians(np.where(outer, rng.uniform(16, 34, n), rng.uniform(48, 66, n)))
+    pd = rng.uniform(0.0, DELAY_T * 0.7, S.NX * S.NY)[plant]
+    self.delay = pd + np.where(outer, 0.0, DELAY_T * 0.3) + rng.uniform(0, 0.25, n)
+
+  def update(self, data: mujoco.MjData, tau: float) -> None:
+    """tau: seconds since growth started."""
+    if not self.ok:
+      return
+    g = np.clip((tau - self.delay) / RISE_T, 0.0, 1.0)
+    out = g * g * (3 - 2 * g)
+    e = math.radians(78.0) + (self.elev - math.radians(78.0)) * np.clip((g - 0.25) / 0.75, 0.0, 1.0) ** 1.5
+    ca, sa, ce, se = np.cos(self.yaw), np.sin(self.yaw), np.cos(e), np.sin(e)
+    d = np.column_stack([ca * ce, sa * ce, se])
+    loc = self.base + ((out - 1.0) * self.len)[:, None] * d
+    R = data.xmat[self.tray].reshape(3, 3)
+    data.mocap_pos[self.ids] = data.xpos[self.tray] + loc @ R.T
+    # q = q_tray * qz(yaw) * qy(-e)
+    cz, sz, cy, sy = np.cos(self.yaw / 2), np.sin(self.yaw / 2), np.cos(-e / 2), np.sin(-e / 2)
+    w1, x1, y1, z1 = cz * cy, -sz * sy, cz * sy, sz * cy
+    w0, x0, y0, z0 = data.xquat[self.tray]
+    data.mocap_quat[self.ids] = np.column_stack([w0 * w1 - x0 * x1 - y0 * y1 - z0 * z1, w0 * x1 + x0 * w1 + y0 * z1 - z0 * y1,
+                                                 w0 * y1 - x0 * z1 + y0 * w1 + z0 * x1, w0 * z1 + x0 * y1 - y0 * x1 + z0 * w1])
 
 
 class GrowController:
@@ -166,6 +229,8 @@ class GrowController:
     self.cmd = handoff.cmd
     self.dt = model.opt.timestep
     self.path = _path_table()
+    self.fx = GrowthFX(model)
+    self._tau = None                       # seconds since the shelved tray started growing
     self._data = None
     self._gen = self._script()
 
@@ -261,6 +326,39 @@ class GrowController:
     yield from self._wait(0.3)
     yield from self._move(1.0, shuttle0_lift=self._lift(lip_s + 0.07))
     yield from self._move(3.0, reach=0.0)
+    # ---- the seedlings grow into heads under the lights (time-lapse) ----
+    self.stage = "grow"
+    t0 = float(self._data.time)
+    while float(self._data.time) - t0 < GROW_T:
+      self._tau = float(self._data.time) - t0
+      yield
+    self._tau = 1e3
+    # ---- shuttle 0: take the grown tray off the shelf and set it back on the cart ----
+    self.stage = "unshelve"
+    yield from self._move(3.0, reach=REACH)
+    yield from self._wait(0.3)
+    yield from self._move(1.2, shuttle0_lift=self._lift(lip_s - 0.004))
+    yield from self._move(0.5, shuttle0_hook_l=0.019, shuttle0_hook_r=0.019)
+    yield from self._wait(0.2)
+    yield from self._move(1.0, shuttle0_lift=self._lift(lip_s + 0.05))
+    yield from self._move(3.0, reach=0.0)
+    self.stage = "to_station"
+    yield from self._move(4.0, shuttle0_run=STATION_V - HOME_V, shuttle0_lift=z_over)
+    yield from self._wait(0.4)
+    yield from self._move(3.0, reach=REACH)
+    yield from self._wait(0.3)
+    yield from self._move(1.8, shuttle0_lift=self._lift(lip_c - 0.003))
+    yield from self._move(0.5, shuttle0_hook_l=0.0, shuttle0_hook_r=0.0)
+    yield from self._wait(0.3)
+    yield from self._move(1.6, shuttle0_lift=z_over)
+    yield from self._move(3.0, reach=0.0)
+    # ---- AMR: carry the grown tray off towards the next stage ----
+    self.stage = "depart"
+    yield from self._move(2.0, amr_lift=H.LIFT_UP)
+    yield from self._wait(0.4)
+    yield from self._move(SPIN_T, amr_yaw=self.cmd["amr_yaw"] - math.pi / 2)
+    x, y = L.zone_point("grow", RACK_U, LEAVE_V)
+    yield from self._move(5.0, amr_x=x, amr_y=y)
     self.stage = "done"
     while True:
       yield
@@ -273,3 +371,5 @@ class GrowController:
     if self.owns_shuttle:
       for n, i in self.a.items():
         data.ctrl[i] = self.cmd[n]
+    if self._tau is not None:
+      self.fx.update(data, self._tau)

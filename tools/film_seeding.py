@@ -78,6 +78,32 @@ def handoff_segments():
   ]
 
 
+def _gz(u, v, z):
+  x, y = L.zone_point("grow", u, v)
+  return (x, y, z)
+
+
+def grow_segments():
+  """Clip 3: a tray of grown seedlings leaves the nursery, the shuttle shelves it, it grows (time-lapse), the shuttle
+  pulls it back out and the cart carries it on. Opens on the last view of clip 2."""
+  end2 = (_pz(-4.05, 1.1, 1.62), _pz(-2.4, 2.1, 1.0))
+  cart = (_pz(-4.5, -4.7, 1.75), _pz(-2.8, -3.5, 0.95))
+  stn = (_gz(-5.6, -4.4, 1.9), _gz(-3.6, -1.8, 1.0))
+  close = (_gz(-3.5, -3.4, 1.5), _gz(-3.6, -1.9, 1.05))
+  shelf = (_gz(-2.55, -1.75, 2.05), _gz(-4.0, -0.43, 1.78))
+  shelf_in = (_gz(-2.75, -1.45, 1.98), _gz(-4.0, -0.43, 1.76))
+  low = (_gz(-2.2, -4.3, 1.35), _gz(-3.9, -2.2, 0.95))
+  high = (_gz(-0.9, -5.3, 4.3), _gz(-3.3, 0.4, 2.5))
+  return [
+      (297.0, 309.5, 7.8, "PICK UP", "The nursery arm loads a tray of grown seedlings on the cart", end2, cart, 48, 10),
+      (315.2, 342.6, 17.1, "TO THE RACKS", "The robot carries it to the grow racks", cart, stn, 50, 11),
+      (343.4, 366.9, 7.35, "SHELVE", "The shuttle lifts the tray off the cart and onto a shelf", close, shelf, 42, 12),
+      (366.9, 374.4, 4.2, "GROW", "Under the lights the seedlings grow into heads (time-lapse)", shelf, shelf_in, 42, 13),
+      (374.4, 398.2, 11.9, "PULL", "The shuttle takes the grown tray back out", shelf_in, close, 42, 14),
+      (398.2, 409.4, 5.6, "ONWARD", "The cart heads for the next stage", low, high, 52, 14),
+  ]
+
+
 def to_world(p) -> np.ndarray:
   if WORLD:
     return np.asarray(p, float)
@@ -126,9 +152,12 @@ def main() -> None:
   ap.add_argument("--at", default="0.5", help="stills: fractions of each step, comma separated")
   ap.add_argument("--total", type=float, default=0.0, help="render: squeeze the whole video into this many seconds (titles only)")
   ap.add_argument("--stack-extra", type=float, default=0.0, help="with --total: extra seconds given to the last (stack) step, on top of --total")
-  ap.add_argument("--shots", choices=("seeding", "handoff"), default="seeding", help="seeding: clip 1 (the line); handoff: clip 2 (cart run to the nursery)")
+  ap.add_argument("--shots", choices=("seeding", "handoff", "grow"), default="seeding", help="seeding: clip 1 (the line); handoff: clip 2 (cart run to the nursery); grow: clip 3 (nursery to the grow racks)")
   a = ap.parse_args()
-  global WORLD, STEP0, T_END
+  global WORLD, STEP0, T_END, NSTEPS
+  if a.shots == "grow":
+    SEGMENTS[:] = grow_segments()
+    WORLD, STEP0, T_END, NSTEPS = True, 9, SEGMENTS[-1][1], 14
   if a.shots == "handoff":
     SEGMENTS[:] = handoff_segments()
     WORLD, STEP0, T_END = True, 6, SEGMENTS[-1][1]

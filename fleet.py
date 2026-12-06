@@ -436,7 +436,8 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   handoff.add_handoff(spec, world, pack=P)
   # ---- Propagate -> Grow: tray of grown seedlings, cart run to rack A, shuttle 0 shelves it ----
   import growline
-  growline.add_growline(spec, world, shuttle0_car, pack=P)
+  _gm = lambda g: (f"{groups[g][0]['name']}_mesh", groups[g][0]["material"]) if groups.get(g) else (None, None)
+  growline.add_growline(spec, world, shuttle0_car, pack=P, leaf_meshes=(_gm("gh_leaf0"), _gm("gh_leaf1")))
 
   # ---- Misting boom over the nursery benches --------------------------------
   px, py = L.zone_point("propagate", 0.0, 0.0)
