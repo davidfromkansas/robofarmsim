@@ -10,7 +10,7 @@
 
 | # | Zone | What happens | Robots and machines at work |
 | :-- | :-- | :-- | :-- |
-| 1 | **Seed** | Seed vault, sowing line, germination chambers | Gantry seeder |
+| 1 | **Seed** | Seed vault, sowing line, germination chambers | Seeding line: gantry destacks trays, fills, dibbles, vacuum-sows, camera-checks, covers, mists, labels |
 | 2 | **Propagate** | Seedling nursery benches | Misting boom (plus core Station 1: plug loading + camera QC) |
 | 3 | **Grow** | Six-tier vertical racks, tower carousels | Rack shuttle lifts, DEEP Robotics M20 rack scanner (plus core Station 2) |
 | 4 | **Care** | High-wire vine house | FANUC CRX-10iA/L on a rail cart, pollinator drones (plus core Station 3) |
@@ -42,7 +42,7 @@ Every seed plug, seedling, lettuce head, vine fruit, hinged PET clamshell lid, a
   - The dome, The Loop, zone floors, gateway arches, totems, signs and all zone architecture are built procedurally in Blender (`python blender/build_campus.py`) and saved to `blender/robofarm_one.blend` and `assets/campus/`. Open the `.blend` file to edit the scene by hand, then re-export with `python blender/build_campus.py --from-blend`.
 - **Zone fleet (`fleet.py`), all actuator-driven MuJoCo bodies:**
   - Four robots converted from NVIDIA SimReady Central USD packages: **DEEP Robotics Lite3** and **M20**, **AgiBot G2**, **FANUC CRX-10iA/L**. Mobile robots ride an actuated planar base, the same way the Unitree G1s do.
-  - Motorized machines: Harvest Express roller conveyor (crates ride on roller friction only), rack shuttle lifts, tower carousels, gantry seeder, misting boom, pollinator drones, UV-C robot, robot forklift, harvest turntable, HVLS fan.
+  - Motorized machines: Harvest Express roller conveyor (crates ride on roller friction only), rack shuttle lifts, tower carousels, seeding line (`seedline.py`, film it with `python tools/film_seeding.py render`), misting boom, pollinator drones, UV-C robot, robot forklift, harvest turntable, HVLS fan.
 - **183 NVIDIA SimReady assets:**
   - The original 65 from `import_simready_assets.py`, plus 118 converted with Blender by `blender/import_simready.py` (list in `simready_manifest.py`): 30 more crops, herbs and potted plants, seed trays, harvest baskets, crates, pallets, racks, lab and pack-house equipment.
 - **Interactive MuJoCo Studio Control Center (`viewer_plugin.py` + `sim_plugin.py`):**
