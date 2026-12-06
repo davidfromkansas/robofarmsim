@@ -32,14 +32,13 @@ CAMERA_CHOICES: list[tuple[str, str]] = [
     ("Panda Hydroponic NFT Line", "cam_nft_overhead"),
     ("Panda Wash & Turnaround Bay", "cam_wash_overhead"),
     ("Cold-Storage Dispatch Dock", "cam_cold_dock"),
-    ("Biodome Overview", "cam_overview"),
-    ("Living with the Land Hero", "cam_pavilion_hero"),
-    ("Rippling Water Canal Close-Up", "cam_water_canal"),
-    ("Geodesic Glass Dome Sky", "cam_dome_sky"),
     ("North Production Line", "cam_north_line"),
     ("South Packing Line", "cam_south_line"),
     ("Central Humanoid Aisle", "cam_aisle"),
 ]
+# RoboFarm One campus cameras: overview, floor plan, one per lifecycle zone, fleet close-ups
+import campus as _campus
+CAMERA_CHOICES = [(label, name) for name, label, *_ in _campus.campus_cameras()] + CAMERA_CHOICES
 CAMERA_LABELS = [c[0] for c in CAMERA_CHOICES]
 CAMERA_NAMES = [c[1] for c in CAMERA_CHOICES]
 
