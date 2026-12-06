@@ -60,29 +60,73 @@ N_LEAF = 5
 LEAF_LEN = (0.088, 0.060)
 RISE_T, DELAY_T = 4.2, 2.6
 GROW_T = RISE_T + DELAY_T + 0.4
-LEAVE_V = -3.55                                # where the cart heads once the grown tray is back on it
+# convoy: two more carts wait behind the first at the nursery and follow it (Propagate u, v)
+Q2, Q3 = (-4.2, -4.45), (-5.4, -4.5)
+CONVOY_GAP_T = 4.5                             # seconds between departures
+# tower planter: a column robot west of carousel 0 plugs seedlings from cart 2's tray into the towers (Grow u, v)
+PL_BASE = (-3.35, -2.85)
+PL_PARK = (-3.45, -3.45)                       # cart 2 tray centre, cart heading +v
+PL_CELLS = ((4, 1), (3, 1), (2, 1))            # tray cells holding the real plugs, nearest the arm first
+PL_POCKETS = ((0, 1, 0), (0, 2, 0), (0, 3, 0)) # (tower, ring, cup) on carousel 0 that get planted
+PLUG_H, PLUG_W = 0.055, 0.030
+SOCKET_R = 0.118                               # socket centre from the tower axis
+HUB_Z = 0.12
 
 
-def _path_table(n: int = 400) -> np.ndarray:
-  """(n, 3) table of x, y, yaw along the cart run from the nursery park to the grow pick-up station."""
+def _spline(pts, h0: float, h1: float, n: int = 400) -> np.ndarray:
+  """(n, 3) table of x, y, yaw along a smooth path through world points, leaving at heading h0 and arriving at h1."""
   from scipy.interpolate import CubicSpline
-  x0, y0, h0 = H.nursery_park()
-  gy = L.zone_yaw("grow")
-  pts = [(x0, y0), L.zone_point("propagate", -1.0, -3.62), L.zone_point("propagate", 1.6, -3.70), L.zone_point("propagate", 3.15, -4.05),
-         L.zone_point("grow", RACK_U, -3.45), L.zone_point("grow", RACK_U, STATION_V)]
   p = np.array(pts, float)
   s = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
-  h1 = gy + math.pi / 2
   cs = CubicSpline(s, p, bc_type=((1, (math.cos(h0), math.sin(h0))), (1, (math.cos(h1), math.sin(h1)))))
-  # resample by true arc length
   ss = np.linspace(0.0, s[-1], 4 * n)
   q = cs(ss)
   arc = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
   su = np.interp(np.linspace(0.0, arc[-1], n), arc, ss)
   q, d = cs(su), cs(su, 1)
   yaw = np.unwrap(np.arctan2(d[:, 1], d[:, 0]))
-  yaw += h0 - yaw[0]
+  yaw += h0 - yaw[0] + round((yaw[0] - h0) / (2 * math.pi)) * 0.0
+  yaw += round((h0 - yaw[0]) / (2 * math.pi)) * 2 * math.pi
   return np.column_stack([q, yaw])
+
+
+def _front():
+  """Shared waypoints along the Loop end of the nursery."""
+  return [L.zone_point("propagate", -1.0, -3.62), L.zone_point("propagate", 1.6, -3.70), L.zone_point("propagate", 3.15, -4.05)]
+
+
+def _path_table(n: int = 400) -> np.ndarray:
+  """Cart 1: nursery park -> pick-up station in front of rack A (arrives heading outward, +v)."""
+  x0, y0, h0 = H.nursery_park()
+  gy = L.zone_yaw("grow")
+  return _spline([(x0, y0)] + _front() + [L.zone_point("grow", RACK_U, -3.45), L.zone_point("grow", RACK_U, STATION_V)], h0, gy + math.pi / 2, n)
+
+
+def _path2() -> np.ndarray:
+  """Cart 2: queue spot -> the corner of the rack A lane (then it side-shifts to the tower planter)."""
+  py, gy = L.zone_yaw("propagate"), L.zone_yaw("grow")
+  f = _front()
+  end = L.zone_point("grow", RACK_U, PL_PARK[1])
+  return _spline([L.zone_point("propagate", *Q2), L.zone_point("propagate", -3.0, -3.66)] + f + [end], py, math.atan2(end[1] - f[-1][1], end[0] - f[-1][0]))
+
+
+def _path3() -> np.ndarray:
+  """Cart 3: queue spot -> waits at the Loop end of the nursery, next in line."""
+  py = L.zone_yaw("propagate")
+  return _spline([L.zone_point("propagate", *Q3), L.zone_point("propagate", -4.25, -4.42), L.zone_point("propagate", -3.0, -3.66), _front()[0], L.zone_point("propagate", 1.9, -3.70)], py, py)
+
+
+def plug_local(k: int) -> tuple[float, float]:
+  i, j = PL_CELLS[k]
+  return S.cell_xy(i, j)
+
+
+def pocket_hub(k: int) -> tuple[float, float, float]:
+  """Socket centre (x, y) and floor height z of planted pocket k in the carousel hub frame."""
+  t, ring, p = PL_POCKETS[k]
+  a = 2 * math.pi * t / 6
+  ang = a + p * 2.1 + ring * 0.7
+  return 0.62 * math.cos(a) + SOCKET_R * math.cos(ang), 0.62 * math.sin(a) + SOCKET_R * math.sin(ang), 0.35 + ring * 0.34 - 0.012
 
 
 def station() -> tuple[float, float, float]:
@@ -94,14 +138,14 @@ def _qz(yaw: float) -> list[float]:
   return [math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)]
 
 
-def _add_tray(world, name: str, pos, yaw: float, P) -> None:
+def _add_tray(world, name: str, pos, yaw: float, P, fill: str = "gt_fill") -> None:
   """Free-body tray of grown seedlings: the seed-tray shell (rim lips for the hooks) with a visual fill."""
   tb = world.add_body(name=name, pos=list(pos), quat=_qz(yaw))
   tb.add_freejoint(name=f"{name}_free")
   th = 0.004
   shell = dict(material="sl_tray", contype=1, conaffinity=3, friction=[1.1, 0.01, 0.002], condim=4)
   mesh_t = P(tb, "sl_tray", f"{name}_v")
-  P(tb, "gt_fill", f"{name}_fill")
+  P(tb, fill, f"{name}_fill")
   grp = 3 if mesh_t else 0
   tb.add_geom(name=f"{name}_bot", type=BOX, pos=[0, 0, th / 2], size=[TL / 2, TW / 2, th / 2], mass=0.45, solref=[0.015, 1.0], group=grp, **shell)
   for nm, p, sz in (("n", [0, TW / 2 - th / 2, TH / 2], [TL / 2, th / 2, TH / 2]), ("s", [0, -TW / 2 + th / 2, TH / 2], [TL / 2, th / 2, TH / 2]),
@@ -146,7 +190,57 @@ def _add_gripper(spec, car, s: int, P) -> None:
     S._pos(spec, f"{n}_hook_{nm}", f"{n}_hook_{nm}", 1500.0, 0.0, 0.020, force=25.0)
 
 
-def add_growline(spec: mujoco.MjSpec, world, car, pack=None, leaf_meshes=(), car1=None) -> dict[str, Any]:
+def _add_planter(spec, world, P, hub) -> None:
+  """Tower planter (column robot: yaw, lift, reach, vacuum pad) and the sockets on carousel 0 it fills."""
+  vis = dict(contype=0, conaffinity=0, group=2, mass=0.0)
+  col = dict(contype=1, conaffinity=1)
+  gyaw = L.zone_yaw("grow")
+  # ---- tower planter: column robot (yaw, lift, reach) with a vacuum pad ----------------------------------------
+  ax_, ay_ = L.zone_point("grow", *PL_BASE)
+  P(world, "pl_base", "cp_pl_base", pos=(ax_, ay_, 0.0), quat=_qz(gyaw))
+  tur = world.add_body(name="pl_turret", pos=[ax_, ay_, 0.0])
+  tur.add_joint(name="pl_yaw", type=mujoco.mjtJoint.mjJNT_HINGE, axis=[0, 0, 1], range=[-7.0, 7.0], damping=30.0)
+  S._inertial(tur, 20.0, (0.2, 0.2, 2.0)); tur.gravcomp = 1.0
+  tur.ipos = [0.0, 0.0, 1.0]                  # explicit: otherwise the inertial frame lands far off the yaw axis
+  S._pos(spec, "pl_yaw", "pl_yaw", 3000.0, -7.0, 7.0)
+  if not P(tur, "pl_column", "pl_column_v"):
+    tur.add_geom(name="pl_col_g", type=BOX, pos=[0, 0, 1.05], size=[0.05, 0.05, 1.05], material="sl_white", **vis)
+  lf = tur.add_body(name="pl_lift", pos=[0, 0, 0])
+  lf.add_joint(name="pl_z", type=SLIDE, axis=[0, 0, 1], range=[0.85, 1.95], damping=80.0)
+  S._inertial(lf, 3.0, (0.2, 0.2, 0.2)); lf.gravcomp = 1.0
+  S._pos(spec, "pl_z", "pl_z", 4000.0, 0.85, 1.95)
+  if not P(lf, "pl_carriage", "pl_carriage_v"):
+    lf.add_geom(name="pl_car_g", type=BOX, pos=[0.02, 0, 0.26], size=[0.09, 0.08, 0.07], material="sl_dark", **vis)
+  am = lf.add_body(name="pl_arm", pos=[0, 0, 0])
+  am.add_joint(name="pl_r", type=SLIDE, axis=[1, 0, 0], range=[0.30, 1.0], damping=40.0)
+  S._inertial(am, 1.0, (0.6, 0.06, 0.06)); am.gravcomp = 1.0
+  S._pos(spec, "pl_r", "pl_r", 2000.0, 0.30, 1.0)
+  if not P(am, "pl_arm", "pl_arm_v"):
+    am.add_geom(name="pl_boom_g", type=BOX, pos=[-0.35, 0, 0.26], size=[0.40, 0.025, 0.02], material="sl_yellow", **vis)
+    am.add_geom(name="pl_stem_g", type=BOX, pos=[0, 0, 0.13], size=[0.012, 0.012, 0.12], material="sl_steel", **vis)
+  am.add_geom(name="pl_pad", type=mujoco.mjtGeom.mjGEOM_CYLINDER, pos=[0, 0, 0.006], size=[0.012, 0.006], material="sl_rubber",
+              friction=[1.5, 0.05, 0.02], condim=6, margin=0.0015, gap=0.0015, mass=0.0, **col)
+  ad = spec.add_actuator(name="pl_vacuum", target="pl_arm", trntype=mujoco.mjtTrn.mjTRN_BODY)
+  ad.set_to_adhesion(gain=1.6)
+  ad.ctrllimited = True
+  ad.ctrlrange = [0.0, 1.0]
+  # sockets on carousel 0 the plugs are set into (open cups: floor + four walls)
+  if hub is not None:
+    for n in range(len(PL_POCKETS)):
+      hx, hy, hz = pocket_hub(n)
+      t, ring, pcup = PL_POCKETS[n]
+      ang = 2 * math.pi * t / 6 + pcup * 2.1 + ring * 0.7
+      q = _qz(ang)
+      inner, wt, wh = PLUG_W / 2 + 0.011, 0.003, 0.016
+      cup = dict(material="sl_white", friction=[1.0, 0.01, 0.001], mass=0.0, **col)
+      hub.add_geom(name=f"pl_sock{n}_f", type=BOX, pos=[hx, hy, hz - 0.004], quat=q, size=[inner + wt, inner + wt, 0.004], solref=[0.01, 1.0], **cup)
+      ca, sa = math.cos(ang), math.sin(ang)
+      for m, (du, dv, su_, sv_) in enumerate(((inner + wt / 2, 0, wt / 2, inner + wt), (-inner - wt / 2, 0, wt / 2, inner + wt), (0, inner + wt / 2, inner, wt / 2), (0, -inner - wt / 2, inner, wt / 2))):
+        hub.add_geom(name=f"pl_sock{n}_w{m}", type=BOX, pos=[hx + ca * du - sa * dv, hy + sa * du + ca * dv, hz + wh], quat=q, size=[su_, sv_, wh], **cup)
+      hub.add_geom(name=f"pl_sock{n}_b", type=BOX, pos=[hx - ca * (inner + 0.02), hy - sa * (inner + 0.02), hz - 0.004], quat=q, size=[0.02, 0.012, 0.004], material="sl_white", **vis)
+
+
+def add_growline(spec: mujoco.MjSpec, world, car, pack=None, leaf_meshes=(), car1=None, hub=None) -> dict[str, Any]:
   """Adds the tray of grown seedlings, the landing pads and the tray gripper on shuttle 0's lift car (`car`)."""
   S._materials(spec)
   P = pack or (lambda *a, **k: False)
@@ -181,6 +275,26 @@ def add_growline(spec: mujoco.MjSpec, world, car, pack=None, leaf_meshes=(), car
                      friction=[1.0, 0.01, 0.001], solref=[0.015, 1.0], **hid, **col)
       if k == 0:
         _add_tray(world, "gt_tray_s1", [px, py, z + 0.001], gyaw, P)
+  # ---- convoy: two more carts with their own AMRs wait behind the first at the nursery ----------------------
+  cells_real = set(PL_CELLS)
+  for k, q in (("2", Q2), ("3", Q3)):
+    qx, qy = L.zone_point("propagate", *q)
+    H.add_cart_unit(spec, world, P, (qx, qy, pyaw), k=k)
+    if k == "3":
+      _add_tray(world, "gt_tray_c3", [qx, qy, H.DECK_Z + 0.001], pyaw, P)
+    else:      # cart 2: a tray of plugs for the towers (three real ones the planter handles, the rest part of the tray)
+      _add_tray(world, "gp_tray", [qx, qy, H.DECK_Z + 0.001], pyaw, P, fill="gp_fill")
+      c, sn = math.cos(pyaw), math.sin(pyaw)
+      for n in range(len(PL_CELLS)):
+        lx, ly = plug_local(n)
+        pb = world.add_body(name=f"gp_plug{n}", pos=[qx + c * lx - sn * ly, qy + sn * lx + c * ly, H.DECK_Z + 0.006 + PLUG_H / 2], quat=_qz(pyaw))
+        pb.add_freejoint(name=f"gp_plug{n}_free")
+        mesh_p = P(pb, "gp_plug", f"gp_plug{n}_v", pos=(0, 0, -PLUG_H / 2))
+        pb.add_geom(name=f"gp_plug{n}_g", type=BOX, size=[PLUG_W / 2, PLUG_W / 2, PLUG_H / 2], mass=0.02, material="sl_soil", friction=[1.2, 0.02, 0.002],
+                    condim=4, solref=[0.01, 1.0], group=3 if mesh_p else 0, **col)
+
+  _add_planter(spec, world, P, hub)
+
   # ---- leaves that grow out of the shelved tray (visual only: mocap bodies in group 1, see GrowthFX) --------
   kw = dict(mass=0.0, contype=0, conaffinity=0, group=1)
   for n in range(S.NX * S.NY * N_LEAF):
@@ -261,7 +375,25 @@ class GrowController:
     self.dt = model.opt.timestep
     self.path = _path_table()
     self.fx = GrowthFX(model)
+    # convoy carts 2 and 3, the tower planter and carousel 0 (always written by this controller)
+    names = [f"amr{k}_{j}" for k in "23" for j in ("x", "y", "yaw", "lift")] + ["pl_yaw", "pl_z", "pl_r", "pl_vacuum"]
+    self.b = {n: mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, n) for n in names}
+    self.side_ok = min(self.b.values()) >= 0
+    self._side: list = []
+    self._car_target = None                # pocket index the carousel is turning to face the planter, or None
+    self._car_ok = False
+    if self.side_ok:
+      self.p2, self.p3 = _path2(), _path3()
+      for k, tab in (("2", self.p2), ("3", self.p3)):
+        self.cmd.update({f"amr{k}_x": float(tab[0, 0]), f"amr{k}_y": float(tab[0, 1]), f"amr{k}_yaw": float(tab[0, 2]), f"amr{k}_lift": 0.0})
+      self.A = np.array(L.zone_point("grow", *PL_BASE))
+      self.C = np.array(L.zone_point("grow", *L.GROW_CAROUSELS[0]))
+      rest = L.zone_yaw("grow") - math.pi / 2 - 0.5
+      self.cmd.update(pl_yaw=rest, pl_z=1.45, pl_r=0.42, pl_vacuum=0.0)
+      self.car_act = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "carousel0")
+      self.car_q = int(model.joint("carousel0_j").qposadr[0])
     self._tau = None                       # seconds since the shelved tray started growing
+    self.planting = False
     self._data = None
     self._gen = self._script()
 
@@ -282,6 +414,75 @@ class GrowController:
       for k, v in targets.items():
         self.cmd[k] = start[k] + (v - start[k]) * sm
       yield
+
+  def _follow(self, k: str, tab: np.ndarray, sec: float):
+    n = max(1, int(sec / self.dt))
+    for i in range(1, n + 1):
+      u = i / n
+      f = u * u * u * (10 - 15 * u + 6 * u * u) * (len(tab) - 1)
+      j = min(int(f), len(tab) - 2)
+      x, y, yaw = tab[j] + (tab[j + 1] - tab[j]) * (f - j)
+      self.cmd.update({f"amr{k}_x": float(x), f"amr{k}_y": float(y), f"amr{k}_yaw": float(yaw)})
+      yield
+
+  def _convoy3(self):
+    yield from self._wait(2 * CONVOY_GAP_T)
+    yield from self._follow("3", self.p3, 15.0)
+    yield from self._wait(0.5)
+    yield from self._move(2.0, amr3_lift=0.0)
+
+  def _convoy2(self):
+    """Cart 2 follows cart 1, side-shifts next to the tower planter, and the planter plugs its seedlings into the towers."""
+    gy = L.zone_yaw("grow")
+    yield from self._wait(CONVOY_GAP_T)
+    yield from self._follow("2", self.p2, DRIVE_T)
+    px, py = L.zone_point("grow", *PL_PARK)
+    yaw = gy + math.pi / 2
+    yield from self._move(4.0, amr2_x=px, amr2_y=py, amr2_yaw=yaw)
+    yield from self._wait(0.5)
+    yield from self._move(2.0, amr2_lift=0.0)
+    yield from self._wait(0.8)
+    self.planting = True
+    top = H.DECK_Z + 0.004 + PLUG_H
+    z_swing = 1.24
+    c, sn = math.cos(yaw), math.sin(yaw)
+
+    def polar(wx, wy):
+      d = np.array([wx, wy]) - self.A
+      az = math.atan2(d[1], d[0])
+      az += round((self.cmd["pl_yaw"] - az) / (2 * math.pi)) * 2 * math.pi
+      return az, float(np.hypot(*d))
+
+    for n in range(len(PL_CELLS)):
+      self._car_target, self._car_ok = n, False
+      lx, ly = plug_local(n)
+      az, r = polar(px + c * lx - sn * ly, py + sn * lx + c * ly)
+      yield from self._move(1.6, pl_yaw=az, pl_r=r, pl_z=z_swing)
+      yield from self._move(1.0, pl_z=top - 0.0005)
+      self.cmd["pl_vacuum"] = 1.0
+      yield from self._wait(0.4)
+      yield from self._move(1.0, pl_z=z_swing)
+      while not self._car_ok:
+        yield
+      yield from self._wait(0.3)
+      hx, hy, hz = pocket_hub(n)
+      th = float(self._data.qpos[self.car_q])
+      wx = self.C[0] + math.cos(th) * hx - math.sin(th) * hy
+      wy = self.C[1] + math.sin(th) * hx + math.cos(th) * hy
+      floor = HUB_Z + hz
+      az, r = polar(wx, wy)
+      z_over = floor + PLUG_H + 0.08
+      yield from self._move(1.2, pl_r=0.40, pl_z=max(z_swing, z_over))
+      yield from self._move(1.6, pl_yaw=az)
+      yield from self._move(1.2, pl_r=r, pl_z=z_over)
+      yield from self._move(0.9, pl_z=floor + PLUG_H + 0.003)
+      self.cmd["pl_vacuum"] = 0.0
+      yield from self._wait(0.5)
+      yield from self._move(0.8, pl_z=z_over + 0.04)
+      yield from self._move(0.9, pl_r=0.40)
+    self._car_target = None
+    self.planting = False
+    yield from self._move(1.5, pl_z=1.45)
 
   @staticmethod
   def _lift(z_world: float) -> float:
@@ -313,9 +514,11 @@ class GrowController:
     yield from self._move(2.0, nu_v=H.SLOT_V[0] + 0.25)
     # ---- AMR: carry the cart to the grow racks; shuttle 0 comes to meet it ----
     self.stage = "lift"
-    yield from self._move(2.0, amr_lift=H.LIFT_UP)
+    yield from self._move(2.0, amr_lift=H.LIFT_UP, **({"amr2_lift": H.LIFT_UP, "amr3_lift": H.LIFT_UP} if self.side_ok else {}))
     yield from self._wait(0.5)
     self.stage = "drive"
+    if self.side_ok:
+      self._side = [self._convoy2(), self._convoy3()]
     for k in self.SH:
       self.cmd[k] = float(self._data.ctrl[self.a[k]])
     self.owns_shuttle = True
@@ -384,13 +587,6 @@ class GrowController:
     yield from self._wait(0.3)
     yield from self._move(1.6, shuttle0_lift=z_over)
     yield from self._move(3.0, reach=0.0)
-    # ---- AMR: carry the grown tray off towards the next stage ----
-    self.stage = "depart"
-    yield from self._move(2.0, amr_lift=H.LIFT_UP)
-    yield from self._wait(0.4)
-    yield from self._move(SPIN_T, amr_yaw=self.cmd["amr_yaw"] - math.pi / 2)
-    x, y = L.zone_point("grow", RACK_U, LEAVE_V)
-    yield from self._move(5.0, amr_x=x, amr_y=y)
     self.stage = "done"
     while True:
       yield
@@ -400,11 +596,31 @@ class GrowController:
       return
     self._data = data
     next(self._gen)
+    if self.side_ok:
+      self._side = [g for g in self._side if next(g, 0) is None]
+      for n, i in self.b.items():
+        data.ctrl[i] = self.cmd[n]
+      if self._car_target is not None:      # index carousel 0 so the next pocket faces the planter (own joint encoder)
+        hx, hy, _ = pocket_hub(self._car_target)
+        beta = math.atan2(self.A[1] - self.C[1], self.A[0] - self.C[0])
+        err = (beta - math.atan2(hy, hx) - float(data.qpos[self.car_q]) + math.pi) % (2 * math.pi) - math.pi
+        if err < -0.3:                       # far past it: go round the normal way instead of reversing
+          err += 2 * math.pi
+        self._car_ok = abs(err) < 0.004
+        data.ctrl[self.car_act] = max(-0.35, min(0.35, 1.2 * err))
     if self.owns_shuttle:
       for n, i in self.a.items():
         data.ctrl[i] = self.cmd[n]
     if self._tau is not None:
       self.fx.update(data, self._tau)
+
+  def initialize_pose(self, data: mujoco.MjData) -> None:
+    if not (self.ok and self.side_ok):
+      return
+    for n in self.b:
+      if n != "pl_vacuum":
+        data.qpos[self.m.joint(n).qposadr[0]] = self.cmd[n]
+        data.ctrl[self.b[n]] = self.cmd[n]
 
 
 class ShuttleLoop:
@@ -462,3 +678,4 @@ class ShuttleLoop:
     for n in ("shuttle1_run", "shuttle1_lift"):
       data.qpos[self.m.joint(n).qposadr[0]] = self.cmd[n]
       data.ctrl[self.a[n]] = self.cmd[n]
+

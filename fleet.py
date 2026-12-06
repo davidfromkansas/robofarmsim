@@ -402,9 +402,12 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     shuttle_cars.append(car)      # both carry the real tray gripper (growline.py)
 
   # ---- Tower carousels in the Grow zone -------------------------------------
+  import growline as _gl
+  carousel_hubs = []
   for c, (u, v) in enumerate(L.GROW_CAROUSELS):
     px, py = L.zone_point("grow", u, v)
     hub = world.add_body(name=f"carousel{c}", pos=[px, py, 0.12])
+    carousel_hubs.append(hub)
     _inertial(hub, 40.0, (1.6, 1.6, 2.6), (0, 0, 1.3))
     hub.add_joint(name=f"carousel{c}_j", type=HINGE, axis=[0, 0, 1], damping=4.0)
     _vel_act(spec, f"carousel{c}", f"carousel{c}_j", 30.0)
@@ -423,6 +426,8 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
         for p in range(3):
           ang = a + p * 2.1 + ring * 0.7
           ax = np.array([math.cos(ang), math.sin(ang), 0.75]); ax /= np.linalg.norm(ax)
+          if c == 0 and (t, ring, p) in _gl.PL_POCKETS:      # empty cup: the tower planter sets a seedling in here
+            continue
           hub.add_geom(name=f"carousel{c}_t{t}_l{ring}_{p}", type=MESH, meshname="lettuce_aero_mesh",
                        material="lettuce_red_mat" if (ring + t) % 4 == 2 else "lettuce_green_mat",
                        pos=[tx + 0.075 * math.cos(ang), ty + 0.075 * math.sin(ang), 0.35 + ring * 0.34], zaxis=ax.tolist(), mass=0.0, **_VIS)
@@ -438,7 +443,7 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   # ---- Propagate -> Grow: tray of grown seedlings, cart run to rack A, shuttle 0 shelves it ----
   import growline
   _gm = lambda g: (f"{groups[g][0]['name']}_mesh", groups[g][0]["material"]) if groups.get(g) else (None, None)
-  growline.add_growline(spec, world, shuttle_cars[0], pack=P, leaf_meshes=(_gm("gh_leaf0"), _gm("gh_leaf1")), car1=shuttle_cars[1])
+  growline.add_growline(spec, world, shuttle_cars[0], pack=P, leaf_meshes=(_gm("gh_leaf0"), _gm("gh_leaf1")), car1=shuttle_cars[1], hub=carousel_hubs[0])
 
   # ---- Misting boom over the nursery benches --------------------------------
   px, py = L.zone_point("propagate", 0.0, 0.0)
@@ -789,6 +794,7 @@ class FleetController:
       data.qpos[m.jnt_qposadr[j]] = tmp[i]
       data.ctrl[i] = tmp[i]
     self.shuttle1.initialize_pose(data)
+    self.grow.initialize_pose(data)
 
   _PREFIXES = ("scout_", "m20_", "g2_", "care_", "drone", "shuttle", "boom_", "uvc_", "tug_", "forklift_")
 

@@ -1950,6 +1950,54 @@
    "faces": 96
   },
   {
+   "name": "gp_fill__cp_fleet_seedling_leaf",
+   "obj": "gp_fill__cp_fleet_seedling_leaf.obj",
+   "material": "cp_fleet_seedling_leaf",
+   "group": "gp_fill",
+   "verts": 252,
+   "faces": 432
+  },
+  {
+   "name": "gp_fill__cp_fleet_seedling_leaf_light",
+   "obj": "gp_fill__cp_fleet_seedling_leaf_light.obj",
+   "material": "cp_fleet_seedling_leaf_light",
+   "group": "gp_fill",
+   "verts": 168,
+   "faces": 288
+  },
+  {
+   "name": "gp_fill__cp_fleet_soil_dark",
+   "obj": "gp_fill__cp_fleet_soil_dark.obj",
+   "material": "cp_fleet_soil_dark",
+   "group": "gp_fill",
+   "verts": 1152,
+   "faces": 1296
+  },
+  {
+   "name": "gp_plug__cp_fleet_seedling_leaf",
+   "obj": "gp_plug__cp_fleet_seedling_leaf.obj",
+   "material": "cp_fleet_seedling_leaf",
+   "group": "gp_plug",
+   "verts": 21,
+   "faces": 36
+  },
+  {
+   "name": "gp_plug__cp_fleet_seedling_leaf_light",
+   "obj": "gp_plug__cp_fleet_seedling_leaf_light.obj",
+   "material": "cp_fleet_seedling_leaf_light",
+   "group": "gp_plug",
+   "verts": 14,
+   "faces": 24
+  },
+  {
+   "name": "gp_plug__cp_fleet_soil_dark",
+   "obj": "gp_plug__cp_fleet_soil_dark.obj",
+   "material": "cp_fleet_soil_dark",
+   "group": "gp_plug",
+   "verts": 96,
+   "faces": 108
+  },
+  {
    "name": "gs_bridge__cp_fleet_dark",
    "obj": "gs_bridge__cp_fleet_dark.obj",
    "material": "cp_fleet_dark",
@@ -2532,6 +2580,198 @@
    "group": "nu_head",
    "verts": 96,
    "faces": 188
+  },
+  {
+   "name": "pl_arm__cp_fleet_alu",
+   "obj": "pl_arm__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "pl_arm",
+   "verts": 96,
+   "faces": 48
+  },
+  {
+   "name": "pl_arm__cp_fleet_dark",
+   "obj": "pl_arm__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "pl_arm",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "pl_arm__cp_fleet_glow",
+   "obj": "pl_arm__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "pl_arm",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "pl_arm__cp_fleet_graphite",
+   "obj": "pl_arm__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "pl_arm",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "pl_arm__cp_fleet_pipe_blue",
+   "obj": "pl_arm__cp_fleet_pipe_blue.obj",
+   "material": "cp_fleet_pipe_blue",
+   "group": "pl_arm",
+   "verts": 206,
+   "faces": 188
+  },
+  {
+   "name": "pl_arm__cp_fleet_rubber",
+   "obj": "pl_arm__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "pl_arm",
+   "verts": 56,
+   "faces": 52
+  },
+  {
+   "name": "pl_arm__cp_fleet_steel",
+   "obj": "pl_arm__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "pl_arm",
+   "verts": 40,
+   "faces": 36
+  },
+  {
+   "name": "pl_arm__cp_fleet_yellow",
+   "obj": "pl_arm__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "pl_arm",
+   "verts": 112,
+   "faces": 88
+  },
+  {
+   "name": "pl_base__cp_fleet_graphite",
+   "obj": "pl_base__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "pl_base",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "pl_base__cp_fleet_steel",
+   "obj": "pl_base__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "pl_base",
+   "verts": 120,
+   "faces": 64
+  },
+  {
+   "name": "pl_base__cp_fleet_yellow",
+   "obj": "pl_base__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "pl_base",
+   "verts": 160,
+   "faces": 156
+  },
+  {
+   "name": "pl_carriage__cp_fleet_graphite",
+   "obj": "pl_carriage__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "pl_carriage",
+   "verts": 624,
+   "faces": 668
+  },
+  {
+   "name": "pl_carriage__cp_fleet_green",
+   "obj": "pl_carriage__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "pl_carriage",
+   "verts": 160,
+   "faces": 186
+  },
+  {
+   "name": "pl_carriage__cp_fleet_steel",
+   "obj": "pl_carriage__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "pl_carriage",
+   "verts": 40,
+   "faces": 22
+  },
+  {
+   "name": "pl_carriage__cp_fleet_white",
+   "obj": "pl_carriage__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "pl_carriage",
+   "verts": 96,
+   "faces": 188
+  },
+  {
+   "name": "pl_column__cp_fleet_alu",
+   "obj": "pl_column__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "pl_column",
+   "verts": 96,
+   "faces": 48
+  },
+  {
+   "name": "pl_column__cp_fleet_dark",
+   "obj": "pl_column__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "pl_column",
+   "verts": 424,
+   "faces": 368
+  },
+  {
+   "name": "pl_column__cp_fleet_glow",
+   "obj": "pl_column__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "pl_column",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "pl_column__cp_fleet_graphite",
+   "obj": "pl_column__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "pl_column",
+   "verts": 216,
+   "faces": 200
+  },
+  {
+   "name": "pl_column__cp_fleet_ink_white",
+   "obj": "pl_column__cp_fleet_ink_white.obj",
+   "material": "cp_fleet_ink_white",
+   "group": "pl_column",
+   "verts": 162,
+   "faces": 142
+  },
+  {
+   "name": "pl_column__cp_fleet_led_amber",
+   "obj": "pl_column__cp_fleet_led_amber.obj",
+   "material": "cp_fleet_led_amber",
+   "group": "pl_column",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "pl_column__cp_fleet_led_green",
+   "obj": "pl_column__cp_fleet_led_green.obj",
+   "material": "cp_fleet_led_green",
+   "group": "pl_column",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "pl_column__cp_fleet_led_red",
+   "obj": "pl_column__cp_fleet_led_red.obj",
+   "material": "cp_fleet_led_red",
+   "group": "pl_column",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "pl_column__cp_fleet_steel",
+   "obj": "pl_column__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "pl_column",
+   "verts": 144,
+   "faces": 136
   },
   {
    "name": "scout_mast__cp_fleet_alu",

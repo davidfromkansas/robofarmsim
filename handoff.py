@@ -81,6 +81,79 @@ def _qz(yaw: float) -> list[float]:
   return [math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)]
 
 
+def add_cart_unit(spec: mujoco.MjSpec, world, P, pose, k: str = "") -> None:
+  """A germination cart (free body `gc_cart{k}`) with an AMR under it (`amr{k}_*`), cart at world pose (x, y, yaw)."""
+  vis = dict(contype=0, conaffinity=0, group=2, mass=0.0)
+  col = dict(contype=1, conaffinity=1)
+  x0, y0, h0 = pose
+  # ---- germination cart: free body, origin on the floor under the tray centre -------------------------
+  cart = world.add_body(name=f"gc_cart{k}", pos=[x0, y0, 0.002], quat=_qz(h0))
+  cart.add_freejoint(name=f"gc_cart{k}_free")
+  cart.mass = 9.0
+  cart.ipos = [CX, 0, 0.42]
+  cart.inertia = [0.75, 0.95, 0.45]
+  cart.explicitinertial = True
+  mesh_c = P(cart, "gc_cart", f"gc_cart{k}_v")
+  g0 = 3 if mesh_c else 0
+  dhx, dhy = (TL + FLANGE) / 2 + 0.02, 0.21
+  cart.add_geom(name=f"gc{k}_deck", type=BOX, pos=[CX, 0, DECK_Z - 0.008], size=[dhx, dhy, 0.008], material="sl_green", friction=[1.0, 0.01, 0.001],
+                solref=[0.015, 1.0], mass=0.0, group=g0, **col)
+  for sg in (-1, 1):   # end posts keep the stack square on the move (clear of the hook fingers)
+    for ex in (-1, 1):
+      cart.add_geom(name=f"gc{k}_post{sg}{ex}", type=BOX, pos=[(TL / 2 + 0.010) if ex > 0 else -(TL / 2 + FLANGE + 0.010), sg * (TW / 2 - 0.03), DECK_Z + 0.085],
+                    size=[0.004, 0.02, 0.085], material="sl_steel", friction=[0.1, 0.002, 0.001], mass=0.0, group=g0, **col)
+  lx, ly = dhx - 0.03, dhy - 0.015
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      cart.add_geom(name=f"gc{k}_foot{sx}{sy}", type=SPH, pos=[CX + sx * lx, sy * ly, 0.022], size=[0.022], material="sl_rubber", friction=[0.9, 0.01, 0.001],
+                    mass=0.0, group=g0, **col)
+      if not mesh_c:
+        cart.add_geom(name=f"gc{k}_leg{sx}{sy}", type=BOX, pos=[CX + sx * lx, sy * ly, (DECK_Z + 0.03) / 2], size=[0.014, 0.014, (DECK_Z - 0.03) / 2 - 0.008], material="sl_white", **vis)
+  cart.add_geom(name=f"gc{k}_saddle", type=BOX, pos=[CX, 0, SADDLE_Z + 0.006], size=[lx, ly, 0.006], material="sl_white", friction=[1.2, 0.01, 0.001],
+                solref=[0.015, 1.0], mass=0.0, group=g0, **col)
+  gap, sk = 0.004, 0.006
+  for sg in (-1, 1):   # skirt under the saddle: the lift plate sits inside it, so the cart cannot slide off
+    cart.add_geom(name=f"gc{k}_skirt_x{sg}", type=BOX, pos=[CX + sg * (PLATE_HX + gap + sk), 0, SADDLE_Z - 0.019], size=[sk, PLATE_HY + gap + 2 * sk, 0.019],
+                  material="sl_steel", friction=[0.2, 0.005, 0.001], mass=0.0, group=g0, **col)
+    cart.add_geom(name=f"gc{k}_skirt_y{sg}", type=BOX, pos=[CX, sg * (PLATE_HY + gap + sk), SADDLE_Z - 0.019], size=[PLATE_HX + gap, sk, 0.019],
+                  material="sl_steel", friction=[0.2, 0.005, 0.001], mass=0.0, group=g0, **col)
+  if not mesh_c:
+    for sy in (-1, 1):
+      cart.add_geom(name=f"gc{k}_rail{sy}", type=BOX, pos=[CX, sy * ly, 0.60], size=[lx, 0.010, 0.012], material="sl_white", **vis)
+    cart.add_geom(name=f"gc{k}_handle", type=BOX, pos=[CX - lx, 0, DECK_Z + 0.10], size=[0.010, ly, 0.010], material="sl_yellow", **vis)
+    for sy in (-1, 1):
+      cart.add_geom(name=f"gc{k}_handle_p{sy}", type=BOX, pos=[CX - lx, sy * ly, DECK_Z + 0.05], size=[0.010, 0.010, 0.06], material="sl_white", **vis)
+
+  # ---- AMR: planar base (x, y, yaw position servos) with a lift plate --------------------------------
+  amr = world.add_body(name=f"amr{k}_base", pos=[0, 0, 0])
+  amr.mass = 60.0
+  amr.ipos = [CX, 0, 0.12]
+  amr.inertia = [1.2, 2.6, 3.4]
+  amr.explicitinertial = True
+  for jn, ax in ((f"amr{k}_x", [1, 0, 0]), (f"amr{k}_y", [0, 1, 0])):
+    amr.add_joint(name=jn, type=SLIDE, axis=ax, range=[-30, 30])
+    S._pos(spec, jn, jn, 30000.0, -30.0, 30.0)
+  amr.add_joint(name=f"amr{k}_yaw", type=HINGE, axis=[0, 0, 1])
+  S._pos(spec, f"amr{k}_yaw", f"amr{k}_yaw", 4000.0, -1e3, 1e3)
+  if not P(amr, "amr_body", f"amr{k}_body_v"):
+    amr.add_geom(name=f"amr{k}_shell", type=BOX, pos=[CX, 0, 0.125], size=[0.31, 0.165, 0.085], material="sl_white", **vis)
+    amr.add_geom(name=f"amr{k}_bumper", type=BOX, pos=[CX, 0, 0.07], size=[0.32, 0.172, 0.03], material="sl_dark", **vis)
+    amr.add_geom(name=f"amr{k}_led", type=BOX, pos=[CX, 0, 0.165], size=[0.312, 0.167, 0.006], material="sl_green", **vis)
+    amr.add_geom(name=f"amr{k}_lidar", type=CYL, pos=[CX + 0.26, 0, 0.225], size=[0.035, 0.015], material="sl_dark", **vis)
+    for sy in (-1, 1):
+      amr.add_geom(name=f"amr{k}_wheel{sy}", type=CYL, pos=[CX, sy * 0.15, 0.06], quat=[0.7071068, 0.7071068, 0, 0], size=[0.06, 0.02], material="sl_rubber", **vis)
+  lift = amr.add_body(name=f"amr{k}_lift", pos=[CX, 0, PLATE_DOWN])
+  lift.add_joint(name=f"amr{k}_lift", type=SLIDE, axis=[0, 0, 1], range=[0.0, 0.06])
+  S._inertial(lift, 3.0, (0.4, 0.26, 0.05)); lift.gravcomp = 1.0
+  S._pos(spec, f"amr{k}_lift", f"amr{k}_lift", 60000.0, 0.0, 0.06)
+  mesh_l = P(lift, "amr_lift", f"amr{k}_lift_v")
+  lift.add_geom(name=f"amr{k}_plate", type=BOX, pos=[0, 0, -0.006], size=[PLATE_HX, PLATE_HY, 0.006], material="sl_rubber", friction=[1.2, 0.01, 0.001],
+                solref=[0.015, 1.0], mass=0.0, group=3 if mesh_l else 0, **col)
+  if not mesh_l:
+    lift.add_geom(name=f"amr{k}_column", type=CYL, pos=[0, 0, -0.05], size=[0.06, 0.04], material="sl_steel", **vis)
+
+
+
 def add_handoff(spec: mujoco.MjSpec, world, pack=None) -> dict[str, Any]:
   """Adds the germination cart, the AMR under it and the nursery unloader. `pack(body, group, name)` optionally
   attaches Blender visual meshes and returns True if it did."""
@@ -90,72 +163,7 @@ def add_handoff(spec: mujoco.MjSpec, world, pack=None) -> dict[str, Any]:
   col = dict(contype=1, conaffinity=1)
   hid = dict(group=3, rgba=[0, 0, 0, 0])
 
-  # ---- germination cart: free body, origin on the floor under the tray centre -------------------------
-  x0, y0, h0 = seed_park()
-  cart = world.add_body(name="gc_cart", pos=[x0, y0, 0.002], quat=_qz(h0))
-  cart.add_freejoint(name="gc_cart_free")
-  cart.mass = 9.0
-  cart.ipos = [CX, 0, 0.42]
-  cart.inertia = [0.75, 0.95, 0.45]
-  cart.explicitinertial = True
-  mesh_c = P(cart, "gc_cart", "gc_cart_v")
-  g0 = 3 if mesh_c else 0
-  dhx, dhy = (TL + FLANGE) / 2 + 0.02, 0.21
-  cart.add_geom(name="gc_deck", type=BOX, pos=[CX, 0, DECK_Z - 0.008], size=[dhx, dhy, 0.008], material="sl_green", friction=[1.0, 0.01, 0.001],
-                solref=[0.015, 1.0], mass=0.0, group=g0, **col)
-  for sg in (-1, 1):   # end posts keep the stack square on the move (clear of the hook fingers)
-    for ex in (-1, 1):
-      cart.add_geom(name=f"gc_post{sg}{ex}", type=BOX, pos=[(TL / 2 + 0.010) if ex > 0 else -(TL / 2 + FLANGE + 0.010), sg * (TW / 2 - 0.03), DECK_Z + 0.085],
-                    size=[0.004, 0.02, 0.085], material="sl_steel", friction=[0.1, 0.002, 0.001], mass=0.0, group=g0, **col)
-  lx, ly = dhx - 0.03, dhy - 0.015
-  for sx in (-1, 1):
-    for sy in (-1, 1):
-      cart.add_geom(name=f"gc_foot{sx}{sy}", type=SPH, pos=[CX + sx * lx, sy * ly, 0.022], size=[0.022], material="sl_rubber", friction=[0.9, 0.01, 0.001],
-                    mass=0.0, group=g0, **col)
-      if not mesh_c:
-        cart.add_geom(name=f"gc_leg{sx}{sy}", type=BOX, pos=[CX + sx * lx, sy * ly, (DECK_Z + 0.03) / 2], size=[0.014, 0.014, (DECK_Z - 0.03) / 2 - 0.008], material="sl_white", **vis)
-  cart.add_geom(name="gc_saddle", type=BOX, pos=[CX, 0, SADDLE_Z + 0.006], size=[lx, ly, 0.006], material="sl_white", friction=[1.2, 0.01, 0.001],
-                solref=[0.015, 1.0], mass=0.0, group=g0, **col)
-  gap, sk = 0.004, 0.006
-  for sg in (-1, 1):   # skirt under the saddle: the lift plate sits inside it, so the cart cannot slide off
-    cart.add_geom(name=f"gc_skirt_x{sg}", type=BOX, pos=[CX + sg * (PLATE_HX + gap + sk), 0, SADDLE_Z - 0.019], size=[sk, PLATE_HY + gap + 2 * sk, 0.019],
-                  material="sl_steel", friction=[0.2, 0.005, 0.001], mass=0.0, group=g0, **col)
-    cart.add_geom(name=f"gc_skirt_y{sg}", type=BOX, pos=[CX, sg * (PLATE_HY + gap + sk), SADDLE_Z - 0.019], size=[PLATE_HX + gap, sk, 0.019],
-                  material="sl_steel", friction=[0.2, 0.005, 0.001], mass=0.0, group=g0, **col)
-  if not mesh_c:
-    for sy in (-1, 1):
-      cart.add_geom(name=f"gc_rail{sy}", type=BOX, pos=[CX, sy * ly, 0.60], size=[lx, 0.010, 0.012], material="sl_white", **vis)
-    cart.add_geom(name="gc_handle", type=BOX, pos=[CX - lx, 0, DECK_Z + 0.10], size=[0.010, ly, 0.010], material="sl_yellow", **vis)
-    for sy in (-1, 1):
-      cart.add_geom(name=f"gc_handle_p{sy}", type=BOX, pos=[CX - lx, sy * ly, DECK_Z + 0.05], size=[0.010, 0.010, 0.06], material="sl_white", **vis)
-
-  # ---- AMR: planar base (x, y, yaw position servos) with a lift plate --------------------------------
-  amr = world.add_body(name="amr_base", pos=[0, 0, 0])
-  amr.mass = 60.0
-  amr.ipos = [CX, 0, 0.12]
-  amr.inertia = [1.2, 2.6, 3.4]
-  amr.explicitinertial = True
-  for jn, ax in (("amr_x", [1, 0, 0]), ("amr_y", [0, 1, 0])):
-    amr.add_joint(name=jn, type=SLIDE, axis=ax, range=[-30, 30])
-    S._pos(spec, jn, jn, 30000.0, -30.0, 30.0)
-  amr.add_joint(name="amr_yaw", type=HINGE, axis=[0, 0, 1])
-  S._pos(spec, "amr_yaw", "amr_yaw", 4000.0, -1e3, 1e3)
-  if not P(amr, "amr_body", "amr_body_v"):
-    amr.add_geom(name="amr_shell", type=BOX, pos=[CX, 0, 0.125], size=[0.31, 0.165, 0.085], material="sl_white", **vis)
-    amr.add_geom(name="amr_bumper", type=BOX, pos=[CX, 0, 0.07], size=[0.32, 0.172, 0.03], material="sl_dark", **vis)
-    amr.add_geom(name="amr_led", type=BOX, pos=[CX, 0, 0.165], size=[0.312, 0.167, 0.006], material="sl_green", **vis)
-    amr.add_geom(name="amr_lidar", type=CYL, pos=[CX + 0.26, 0, 0.225], size=[0.035, 0.015], material="sl_dark", **vis)
-    for sy in (-1, 1):
-      amr.add_geom(name=f"amr_wheel{sy}", type=CYL, pos=[CX, sy * 0.15, 0.06], quat=[0.7071068, 0.7071068, 0, 0], size=[0.06, 0.02], material="sl_rubber", **vis)
-  lift = amr.add_body(name="amr_lift", pos=[CX, 0, PLATE_DOWN])
-  lift.add_joint(name="amr_lift", type=SLIDE, axis=[0, 0, 1], range=[0.0, 0.06])
-  S._inertial(lift, 3.0, (0.4, 0.26, 0.05)); lift.gravcomp = 1.0
-  S._pos(spec, "amr_lift", "amr_lift", 60000.0, 0.0, 0.06)
-  mesh_l = P(lift, "amr_lift", "amr_lift_v")
-  lift.add_geom(name="amr_plate", type=BOX, pos=[0, 0, -0.006], size=[PLATE_HX, PLATE_HY, 0.006], material="sl_rubber", friction=[1.2, 0.01, 0.001],
-                solref=[0.015, 1.0], mass=0.0, group=3 if mesh_l else 0, **col)
-  if not mesh_l:
-    lift.add_geom(name="amr_column", type=CYL, pos=[0, 0, -0.05], size=[0.06, 0.04], material="sl_steel", **vis)
+  add_cart_unit(spec, world, P, seed_park())
 
   # ---- nursery unloader (frame: lane centre on the floor, x = zone u, y = zone v) --------------------
   ux, uy = L.zone_point("propagate", LANE_U, 0.0)

@@ -1246,6 +1246,56 @@ def growline_meshes(K: Kit) -> None:
         fs.append((o, o + nq + 1, o + nq + 2, o + 1))
     K.add(m, vs, fs, double=True)
 
+  # ---- plugs for the towers: one seedling in its block of mix (origin: underside centre) ----------------------
+  def plug(c):
+    cx, cy, z = c
+    K.rbox(SOIL_D, (cx, cy, z + G.PLUG_H / 2), (G.PLUG_W, G.PLUG_W, G.PLUG_H), r=0.003)
+    a0 = float(rng.uniform(0, 6.28))
+    for k in range(5):
+      a = a0 + k * 2.4
+      ln = float(rng.uniform(0.040, 0.055)) * (0.65 if k >= 3 else 1.0)
+      up = math.radians(float(rng.uniform(25, 45)) if k < 3 else 62)
+      ca, sa, cu, su = math.cos(a), math.sin(a), math.cos(up), math.sin(up)
+      base = np.array([cx, cy, z + G.PLUG_H + 0.004 + 0.004 * k])
+      d = np.array([ca * cu, sa * cu, su]); w = np.array([-sa, ca, 0.0]); nrm = np.cross(d, w)
+      prof = [(0.0, 0.0, 0.0), (0.30, 0.5, 0.05), (0.62, 0.5, 0.07), (1.0, 0.0, -0.02), (0.62, -0.5, 0.07), (0.30, -0.5, 0.05), (0.5, 0.0, 0.0)]
+      vs = [tuple(base + ln * t * d + 0.55 * ln * q * w + ln * cc * nrm) for (t, q, cc) in prof]
+      K.add(LEAF_GL if k >= 3 else LEAF_G, vs, [(0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 5, 6), (5, 0, 6)], double=True)
+  K.group = "gp_plug"
+  plug((0.0, 0.0, 0.0))
+  K.group = "gp_fill"                      # the plugs that stay in cart 2's tray (the real ones are free bodies)
+  for i in range(S.NX):
+    for j in range(S.NY):
+      if (i, j) not in G.PL_CELLS:
+        cx, cy = S.cell_xy(i, j)
+        plug((cx, cy, 0.004))
+
+  # ---- tower planter: floor plate, turning column, lift carriage, boom with vacuum pad ------------------------
+  K.group = "pl_base"
+  K.rbox(GRAPH, (0, 0, 0.012), (0.44, 0.44, 0.024), r=0.01)
+  K.can(YELLOW, (0, 0, 0.024), "z", 0.16, 0.05, 20, bv=0.008)
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      K.bolt((sx * 0.18, sy * 0.18, 0.024), "z", 0.008, 0.005)
+  K.group = "pl_column"
+  K.can(GRAPH, (0, 0, 0.074), "z", 0.13, 0.12, 20, bv=0.01)
+  K.extr(ALU, (0, 0, 0.19), (0, 0, 2.25), 0.11, caps=DARK)
+  K.rbox(STEEL, (0.058, 0, 1.25), (0.006, 0.03, 1.9), r=0.002)
+  K.led_bar((-0.0562, 0, 1.25), (0.0016, 0.02, 1.6), GLOW, axis_out=-1)
+  K.stack_light((0, 0, 2.25), r=0.022, seg=0.035, pole=0.04)
+  K.plate_label(["TOWER PLANTER TP-1"], (0, -0.0556, 0.62), "-y", 0.10, 0.30, bg=GRAPH, fg=INK_W, size=0.012)
+  K.group = "pl_carriage"                  # origin: pad height on the column axis; the boom runs 0.30 above it
+  K.rbox(WHITE, (0.02, 0, 0.30), (0.22, 0.20, 0.16), r=0.012, seg=3)
+  K.rbox(GREEN, (0.02, 0, 0.384), (0.224, 0.204, 0.01), r=0.004)
+  K.motor((-0.06, 0, 0.385), "z", 0.03, 0.08, body=GRAPH, fins=4, cap=GREEN)
+  K.group = "pl_arm"                       # origin: vacuum pad face; boom tail runs back through the carriage
+  K.extr(ALU, (-1.02, 0, 0.30), (0.04, 0, 0.30), 0.05, 0.06, caps=YELLOW)
+  K.led_bar((-0.45, -0.0258, 0.30), (0.80, 0.0016, 0.008), GLOW, axis_out=None)
+  K.rbox(GRAPH, (0.0, 0, 0.27), (0.07, 0.07, 0.06), r=0.006)
+  K.can(STEEL, (0, 0, 0.03), "z", 0.009, 0.22, 10)
+  K.can(RUBBER, (0, 0, 0.0), "z", 0.018, 0.03, 14, r1=0.010)
+  K.hose(PIPE, [(0.0, 0.02, 0.24), (-0.05, 0.04, 0.20), (-0.12, 0.035, 0.27), (-0.20, 0.03, 0.30)], 0.004, 6, 5)
+
   # ---- shuttle 0: bridge on the lift car that carries the telescopic gripper (origin: car) -------------------
   fz = G.FORK_Z
   K.group = "gs_bridge"
