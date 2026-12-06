@@ -391,17 +391,17 @@
   },
   "cp_fleet_vermiculite": {
    "rgba": [
-    0.74,
-    0.64,
-    0.44,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
    "emission": 0.0,
-   "specular": 0.08,
-   "shininess": 0.1,
-   "roughness": 0.9,
-   "tex": "zones_substrate",
-   "tile": 0.05
+   "specular": 0.15,
+   "shininess": 0.2,
+   "roughness": 0.85,
+   "tex": "zones_vermiculite",
+   "tile": 0.07
   },
   "cp_fleet_bristle": {
    "rgba": [
@@ -2318,12 +2318,36 @@
    "faces": 304
   },
   {
-   "name": "sl_caps__cp_fleet_soil",
-   "obj": "sl_caps__cp_fleet_soil.obj",
+   "name": "sl_brush__cp_fleet_bristle",
+   "obj": "sl_brush__cp_fleet_bristle.obj",
+   "material": "cp_fleet_bristle",
+   "group": "sl_brush",
+   "verts": 240,
+   "faces": 120
+  },
+  {
+   "name": "sl_brush__cp_fleet_graphite",
+   "obj": "sl_brush__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "sl_brush",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "sl_brush__cp_fleet_steel",
+   "obj": "sl_brush__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "sl_brush",
+   "verts": 48,
+   "faces": 28
+  },
+  {
+   "name": "sl_caps_row__cp_fleet_soil",
+   "obj": "sl_caps_row__cp_fleet_soil.obj",
    "material": "cp_fleet_soil",
-   "group": "sl_caps",
-   "verts": 360,
-   "faces": 180
+   "group": "sl_caps_row",
+   "verts": 72,
+   "faces": 36
   },
   {
    "name": "sl_carriage__cp_fleet_dark",
@@ -2390,14 +2414,6 @@
    "faces": 102
   },
   {
-   "name": "sl_conveyor__cp_fleet_ink_black",
-   "obj": "sl_conveyor__cp_fleet_ink_black.obj",
-   "material": "cp_fleet_ink_black",
-   "group": "sl_conveyor",
-   "verts": 153,
-   "faces": 75
-  },
-  {
    "name": "sl_conveyor__cp_fleet_steel",
    "obj": "sl_conveyor__cp_fleet_steel.obj",
    "material": "cp_fleet_steel",
@@ -2406,164 +2422,220 @@
    "faces": 782
   },
   {
-   "name": "sl_conveyor__cp_fleet_yellow",
-   "obj": "sl_conveyor__cp_fleet_yellow.obj",
-   "material": "cp_fleet_yellow",
-   "group": "sl_conveyor",
-   "verts": 9,
-   "faces": 3
-  },
-  {
-   "name": "sl_cover__cp_fleet_vermiculite",
-   "obj": "sl_cover__cp_fleet_vermiculite.obj",
-   "material": "cp_fleet_vermiculite",
-   "group": "sl_cover",
-   "verts": 24,
-   "faces": 12
-  },
-  {
-   "name": "sl_fill__cp_fleet_alu",
-   "obj": "sl_fill__cp_fleet_alu.obj",
-   "material": "cp_fleet_alu",
-   "group": "sl_fill",
-   "verts": 192,
-   "faces": 96
-  },
-  {
-   "name": "sl_fill__cp_fleet_clear",
-   "obj": "sl_fill__cp_fleet_clear.obj",
+   "name": "sl_cover_hood__cp_fleet_clear",
+   "obj": "sl_cover_hood__cp_fleet_clear.obj",
    "material": "cp_fleet_clear",
-   "group": "sl_fill",
+   "group": "sl_cover_hood",
    "verts": 96,
    "faces": 188
   },
   {
-   "name": "sl_fill__cp_fleet_dark",
-   "obj": "sl_fill__cp_fleet_dark.obj",
+   "name": "sl_cover_hood__cp_fleet_dark",
+   "obj": "sl_cover_hood__cp_fleet_dark.obj",
    "material": "cp_fleet_dark",
-   "group": "sl_fill",
+   "group": "sl_cover_hood",
    "verts": 24,
    "faces": 12
   },
   {
-   "name": "sl_fill__cp_fleet_glow",
-   "obj": "sl_fill__cp_fleet_glow.obj",
+   "name": "sl_cover_hood__cp_fleet_glow",
+   "obj": "sl_cover_hood__cp_fleet_glow.obj",
    "material": "cp_fleet_glow",
-   "group": "sl_fill",
+   "group": "sl_cover_hood",
    "verts": 24,
    "faces": 12
   },
   {
-   "name": "sl_fill__cp_fleet_graphite",
-   "obj": "sl_fill__cp_fleet_graphite.obj",
+   "name": "sl_cover_hood__cp_fleet_graphite",
+   "obj": "sl_cover_hood__cp_fleet_graphite.obj",
    "material": "cp_fleet_graphite",
-   "group": "sl_fill",
-   "verts": 680,
-   "faces": 712
+   "group": "sl_cover_hood",
+   "verts": 872,
+   "faces": 928
   },
   {
-   "name": "sl_fill__cp_fleet_green",
-   "obj": "sl_fill__cp_fleet_green.obj",
+   "name": "sl_cover_hood__cp_fleet_green",
+   "obj": "sl_cover_hood__cp_fleet_green.obj",
    "material": "cp_fleet_green",
-   "group": "sl_fill",
-   "verts": 160,
-   "faces": 186
+   "group": "sl_cover_hood",
+   "verts": 64,
+   "faces": 78
   },
   {
-   "name": "sl_fill__cp_fleet_ink_white",
-   "obj": "sl_fill__cp_fleet_ink_white.obj",
+   "name": "sl_cover_hood__cp_fleet_ink_white",
+   "obj": "sl_cover_hood__cp_fleet_ink_white.obj",
    "material": "cp_fleet_ink_white",
-   "group": "sl_fill",
-   "verts": 111,
-   "faces": 95
+   "group": "sl_cover_hood",
+   "verts": 109,
+   "faces": 87
   },
   {
-   "name": "sl_fill__cp_fleet_soil",
-   "obj": "sl_fill__cp_fleet_soil.obj",
-   "material": "cp_fleet_soil",
-   "group": "sl_fill",
-   "verts": 96,
-   "faces": 108
+   "name": "sl_cover_hood__cp_fleet_rubber",
+   "obj": "sl_cover_hood__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "sl_cover_hood",
+   "verts": 432,
+   "faces": 216
   },
   {
-   "name": "sl_fill__cp_fleet_steel",
-   "obj": "sl_fill__cp_fleet_steel.obj",
+   "name": "sl_cover_hood__cp_fleet_steel",
+   "obj": "sl_cover_hood__cp_fleet_steel.obj",
    "material": "cp_fleet_steel",
-   "group": "sl_fill",
+   "group": "sl_cover_hood",
    "verts": 424,
    "faces": 454
   },
   {
-   "name": "sl_fill__cp_fleet_white",
-   "obj": "sl_fill__cp_fleet_white.obj",
-   "material": "cp_fleet_white",
-   "group": "sl_fill",
-   "verts": 96,
-   "faces": 188
-  },
-  {
-   "name": "sl_fill__cp_fleet_yellow",
-   "obj": "sl_fill__cp_fleet_yellow.obj",
-   "material": "cp_fleet_yellow",
-   "group": "sl_fill",
+   "name": "sl_cover_hood__cp_fleet_vermiculite",
+   "obj": "sl_cover_hood__cp_fleet_vermiculite.obj",
+   "material": "cp_fleet_vermiculite",
+   "group": "sl_cover_hood",
    "verts": 96,
    "faces": 108
   },
   {
-   "name": "sl_finish__cp_fleet_alu",
-   "obj": "sl_finish__cp_fleet_alu.obj",
+   "name": "sl_cover_hood__cp_fleet_white",
+   "obj": "sl_cover_hood__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "sl_cover_hood",
+   "verts": 288,
+   "faces": 324
+  },
+  {
+   "name": "sl_cover_hood__cp_fleet_yellow",
+   "obj": "sl_cover_hood__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "sl_cover_hood",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "sl_cover_row__cp_fleet_vermiculite",
+   "obj": "sl_cover_row__cp_fleet_vermiculite.obj",
+   "material": "cp_fleet_vermiculite",
+   "group": "sl_cover_row",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "sl_doser__cp_fleet_alu",
+   "obj": "sl_doser__cp_fleet_alu.obj",
    "material": "cp_fleet_alu",
-   "group": "sl_finish",
-   "verts": 96,
-   "faces": 48
+   "group": "sl_doser",
+   "verts": 192,
+   "faces": 96
   },
   {
-   "name": "sl_finish__cp_fleet_clear",
-   "obj": "sl_finish__cp_fleet_clear.obj",
-   "material": "cp_fleet_clear",
-   "group": "sl_finish",
-   "verts": 96,
-   "faces": 188
-  },
-  {
-   "name": "sl_finish__cp_fleet_graphite",
-   "obj": "sl_finish__cp_fleet_graphite.obj",
+   "name": "sl_doser__cp_fleet_graphite",
+   "obj": "sl_doser__cp_fleet_graphite.obj",
    "material": "cp_fleet_graphite",
-   "group": "sl_finish",
+   "group": "sl_doser",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "sl_doser__cp_fleet_ink_black",
+   "obj": "sl_doser__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "sl_doser",
+   "verts": 91,
+   "faces": 83
+  },
+  {
+   "name": "sl_doser__cp_fleet_steel",
+   "obj": "sl_doser__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "sl_doser",
+   "verts": 576,
+   "faces": 648
+  },
+  {
+   "name": "sl_doser__cp_fleet_yellow",
+   "obj": "sl_doser__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "sl_doser",
    "verts": 56,
    "faces": 44
   },
   {
-   "name": "sl_finish__cp_fleet_ink_white",
-   "obj": "sl_finish__cp_fleet_ink_white.obj",
+   "name": "sl_fill_hood__cp_fleet_clear",
+   "obj": "sl_fill_hood__cp_fleet_clear.obj",
+   "material": "cp_fleet_clear",
+   "group": "sl_fill_hood",
+   "verts": 96,
+   "faces": 188
+  },
+  {
+   "name": "sl_fill_hood__cp_fleet_dark",
+   "obj": "sl_fill_hood__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "sl_fill_hood",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "sl_fill_hood__cp_fleet_glow",
+   "obj": "sl_fill_hood__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "sl_fill_hood",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "sl_fill_hood__cp_fleet_graphite",
+   "obj": "sl_fill_hood__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "sl_fill_hood",
+   "verts": 872,
+   "faces": 928
+  },
+  {
+   "name": "sl_fill_hood__cp_fleet_green",
+   "obj": "sl_fill_hood__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "sl_fill_hood",
+   "verts": 256,
+   "faces": 294
+  },
+  {
+   "name": "sl_fill_hood__cp_fleet_ink_white",
+   "obj": "sl_fill_hood__cp_fleet_ink_white.obj",
    "material": "cp_fleet_ink_white",
-   "group": "sl_finish",
-   "verts": 54,
-   "faces": 48
+   "group": "sl_fill_hood",
+   "verts": 111,
+   "faces": 95
   },
   {
-   "name": "sl_finish__cp_fleet_steel",
-   "obj": "sl_finish__cp_fleet_steel.obj",
+   "name": "sl_fill_hood__cp_fleet_rubber",
+   "obj": "sl_fill_hood__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "sl_fill_hood",
+   "verts": 432,
+   "faces": 216
+  },
+  {
+   "name": "sl_fill_hood__cp_fleet_soil",
+   "obj": "sl_fill_hood__cp_fleet_soil.obj",
+   "material": "cp_fleet_soil",
+   "group": "sl_fill_hood",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "sl_fill_hood__cp_fleet_steel",
+   "obj": "sl_fill_hood__cp_fleet_steel.obj",
    "material": "cp_fleet_steel",
-   "group": "sl_finish",
-   "verts": 96,
-   "faces": 108
+   "group": "sl_fill_hood",
+   "verts": 424,
+   "faces": 454
   },
   {
-   "name": "sl_finish__cp_fleet_white",
-   "obj": "sl_finish__cp_fleet_white.obj",
+   "name": "sl_fill_hood__cp_fleet_white",
+   "obj": "sl_fill_hood__cp_fleet_white.obj",
    "material": "cp_fleet_white",
-   "group": "sl_finish",
-   "verts": 192,
-   "faces": 296
-  },
-  {
-   "name": "sl_finish__cp_fleet_yellow",
-   "obj": "sl_finish__cp_fleet_yellow.obj",
-   "material": "cp_fleet_yellow",
-   "group": "sl_finish",
-   "verts": 96,
-   "faces": 108
+   "group": "sl_fill_hood",
+   "verts": 288,
+   "faces": 324
   },
   {
    "name": "sl_gantry_frame__cp_fleet_alu",
@@ -2758,42 +2830,42 @@
    "faces": 28
   },
   {
-   "name": "sl_soil__cp_fleet_bark",
-   "obj": "sl_soil__cp_fleet_bark.obj",
+   "name": "sl_soil_row__cp_fleet_bark",
+   "obj": "sl_soil_row__cp_fleet_bark.obj",
    "material": "cp_fleet_bark",
-   "group": "sl_soil",
-   "verts": 2880,
-   "faces": 2304
+   "group": "sl_soil_row",
+   "verts": 1150,
+   "faces": 936
   },
   {
-   "name": "sl_soil__cp_fleet_crumb",
-   "obj": "sl_soil__cp_fleet_crumb.obj",
+   "name": "sl_soil_row__cp_fleet_crumb",
+   "obj": "sl_soil_row__cp_fleet_crumb.obj",
    "material": "cp_fleet_crumb",
-   "group": "sl_soil",
-   "verts": 7890,
-   "faces": 6084
+   "group": "sl_soil_row",
+   "verts": 2200,
+   "faces": 1800
   },
   {
-   "name": "sl_soil__cp_fleet_perlite",
-   "obj": "sl_soil__cp_fleet_perlite.obj",
+   "name": "sl_soil_row__cp_fleet_perlite",
+   "obj": "sl_soil_row__cp_fleet_perlite.obj",
    "material": "cp_fleet_perlite",
-   "group": "sl_soil",
-   "verts": 2930,
-   "faces": 2304
+   "group": "sl_soil_row",
+   "verts": 640,
+   "faces": 540
   },
   {
-   "name": "sl_soil__cp_fleet_soil",
-   "obj": "sl_soil__cp_fleet_soil.obj",
+   "name": "sl_soil_row__cp_fleet_soil",
+   "obj": "sl_soil_row__cp_fleet_soil.obj",
    "material": "cp_fleet_soil",
-   "group": "sl_soil",
-   "verts": 624,
-   "faces": 312
+   "group": "sl_soil_row",
+   "verts": 144,
+   "faces": 72
   },
   {
-   "name": "sl_soil__cp_fleet_soil_dark",
-   "obj": "sl_soil__cp_fleet_soil_dark.obj",
+   "name": "sl_soil_row__cp_fleet_soil_dark",
+   "obj": "sl_soil_row__cp_fleet_soil_dark.obj",
    "material": "cp_fleet_soil_dark",
-   "group": "sl_soil",
+   "group": "sl_soil_row",
    "verts": 24,
    "faces": 12
   },
@@ -2802,8 +2874,8 @@
    "obj": "sl_tray__cp_fleet_tray.obj",
    "material": "cp_fleet_tray",
    "group": "sl_tray",
-   "verts": 912,
-   "faces": 936
+   "verts": 960,
+   "faces": 960
   },
   {
    "name": "tug_beacon__cp_fleet_dark",

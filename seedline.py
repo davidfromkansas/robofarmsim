@@ -38,7 +38,7 @@ ROLL_R, ROLL_TOP = 0.02, 0.06
 PITCH = 0.09
 CONV_X0 = -1.55
 N_ROLL = 34
-GATE_K = {"fill": 13, "seed": 20, "finish": 27}
+GATE_K = {"seed": 20}
 END_STOP_X = CONV_X0 + 34 * PITCH                      # fixed stop at the pickup zone
 STACK_X, STACK_Z = -1.84, 0.02
 PLACE_X = -1.25
@@ -52,7 +52,15 @@ NEEDLE_DX = 0.05                 # needle row offset from the head centre (betwe
 SEED_R = 0.004
 SOIL_RISE = 0.036
 DIMPLE = 0.010
-CAP_TOP = 0.0465                 # dimple cap top above the tray bottom when not pressed
+CAP_TOP = 0.043                  # dimple cap top above the tray bottom when not pressed (keeps cover granules below the rim)
+FILL_X, COVER_X = -0.66, 0.60    # centres of the filler and coverer hoods the trays roll through
+HOOD_LEN = 0.24
+PASS_SPEED = 0.11                # m/s through the hoods
+DROP_X = COVER_X + 0.20          # where the granule doser starts dropping
+SHELF_Z = 0.19                   # doser floor height above the table
+BEAD_R = 0.002
+LANES, SLOTS_PER_TRAY, SLOT_PITCH = 5, 3, 0.012
+DOSE = SLOTS_PER_TRAY * SLOT_PITCH   # doser floor travel per tray
 ROLL_SPEED = 0.22                # m/s tray speed
 
 
@@ -102,7 +110,7 @@ def _inertial(body, mass, size):
 _M: dict[str, list[float]] = {
     "sl_steel": [0.72, 0.74, 0.77, 1], "sl_dark": [0.16, 0.17, 0.19, 1], "sl_yellow": [0.96, 0.74, 0.10, 1],
     "sl_white": [0.93, 0.94, 0.95, 1], "sl_tray": [0.70, 0.76, 0.85, 1], "sl_soil": [0.50, 0.38, 0.26, 1],
-    "sl_dimple": [0.36, 0.27, 0.18, 1], "sl_verm": [0.62, 0.54, 0.38, 1], "sl_seed": [0.10, 0.62, 0.95, 1],
+    "sl_dimple": [0.36, 0.27, 0.18, 1], "sl_verm": [0.62, 0.54, 0.38, 1], "sl_seed": [0.10, 0.62, 0.95, 1], "sl_bead": [0.88, 0.80, 0.60, 1],
     "sl_green": [0.18, 0.70, 0.42, 1],
     "sl_rubber": [0.08, 0.08, 0.09, 1], "sl_plate": [0.86, 0.88, 0.90, 1], "sl_soilfall": [0.50, 0.38, 0.26, 0.9],
 }
@@ -170,22 +178,49 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
   root.add_geom(name="sl_seedplate", type=BOX, pos=[px, PLATE_Y, PLATE_Z / 2], size=[0.24, 0.125, PLATE_Z / 2], material="sl_plate",
                 friction=[1.0, 0.02, 0.01], condim=6, contype=1, conaffinity=1)
 
-  # ---- fill hopper and finishing bar (low, cantilevered from the -y side so the gantry flies over) ----
-  fx, nx_ = zone_center("fill"), zone_center("finish")
-  if not P(root, "sl_fill", "cp_sl_fill"):
-    root.add_geom(name="sl_fill_body", type=BOX, pos=[fx, -0.33, 0.20], size=[0.26, 0.11, 0.09], material="sl_white", **vis)
-    root.add_geom(name="sl_fill_leg", type=BOX, pos=[fx, -0.33, 0.055], size=[0.05, 0.05, 0.055], material="sl_steel", **vis)
-    root.add_geom(name="sl_fill_spout", type=BOX, pos=[fx, -0.11, 0.255], size=[0.25, 0.12, 0.012], material="sl_steel", **vis)
-    root.add_geom(name="sl_fill_lip", type=BOX, pos=[fx, 0.0, 0.245], size=[0.25, 0.012, 0.02], material="sl_steel", **vis)
-  fall = root.add_body(name="sl_soilfall", pos=[fx, 0.0, 0.245])
-  fall.add_joint(name="sl_soilfall", type=SLIDE, axis=[0, 0, 1], range=[-0.12, 0.0], damping=5.0)
-  _inertial(fall, 0.05, (0.3, 0.02, 0.1)); fall.gravcomp = 1.0
-  fall.add_geom(name="sl_soilfall_g", type=BOX, pos=[0, 0, 0.055], size=[0.24, 0.005, 0.055], material="sl_soilfall", **vis)
-  _pos(spec, "sl_soilfall", "sl_soilfall", 60.0, -0.12, 0.0)
-  if not P(root, "sl_finish", "cp_sl_finish"):
-    root.add_geom(name="sl_fin_body", type=BOX, pos=[nx_ - 0.14, -0.33, 0.20], size=[0.12, 0.10, 0.09], material="sl_white", **vis)
-    root.add_geom(name="sl_fin_leg", type=BOX, pos=[nx_, -0.33, 0.055], size=[0.05, 0.05, 0.055], material="sl_steel", **vis)
-    root.add_geom(name="sl_fin_spout", type=BOX, pos=[nx_ - 0.14, -0.11, 0.255], size=[0.11, 0.12, 0.012], material="sl_steel", **vis)
+  # ---- filler and coverer: low hoods the tray rolls through, each with a levelling brush at its exit ----
+  for nm, hx_ in (("fill", FILL_X), ("cover", COVER_X)):
+    if not P(root, f"sl_{nm}_hood", f"cp_sl_{nm}_hood"):
+      root.add_geom(name=f"sl_{nm}_hood", type=BOX, pos=[hx_, 0, 0.19], size=[HOOD_LEN / 2, TW / 2 + 0.05, 0.07], material="sl_white", **vis)
+      for sg in (-1, 1):
+        root.add_geom(name=f"sl_{nm}_leg{sg}", type=BOX, pos=[hx_, sg * (TW / 2 + 0.06), 0.06], size=[HOOD_LEN / 2, 0.01, 0.06], material="sl_steel", **vis)
+    bb = root.add_body(name=f"sl_brush_{nm}", pos=[hx_ + HOOD_LEN / 2 + 0.035, 0, ROLL_TOP + TH + 0.03])
+    bb.add_joint(name=f"sl_brush_{nm}", type=HINGE, axis=[0, 1, 0], damping=0.01, armature=0.001)
+    _inertial(bb, 0.2, (0.05, 0.28, 0.05))
+    if not P(bb, "sl_brush", f"sl_brush_{nm}_v"):
+      bb.add_geom(name=f"sl_brush_{nm}_g", type=CYL, quat=[0.7071068, 0.7071068, 0, 0], size=[0.024, TW / 2 - 0.006], material="sl_yellow", **vis)
+      bb.add_geom(name=f"sl_brush_{nm}_m", type=BOX, pos=[0, 0, 0.012], size=[0.004, TW / 2 - 0.008, 0.013], material="sl_dark", **vis)
+    a = spec.add_actuator(name=f"sl_brush_{nm}", target=f"sl_brush_{nm}", trntype=mujoco.mjtTrn.mjTRN_JOINT)
+    a.set_to_velocity(kv=0.5)
+
+  # ---- granule doser after the coverer: vermiculite beads sit in pockets on a sliding floor; as the floor
+  #      retracts, each pocket loses its floor and its beads fall onto the tray rolling underneath -------------
+  bead = dict(contype=8, conaffinity=8)
+  half_w = TW / 2 - 0.006
+  lane_w = 2 * half_w / LANES
+  n_slots = SLOTS_PER_TRAY * N_TRAYS
+  depth = n_slots * SLOT_PITCH + 0.02
+  if not P(root, "sl_doser", "cp_sl_doser"):
+    for sg in (-1, 1):
+      root.add_geom(name=f"sl_doser_side{sg}", type=BOX, pos=[DROP_X + depth / 2, sg * (half_w + 0.004), SHELF_Z + 0.004], size=[depth / 2 + 0.01, 0.003, 0.012], material="sl_steel", **vis)
+      root.add_geom(name=f"sl_doser_post{sg}", type=BOX, pos=[DROP_X + depth / 2, sg * (TW / 2 + 0.06), SHELF_Z / 2], size=[0.012, 0.012, SHELF_Z / 2], material="sl_steel", **vis)
+      root.add_geom(name=f"sl_doser_arm{sg}", type=BOX, pos=[DROP_X + depth / 2, sg * (TW / 2 + 0.03), SHELF_Z + 0.004], size=[0.012, 0.03, 0.006], material="sl_steel", **vis)
+  for sg in (-1, 1):
+    root.add_geom(name=f"sl_doser_wall{sg}", type=BOX, pos=[DROP_X + depth / 2, sg * (half_w + 0.004), SHELF_Z + 0.0085], size=[depth / 2 + 0.01, 0.003, 0.008], group=3, rgba=[0, 0, 0, 0], **bead)
+  for ln in range(1, LANES):
+    root.add_geom(name=f"sl_doser_lane{ln}", type=BOX, pos=[DROP_X + depth / 2, -half_w + ln * lane_w, SHELF_Z + 0.0035], size=[depth / 2, 0.0008, 0.003],
+                  material="sl_steel", friction=[0.3, 0.005, 0.0005], **bead)
+  for ln in range(LANES):
+    off = 0.6 * ln * SLOT_PITCH / LANES              # staggered pockets: the lanes release one after another, a steady sprinkle
+    for sl in range(n_slots + 1):
+      root.add_geom(name=f"sl_doser_rib{ln}_{sl}", type=BOX, pos=[DROP_X + off + sl * SLOT_PITCH, -half_w + (ln + 0.5) * lane_w, SHELF_Z + 0.0035],
+                    size=[0.0008, lane_w / 2, 0.003], material="sl_steel", friction=[0.3, 0.005, 0.0005], **bead)
+  fl = root.add_body(name="sl_doser_floor", pos=[DROP_X - 0.004, 0, SHELF_Z])
+  fl.add_joint(name="sl_doser", type=SLIDE, axis=[1, 0, 0], range=[0.0, depth + 0.01], damping=40.0)
+  _inertial(fl, 0.3, (0.2, 0.28, 0.02)); fl.gravcomp = 1.0
+  fl.add_geom(name="sl_doser_floor_g", type=BOX, pos=[depth / 2 + 0.01, 0, -0.002], size=[depth / 2 + 0.01, half_w + 0.0005, 0.002], material="sl_plate",
+              friction=[0.6, 0.02, 0.002], condim=6, **bead)
+  _pos(spec, "sl_doser", "sl_doser", 2000.0, 0.0, depth + 0.01)
 
   # ---- gantry: bridge (x), head (y, z), hook fingers, dibble pins, vacuum needles ------------
   rail_y, rail_z = 0.58, 0.86
@@ -277,44 +312,61 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
         tb.add_geom(name=f"sl_tray{k}_dx{i}", type=BOX, pos=[(i - NX / 2) * PX, 0, TH / 2], size=[0.0015, TW / 2 - th, TH / 2 - 0.001], material="sl_tray", **vis)
       for j in range(1, NY):
         tb.add_geom(name=f"sl_tray{k}_dy{j}", type=BOX, pos=[0, (j - NY / 2) * PY, TH / 2], size=[TL / 2 - th, 0.0015, TH / 2 - 0.001], material="sl_tray", **vis)
-    # growing mix: rises inside the cells while the tray is under the filler
-    sb = tb.add_body(name=f"sl_tray{k}_soil", pos=[0, 0, 0])
-    sb.add_joint(name=f"sl_tray{k}_soil", type=SLIDE, axis=[0, 0, 1], range=[0.0, SOIL_RISE], damping=2.0)
-    _inertial(sb, 0.02, (0.4, 0.2, 0.02)); sb.gravcomp = 1.0
-    if not P(sb, "sl_soil", f"sl_tray{k}_soil_v"):
-      # mix surface with a square opening per cell (strips between the dimples), over a darker sub-layer
-      hole, zt = 0.034, CAP_TOP - SOIL_RISE
-      for i in range(NX + 1):
-        x = (i - NX / 2) * PX
-        hw = (PX - hole) / 2
-        lo, hi = max(x - hw, -TL / 2 + th), min(x + hw, TL / 2 - th)
-        sb.add_geom(name=f"sl_tray{k}_soil_x{i}", type=BOX, pos=[(lo + hi) / 2, 0, zt - 0.006], size=[(hi - lo) / 2, TW / 2 - th - 0.001, 0.006], material="sl_soil", **vis)
-      for j in range(NY + 1):
-        y = (j - NY / 2) * PY
-        hw = (PY - hole) / 2
-        lo, hi = max(y - hw, -TW / 2 + th), min(y + hw, TW / 2 - th)
-        for i in range(NX):   # only between the x strips, so no two coplanar faces overlap
-          sb.add_geom(name=f"sl_tray{k}_soil_y{j}_{i}", type=BOX, pos=[cell_xy(i, 0)[0], (lo + hi) / 2, zt - 0.006], size=[hole / 2, (hi - lo) / 2, 0.006], material="sl_soil", **vis)
-      sb.add_geom(name=f"sl_tray{k}_soil_sub", type=BOX, pos=[0, 0, zt - DIMPLE - 0.012], size=[TL / 2 - th - 0.001, TW / 2 - th - 0.001, 0.006], material="sl_dimple", **vis)
-    _pos(spec, f"sl_tray{k}_soil", f"sl_tray{k}_soil", 40.0, 0.0, SOIL_RISE)
-    # dimple caps: flush with the mix until the dibble pins push them down; they are the floor seeds land on
-    cb = sb.add_body(name=f"sl_tray{k}_caps", pos=[0, 0, CAP_TOP - SOIL_RISE])
-    cb.add_joint(name=f"sl_tray{k}_caps", type=SLIDE, axis=[0, 0, 1], range=[-DIMPLE, 0.0], damping=3.0, frictionloss=1.5)
-    _inertial(cb, 0.02, (0.4, 0.2, 0.02)); cb.gravcomp = 1.0
-    cb.add_geom(name=f"sl_tray{k}_caps_c", type=BOX, pos=[0, 0, -0.002], size=[TL / 2 - th - 0.002, TW / 2 - th - 0.002, 0.002], rgba=[0, 0, 0, 0],
-                friction=[1.2, 0.05, 0.03], condim=6, contype=4, conaffinity=4, group=3, mass=0.0)
-    if not P(cb, "sl_caps", f"sl_tray{k}_caps_v"):
-      for i in range(NX):
+    if not mesh_t:   # plastic end ledges between the last cell row and the end walls
+      for sg in (-1, 1):
+        e0, e1 = NX * PX / 2, TL / 2 - th
+        tb.add_geom(name=f"sl_tray{k}_ledge{sg}", type=BOX, pos=[sg * (e0 + e1) / 2, 0, (CAP_TOP + 0.002) / 2], size=[(e1 - e0) / 2, TW / 2 - th, (CAP_TOP + 0.002) / 2], material="sl_tray", **vis)
+    hole, zt, iy = 0.034, CAP_TOP - SOIL_RISE, TW / 2 - th - 0.001
+    for i in range(NX):
+      cx = cell_xy(i, 0)[0]
+      # growing mix of this cell row: rises while the row is inside the filler hood
+      sb = tb.add_body(name=f"sl_tray{k}_soil{i}", pos=[cx, 0, 0])
+      sb.add_joint(name=f"sl_tray{k}_soil{i}", type=SLIDE, axis=[0, 0, 1], range=[0.0, SOIL_RISE], damping=2.0)
+      _inertial(sb, 0.02, (0.1, 0.2, 0.02)); sb.gravcomp = 1.0
+      if not P(sb, "sl_soil_row", f"sl_tray{k}_soil{i}_v"):
+        w = (PX - hole) / 2
+        for sg in (-1, 1):   # strips before / after the dimple openings, then the bits between them
+          sb.add_geom(name=f"sl_tray{k}_soil{i}_x{sg}", type=BOX, pos=[sg * (PX / 2 - w / 2), 0, zt - 0.006], size=[w / 2 - 0.0002, iy, 0.006], material="sl_soil", **vis)
+        for j in range(NY + 1):
+          y = (j - NY / 2) * PY
+          lo, hi = max(y - (PY - hole) / 2, -iy), min(y + (PY - hole) / 2, iy)
+          sb.add_geom(name=f"sl_tray{k}_soil{i}_y{j}", type=BOX, pos=[0, (lo + hi) / 2, zt - 0.006], size=[hole / 2, (hi - lo) / 2, 0.006], material="sl_soil", **vis)
+        sb.add_geom(name=f"sl_tray{k}_soil{i}_sub", type=BOX, pos=[0, 0, zt - DIMPLE - 0.012], size=[PX / 2 - 0.0002, iy, 0.006], material="sl_dimple", **vis)
+      _pos(spec, f"sl_tray{k}_soil{i}", f"sl_tray{k}_soil{i}", 40.0, 0.0, SOIL_RISE)
+      # dimple caps: flush with the mix until the dibble pins push them down; they are the floor seeds land on
+      cb = sb.add_body(name=f"sl_tray{k}_caps{i}", pos=[0, 0, CAP_TOP - SOIL_RISE])
+      cb.add_joint(name=f"sl_tray{k}_caps{i}", type=SLIDE, axis=[0, 0, 1], range=[-DIMPLE, 0.0], damping=1.0, frictionloss=0.4)
+      _inertial(cb, 0.01, (0.1, 0.2, 0.02)); cb.gravcomp = 1.0
+      cb.add_geom(name=f"sl_tray{k}_caps{i}_c", type=BOX, pos=[0, 0, -0.002], size=[PX / 2 - 0.0005, TW / 2 - th - 0.002, 0.002], rgba=[0, 0, 0, 0],
+                  friction=[1.2, 0.05, 0.03], condim=6, contype=4, conaffinity=4, group=3, mass=0.0)
+      if not P(cb, "sl_caps_row", f"sl_tray{k}_caps{i}_v"):
         for j in range(NY):
-          cx, cy = cell_xy(i, j)
-          cb.add_geom(name=f"sl_tray{k}_cap{i}{j}", type=BOX, pos=[cx, cy, -0.003], size=[0.0168, 0.0168, 0.003], material="sl_soil", **vis)
-    # vermiculite cover: rises over the seeds at the finishing station
-    vb = sb.add_body(name=f"sl_tray{k}_cover", pos=[0, 0, CAP_TOP - SOIL_RISE - DIMPLE - 0.020])
-    vb.add_joint(name=f"sl_tray{k}_cover", type=SLIDE, axis=[0, 0, 1], range=[0.0, DIMPLE + 0.0215], damping=2.0)
-    _inertial(vb, 0.02, (0.4, 0.2, 0.02)); vb.gravcomp = 1.0
-    if not P(vb, "sl_cover", f"sl_tray{k}_cover_v"):
-      vb.add_geom(name=f"sl_tray{k}_cover_g", type=BOX, pos=[0, 0, -0.001], size=[TL / 2 - th - 0.0015, TW / 2 - th - 0.0015, 0.001], material="sl_verm", **vis)
-    _pos(spec, f"sl_tray{k}_cover", f"sl_tray{k}_cover", 40.0, 0.0, DIMPLE + 0.0215)
+          cb.add_geom(name=f"sl_tray{k}_cap{i}{j}", type=BOX, pos=[0, cell_xy(0, j)[1], -0.003], size=[0.0168, 0.0168, 0.003], material="sl_soil", **vis)
+      # vermiculite cover of this row: rises over the seeds while the row is inside the coverer hood. Its
+      # collision slab only meets the cover granules (bit 8), so it passes the seeds without lifting them.
+      vb = sb.add_body(name=f"sl_tray{k}_cover{i}", pos=[0, 0, CAP_TOP - SOIL_RISE - DIMPLE - 0.020])
+      vb.add_joint(name=f"sl_tray{k}_cover{i}", type=SLIDE, axis=[0, 0, 1], range=[0.0, DIMPLE + 0.0215], damping=2.0)
+      _inertial(vb, 0.01, (0.1, 0.2, 0.02)); vb.gravcomp = 1.0
+      vb.add_geom(name=f"sl_tray{k}_cover{i}_c", type=BOX, pos=[0, 0, -0.008], size=[PX / 2, TW / 2 - th - 0.001, 0.008], rgba=[0, 0, 0, 0],
+                  friction=[1.0, 0.05, 0.02], condim=6, contype=8, conaffinity=8, group=3, mass=0.0)
+      if not P(vb, "sl_cover_row", f"sl_tray{k}_cover{i}_v"):
+        vb.add_geom(name=f"sl_tray{k}_cover{i}_g", type=BOX, pos=[0, 0, -0.001], size=[PX / 2 - 0.0002, TW / 2 - th - 0.0015, 0.001], material="sl_verm", **vis)
+      _pos(spec, f"sl_tray{k}_cover{i}", f"sl_tray{k}_cover{i}", 40.0, 0.0, DIMPLE + 0.0215)
+
+  # ---- cover granules in the doser pockets (2 per pocket) -------------------------------------------
+  rng = np.random.default_rng(11)
+  nb = 0
+  for ln in range(LANES):
+    off = 0.6 * ln * SLOT_PITCH / LANES
+    for sl in range(n_slots):
+      for sg in (-1, 1):
+        bx = DROP_X + off + (sl + 0.5) * SLOT_PITCH + rng.uniform(-0.002, 0.002)
+        by = -half_w + (ln + 0.5) * lane_w + sg * lane_w * 0.25 + rng.uniform(-0.004, 0.004)
+        b = world.add_body(name=f"sl_bead{nb}", pos=wpos(bx, by, SHELF_Z + BEAD_R + 0.0003))
+        b.add_freejoint(name=f"sl_bead{nb}_free")
+        b.add_geom(name=f"sl_bead{nb}_g", type=SPH, size=[BEAD_R], material="sl_bead", mass=0.0002, friction=[1.0, 0.05, 0.02], condim=6,
+                   contype=8, conaffinity=9, solref=[0.02, 1.0], margin=0.003)
+        nb += 1
 
   # ---- seeds on the seed plate (one row per tray row) ----
   seeds: list[dict[str, Any]] = []
@@ -330,7 +382,7 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
                  contype=5, conaffinity=5, solref=[0.01, 1.0])
       seeds.append({"row": r, "j": j})
       sid += 1
-  return {**li, "n_seeds": sid}
+  return {**li, "n_seeds": sid, "n_beads": nb}
 
 
 # ================================================================================================
@@ -403,7 +455,6 @@ class SeedLineController:
     yield from self._wait(0.15)
 
   def _tray_cycle(self, k: int, level: int, order: int):
-    soil, cover = f"sl_tray{k}_soil", f"sl_tray{k}_cover"
     top = ROLL_TOP + TH                       # rim height of a tray on the rollers
     lip_on_rollers = ROLL_TOP + TH - 0.004    # underside of the rim lips
     # 1. de-stack: lift the top empty tray and set it on the rollers
@@ -414,19 +465,13 @@ class SeedLineController:
     yield from self._move(1.1, sl_gz=self._gz(lip_on_rollers + 0.001, HOOK_LEDGE))
     yield from self._move(0.4, sl_hook_l=0.0, sl_hook_r=0.0)
     yield from self._move(0.8, sl_gz=0.0)
-    # 2. fill with growing mix
-    self._say("to_fill")
-    self._set(sl_gate_fill=0.035)
-    yield from self._roll_to(zone_center("fill") - PLACE_X)
+    # 2. roll through the filler: each cell row fills as it passes under the hood, the brush levels it
     self._say("fill")
-    yield from self._move(0.5, sl_soilfall=-0.12)
-    yield from self._move(2.2, **{soil: SOIL_RISE})
-    yield from self._move(0.4, sl_soilfall=0.0)
-    # 3. roll to the seeding zone; the gantry dibbles, then sows row by row
+    self._set(sl_gate_seed=0.035)
+    yield from self._pass(f"sl_tray{k}_soil{{}}", SOIL_RISE, PLACE_X + TL / 2, FILL_X, FILL_X + TL - 0.07 + 0.08, "sl_brush_fill")
+    # 3. on to the seeding zone; the gantry dibbles, then sows row by row
     self._say("to_seed")
-    self._set(sl_gate_fill=0.0, sl_gate_seed=0.035)
-    yield from self._wait(0.25)
-    yield from self._roll_to(zone_center("seed") - zone_center("fill"))
+    yield from self._roll_to(gate_x("seed") - 0.008 - self._lead)
     sx = zone_center("seed")
     self._say("dibble")
     yield from self._move(1.5, sl_gx=sx, sl_gy=0.0, sl_gz=0.0)
@@ -457,19 +502,14 @@ class SeedLineController:
       yield from self._wait(0.3)
       yield from self._move(0.4, sl_gz=hover)
     yield from self._move(0.8, sl_gz=0.0, sl_needles=0.0, sl_gy=0.0)
-    # 5. finishing: vermiculite cover
-    self._say("to_finish")
-    self._set(sl_gate_seed=0.0, sl_gate_finish=0.035)
-    yield from self._wait(0.25)
-    yield from self._roll_to(zone_center("finish") - zone_center("seed"))
+    # 5. roll through the coverer (vermiculite layer row by row), then under the granule doser
     self._say("cover")
-    yield from self._move(1.6, **{cover: DIMPLE + 0.0215})
-    yield from self._wait(0.6)
+    self._set(sl_gate_seed=0.0)
+    yield from self._wait(0.25)
+    yield from self._pass(f"sl_tray{k}_cover{{}}", DIMPLE + 0.0215, sx + TL / 2, COVER_X, DROP_X + N_TRAYS * DOSE + TL - 0.03, "sl_brush_cover", dose=order)
     # 6. pickup zone: onto the germination cart
     self._say("to_pickup")
-    self._set(sl_gate_finish=0.0)
-    yield from self._wait(0.25)
-    yield from self._roll_to(zone_center("pickup") - zone_center("finish"))
+    yield from self._roll_to(END_STOP_X - 0.008 - self._lead)
     ux = zone_center("pickup")
     self._say("to_cart")
     yield from self._grab(ux, lip_on_rollers)
@@ -479,6 +519,29 @@ class SeedLineController:
     yield from self._move(0.5, sl_hook_l=0.0, sl_hook_r=0.0)
     yield from self._wait(0.3)                                 # both hooks fully open before the head lifts
     yield from self._move(0.9, sl_gz=0.0)
+
+  def _pass(self, rows: str, target: float, lead0: float, hood_x: float, lead_end: float, brush: str, dose: int | None = None):
+    """Roll a tray (leading edge at lead0) steadily through a hood; raise each cell row's insert while that row
+    is under the hood. With `dose`, the granule doser floor retracts while the tray passes beneath it.
+    The tray position is dead-reckoned from the roller speed (no privileged state)."""
+    lead_in = hood_x - HOOD_LEN / 2 - 0.04
+    self.roll = ROLL_SPEED / ROLL_R
+    yield from self._wait(max(lead_in - lead0, 0.0) / ROLL_SPEED + 0.25)
+    self.roll = PASS_SPEED / ROLL_R
+    self._set(**{brush: 14.0})
+    lead, raised = lead_in + 0.075, set()        # measured: the tray coasts this far ahead while the rollers slow down
+    while lead < lead_end:
+      for i in range(NX):
+        if i not in raised and lead - TL / 2 + cell_xy(i, 0)[0] >= hood_x - 0.03:
+          self._set(**{rows.format(i): target}); raised.add(i)
+      if dose is not None:
+        f = min(1.0, max(0.0, (lead - (DROP_X + dose * DOSE + 0.02)) / (TL - 0.06)))
+        self._set(sl_doser=(dose + f) * DOSE + 0.010)
+      yield
+      lead += PASS_SPEED * self.dt
+      self._dbg_lead = lead
+    self._set(**{brush: 0.0})
+    self._lead = lead
 
   def _roll_to(self, dist: float):
     """Run the rollers long enough to carry the tray `dist` metres to the next raised gate, then stop."""

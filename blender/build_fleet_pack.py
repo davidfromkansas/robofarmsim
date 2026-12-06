@@ -60,7 +60,7 @@ SOIL_D = mat("fleet_soil_dark", (0.72, 0.70, 0.68, 1), specular=0.03, shininess=
 PERLITE = mat("fleet_perlite", (0.93, 0.92, 0.88, 1), specular=0.1, shininess=0.1, roughness=0.9)
 BARK = mat("fleet_bark", (0.20, 0.13, 0.08, 1), specular=0.03, shininess=0.05, roughness=0.95)
 CRUMB = mat("fleet_crumb", (0.66, 0.55, 0.42, 1), specular=0.03, shininess=0.05, roughness=0.95)
-VERM = mat("fleet_vermiculite", (0.74, 0.64, 0.44, 1), specular=0.08, shininess=0.1, roughness=0.9, tex="zones_substrate", tile=0.05)
+VERM = mat("fleet_vermiculite", (1.0, 1.0, 1.0, 1), specular=0.15, shininess=0.2, roughness=0.85, tex="zones_vermiculite", tile=0.07)
 SEED = mat("fleet_seed", (0.70, 0.55, 0.32, 1), specular=0.05, shininess=0.1)
 BRISTLE = mat("fleet_bristle", (0.99, 0.84, 0.22, 1), specular=0.05, shininess=0.05, roughness=0.95)
 MIST = mat("fleet_mist", (0.78, 0.92, 1.0, 0.16), specular=0.0, shininess=0.0)
@@ -969,41 +969,58 @@ def seeder(K: Kit) -> None:
       K.bolt((S.CONV_X0 + (i + 0.5) * S.PITCH, y + sg * 0.012, S.ROLL_TOP - 0.03), "y" if sg > 0 else "-y", 0.006, 0.004)
   K.rbox(GRAPH, (S.CONV_X0 + 0.10, -(TW / 2 + 0.085), 0.045), (0.16, 0.08, 0.085), r=0.008)
   K.motor((S.CONV_X0 + 0.10, -(TW / 2 + 0.125), 0.045), "-y", 0.03, 0.10, body=GRAPH, fins=4, cap=GREEN)
-  for g in S.GATE_K:
-    gx = S.gate_x(g)
-    K.warn((gx, -(TW / 2 + 0.0425), 0.03), "-y", 0.03)
 
   K.group = "sl_roller"                    # origin: roller axis
   K.can(ROLLER, (0, -(TW / 2 + 0.004), 0), "y", S.ROLL_R, TW + 0.008, 14, bv=0.002)
   K.can(STEEL, (0, -(TW / 2 + 0.018), 0), "y", 0.006, TW + 0.036, 8)
 
-  # ---- growing-mix filler (cantilevered from the -y side) --------------------------------------------
-  K.group = "sl_fill"
-  fx = S.zone_center("fill")
-  K.rbox(WHITE, (fx, -0.33, 0.20), (0.52, 0.22, 0.18), r=0.012, seg=3)
-  K.rbox(GREEN, (fx, -0.33, 0.297), (0.526, 0.226, 0.014), r=0.005)
-  K.rbox(CLEAR, (fx, -0.33, 0.37), (0.46, 0.18, 0.13), r=0.01, seg=3)                # clear hopper, half full of mix
-  K.rbox(SOIL, (fx, -0.33, 0.335), (0.45, 0.17, 0.06), r=0.006)
-  K.rbox(YELLOW, (fx, -0.33, 0.44), (0.47, 0.19, 0.012), r=0.005)
-  for sx in (-1, 1):
-    K.extr(ALU, (fx + sx * 0.2, -0.33, 0.0), (fx + sx * 0.2, -0.33, 0.11), 0.05, caps=None)
-    K.rbox(STEEL, (fx + sx * 0.2, -0.33, 0.004), (0.10, 0.10, 0.008), r=0.002)
-  K.rbox(STEEL, (fx, -0.11, 0.255), (0.50, 0.24, 0.024), r=0.004)                    # dosing chute over the lane
-  K.rbox(STEEL, (fx, 0.0, 0.245), (0.50, 0.024, 0.04), r=0.004)
-  K.motor((fx + 0.27, -0.33, 0.20), "x", 0.034, 0.10, body=GRAPH, fins=4, cap=GREEN)
-  K.plate_label(["GROWING MIX"], (fx, -0.4415, 0.21), "-y", 0.30, 0.05, bg=GRAPH, fg=INK_W, size=0.03)
-  K.led_bar((fx, -0.4408, 0.14), (0.3, 0.0016, 0.008), GLOW, axis_out=None)
+  # ---- filler and coverer: hoods the trays roll through (origin: table top centre) ----------------------
+  HL, hw = S.HOOD_LEN, TW / 2 + 0.05
+  for grp, hx, band, text, fillm in (("sl_fill_hood", S.FILL_X, GREEN, "GROWING MIX", SOIL), ("sl_cover_hood", S.COVER_X, YELLOW, "VERMICULITE", VERM)):
+    K.group = grp
+    # tunnel: two side cheeks and a roof, open at both ends, rubber strip curtains at entry and exit
+    for sg in (-1, 1):
+      K.rbox(WHITE, (hx, sg * (hw - 0.01), 0.135), (HL, 0.02, 0.25), r=0.006)
+      K.rbox(STEEL, (hx, sg * (hw + 0.012), 0.012), (HL + 0.04, 0.05, 0.024), r=0.004)       # feet on the table
+    K.rbox(WHITE, (hx, 0, 0.25), (HL, 2 * hw, 0.02), r=0.006)
+    for ex in (-1, 1):
+      for q in range(9):
+        y = (q - 4) * (2 * hw - 0.05) / 9
+        K.box(RUBBER, (hx + ex * (HL / 2 - 0.002), y, 0.185), (0.003, (2 * hw - 0.05) / 9 - 0.004, 0.11))
+    # hopper on the roof: clear bin with material, coloured lid, feed motor
+    K.rbox(band, (hx, 0, 0.267), (HL + 0.006, 2 * hw + 0.006, 0.014), r=0.005)
+    K.rbox(CLEAR, (hx, 0, 0.34), (HL - 0.03, 2 * hw - 0.11, 0.13), r=0.01, seg=3)
+    K.rbox(fillm, (hx, 0, 0.315), (HL - 0.04, 2 * hw - 0.12, 0.08), r=0.006)
+    K.rbox(band, (hx, 0, 0.41), (HL - 0.02, 2 * hw - 0.10, 0.012), r=0.005)
+    K.motor((hx, -hw - 0.005, 0.20), "-y", 0.03, 0.09, body=GRAPH, fins=4, cap=GREEN)
+    K.plate_label([text], (hx, -hw - 0.0005, 0.10), "-y", HL - 0.04, 0.045, bg=GRAPH, fg=INK_W, size=0.026)
+    K.led_bar((hx, hw + 0.0008, 0.20), (HL - 0.06, 0.0016, 0.008), GLOW, axis_out=None)
+    # brush bearing blocks at the exit
+    for sg in (-1, 1):
+      K.rbox(GRAPH, (hx + HL / 2 + 0.035, sg * (TW / 2 + 0.012), S.ROLL_TOP + TH + 0.03), (0.04, 0.02, 0.05), r=0.004)
+      K.rbox(STEEL, (hx + HL / 2 + 0.035, sg * (TW / 2 + 0.03), 0.07), (0.03, 0.016, 0.14), r=0.003)
 
-  # ---- finishing station: vermiculite coverer -----------------------------------------------
-  K.group = "sl_finish"
-  nx = S.zone_center("finish")
-  K.rbox(WHITE, (nx - 0.14, -0.33, 0.20), (0.24, 0.20, 0.18), r=0.012, seg=3)
-  K.rbox(YELLOW, (nx - 0.14, -0.33, 0.297), (0.246, 0.206, 0.014), r=0.005)
-  K.rbox(CLEAR, (nx - 0.14, -0.33, 0.36), (0.20, 0.16, 0.11), r=0.01, seg=3)
-  K.rbox(WHITE, (nx - 0.14, -0.33, 0.33), (0.19, 0.15, 0.05), r=0.006)
-  K.extr(ALU, (nx - 0.14, -0.33, 0.0), (nx - 0.14, -0.33, 0.11), 0.05, caps=None)
-  K.rbox(STEEL, (nx - 0.14, -0.11, 0.255), (0.22, 0.24, 0.024), r=0.004)
-  K.plate_label(["COVER"], (nx - 0.14, -0.4315, 0.21), "-y", 0.16, 0.05, bg=GRAPH, fg=INK_W, size=0.03)
+  # ---- levelling brush (origin: brush axis, along y) ---------------------------------------------------
+  K.group = "sl_brush"
+  bl = TW - 0.012
+  K.can(STEEL, (0, -bl / 2 - 0.012, 0), "y", 0.006, bl + 0.024, 8)
+  K.can(GRAPH, (0, -bl / 2, 0), "y", 0.011, bl, 12)
+  for q in range(10):                        # bristle rows
+    a = q * math.pi / 5
+    with K.at((0, 0, 0), RY(math.degrees(a))):
+      K.box(BRISTLE, (0, 0, 0.017), (0.004, bl - 0.004, 0.013))
+
+  # ---- granule doser frame (origin: table top centre): side rails, posts; pockets and floor are physics geoms ----
+  K.group = "sl_doser"
+  depth = S.SLOTS_PER_TRAY * S.N_TRAYS * S.SLOT_PITCH + 0.02
+  dx = S.DROP_X + depth / 2
+  for sg in (-1, 1):
+    K.rbox(STEEL, (dx, sg * (TW / 2 + 0.002), S.SHELF_Z + 0.006), (depth + 0.03, 0.008, 0.028), r=0.002)
+    K.extr(ALU, (dx, sg * (TW / 2 + 0.06), 0.0), (dx, sg * (TW / 2 + 0.06), S.SHELF_Z + 0.02), 0.03, caps=None)
+    K.rbox(STEEL, (dx, sg * (TW / 2 + 0.035), S.SHELF_Z + 0.006), (0.03, 0.06, 0.012), r=0.003)
+    K.rbox(STEEL, (dx, sg * (TW / 2 + 0.06), 0.004), (0.07, 0.07, 0.008), r=0.002)
+  K.rbox(GRAPH, (dx + depth / 2 + 0.05, TW / 2 + 0.06, S.SHELF_Z), (0.05, 0.04, 0.04), r=0.005)     # floor actuator
+  K.plate_label(["TOP DRESS"], (dx, -(TW / 2 + 0.0065), S.SHELF_Z + 0.006), "-y", depth - 0.01, 0.02, bg=YELLOW, fg=INK_K, size=0.012)
 
   # ---- 15-cell seed tray (origin: tray body = underside centre) ---------------------------------------
   K.group = "sl_tray"
@@ -1013,46 +1030,45 @@ def seeder(K: Kit) -> None:
     K.rbox(TRAY, (0, sg * (TW / 2 - th / 2), TH / 2), (TL, th, TH), r=0.003)
     K.rbox(TRAY, (sg * (TL / 2 - th / 2), 0, TH / 2), (th, TW, TH), r=0.003)
     K.rbox(TRAY, (0, sg * (TW / 2 + 0.0075), TH - 0.002), (TL, 0.015, 0.004), r=0.003)       # rim lips
-  K.rbox(TRAY, (-TL / 2 - FL / 2, 0, TH - 0.002), (FL, TW, 0.004), r=0.003)                  # handling flange
+  K.rbox(TRAY, (-TL / 2 - FL / 2, 0, TH - 0.002), (FL, TW, 0.004), r=0.003)
+  for sg in (-1, 1):                         # end ledges between the last cell row and the end walls
+    e0, e1 = S.NX * S.PX / 2, TL / 2 - th
+    K.box(TRAY, (sg * (e0 + e1) / 2, 0, (S.CAP_TOP + 0.002) / 2), (e1 - e0, TW - 2 * th, S.CAP_TOP + 0.002))                  # handling flange
   for i in range(1, S.NX):
     K.box(TRAY, ((i - S.NX / 2) * S.PX, 0, TH / 2), (0.003, TW - 2 * th, TH - 0.002))
   for j in range(1, S.NY):
     K.box(TRAY, (0, (j - S.NY / 2) * S.PY, TH / 2), (TL - 2 * th, 0.003, TH - 0.002))
 
 
-  # ---- growing mix (origin: tray body; surface at CAP_TOP - SOIL_RISE), dimple caps, cover ------------
-  K.group = "sl_soil"
+  # ---- one cell row of growing mix (origin: row centre on the tray floor; surface at CAP_TOP - SOIL_RISE) ----
+  K.group = "sl_soil_row"
   hole, zt = 0.034, S.CAP_TOP - S.SOIL_RISE
-  ix, iy = TL / 2 - th - 0.001, TW / 2 - th - 0.001
-  for i in range(S.NX + 1):
-    x = (i - S.NX / 2) * S.PX
-    lo, hi = max(x - (S.PX - hole) / 2, -ix), min(x + (S.PX - hole) / 2, ix)
-    K.box(SOIL, ((lo + hi) / 2, 0, zt - 0.006), (hi - lo, 2 * iy, 0.012))
+  iy = TW / 2 - th - 0.001
+  w = (S.PX - hole) / 2
+  for sg in (-1, 1):
+    K.box(SOIL, (sg * (S.PX / 2 - w / 2), 0, zt - 0.006), (w - 0.0004, 2 * iy, 0.012))
   for j in range(S.NY + 1):
     y = (j - S.NY / 2) * S.PY
     lo, hi = max(y - (S.PY - hole) / 2, -iy), min(y + (S.PY - hole) / 2, iy)
-    for i in range(S.NX):
-      K.box(SOIL, (S.cell_xy(i, 0)[0], (lo + hi) / 2, zt - 0.006), (hole, hi - lo, 0.012))
-  K.box(SOIL_D, (0, 0, zt - S.DIMPLE - 0.012), (2 * ix, 2 * iy, 0.012))
+    K.box(SOIL, (0, (lo + hi) / 2, zt - 0.006), (hole, hi - lo, 0.012))
+  K.box(SOIL_D, (0, 0, zt - S.DIMPLE - 0.012), (S.PX - 0.0004, 2 * iy, 0.012))
   # loose crumbs, perlite and bark flecks on the surface so it reads as granular mix, not a slab
   g = np.random.default_rng(7)
-  for _ in range(420):
-    x, y = g.uniform(-ix + 0.004, ix - 0.004), g.uniform(-iy + 0.004, iy - 0.004)
-    i = int(np.clip(round(x / S.PX + (S.NX - 1) / 2), 0, S.NX - 1)); j = int(np.clip(round(y / S.PY + (S.NY - 1) / 2), 0, S.NY - 1))
-    cx, cy = S.cell_xy(i, j)
-    if abs(x - cx) < hole / 2 + 0.003 and abs(y - cy) < hole / 2 + 0.003:
+  for _ in range(110):
+    x, y = g.uniform(-S.PX / 2 + 0.004, S.PX / 2 - 0.004), g.uniform(-iy + 0.004, iy - 0.004)
+    j = int(np.clip(round(y / S.PY + (S.NY - 1) / 2), 0, S.NY - 1))
+    cy = S.cell_xy(0, j)[1]
+    if abs(x) < hole / 2 + 0.003 and abs(y - cy) < hole / 2 + 0.003:
       continue                                      # keep the dimple openings clear
-    if min(abs(x - (k - S.NX / 2) * S.PX) for k in range(1, S.NX)) < 0.004 or min(abs(y - (k - S.NY / 2) * S.PY) for k in range(1, S.NY)) < 0.004:
+    if min(abs(y - (k - S.NY / 2) * S.PY) for k in range(1, S.NY)) < 0.004:
       continue                                      # and the cell dividers
-    r = g.uniform(0.0012, 0.0028)
+    r = g.uniform(0.0012, 0.0026)
     K.ball((CRUMB, CRUMB, CRUMB, PERLITE, BARK)[int(g.integers(5))], (x, y, zt + 0.2 * r), r, 5, 3, squash=g.uniform(0.5, 0.9))
-  K.group = "sl_caps"                      # origin: cap top
-  for i in range(S.NX):
-    for j in range(S.NY):
-      cx, cy = S.cell_xy(i, j)
-      K.box(SOIL, (cx, cy, -0.003), (0.0336, 0.0336, 0.006))
-  K.group = "sl_cover"                     # origin: cover top
-  K.box(VERM, (0, 0, -0.001), (2 * ix - 0.001, 2 * iy - 0.001, 0.002))
+  K.group = "sl_caps_row"                  # origin: cap top
+  for j in range(S.NY):
+    K.box(SOIL, (0, S.cell_xy(0, j)[1], -0.003), (0.0336, 0.0336, 0.006))
+  K.group = "sl_cover_row"                 # origin: cover top
+  K.box(VERM, (0, 0, -0.001), (S.PX - 0.0004, 2 * iy - 0.001, 0.002))
 
 
 def boom(K: Kit) -> None:

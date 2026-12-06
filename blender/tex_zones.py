@@ -125,8 +125,9 @@ def build() -> list[str]:
   T.save_set("zones_kraft", alb, 0.5 + 0.25 * (fl - 0.5) + 0.3 * (fibre - 0.5), 0.85, 1.2)
 
   potting_mix()
+  vermiculite()
   return ["zones_leaf", "zones_wood", "zones_canvas", "zones_chalkboard", "zones_substrate", "zones_tread_plate",
-          "zones_water", "zones_kraft", "zones_potting_mix"]
+          "zones_water", "zones_kraft", "zones_potting_mix", "zones_vermiculite"]
 
 
 def potting_mix() -> None:
@@ -145,3 +146,19 @@ def potting_mix() -> None:
   bark = T.spots(N, 260, 196, r=(0.004, 0.012), soft=0.3, squash=2.2)
   alb = alb * (1 - 0.75 * bark[..., None]) + np.array([0.16, 0.10, 0.06]) * 0.75 * bark[..., None]
   T.save_set("zones_potting_mix", alb, 0.5 + 0.5 * (grain - 0.5) * edge + 0.4 * perl - 0.2 * bark, 0.95, 3.0)
+
+
+def vermiculite() -> None:
+  """Fine vermiculite top-dressing: pale gold flakes with bright mica glints and a few darker flakes."""
+  d1, d2, cid = T.voronoi(N, 60, 201)
+  flake = T.per_id(cid, 202)
+  edge = np.clip((d2 - d1) * 50.0, 0, 1)
+  fine = T.fbm(N, 203, 0.25, lo=40, hi=N // 2)
+  lum = 0.80 + 0.20 * (flake - 0.5) + 0.10 * (fine - 0.5)
+  lum = lum * (0.80 + 0.20 * edge)
+  alb = np.stack([lum * 1.04, lum * 0.93, lum * 0.70], -1)
+  glint = T.spots(N, 300, 204, r=(0.003, 0.008), soft=0.3)
+  alb = alb * (1 - 0.8 * glint[..., None]) + np.array([1.0, 0.98, 0.90]) * 0.8 * glint[..., None]
+  dark = T.spots(N, 160, 205, r=(0.004, 0.010), soft=0.3)
+  alb = alb * (1 - 0.55 * dark[..., None]) + np.array([0.45, 0.36, 0.22]) * 0.55 * dark[..., None]
+  T.save_set("zones_vermiculite", alb, 0.5 + 0.5 * (flake - 0.5) * edge + 0.3 * glint, 0.8, 2.5)
