@@ -107,21 +107,62 @@ python render_showcase.py
 
 ## Filming the Demo Reel
 
-`tools/film_demo.py` films a 30 second, 1080p reel of the whole lifecycle from a real simulated episode
-(same controller, vision and perturbations as `verify_stations.py`; nothing is staged).
+`tools/film_demo.py` films a 56 second, 1080p reel that follows the produce in order, from seed to Harvest Hall.
+It is cut from one real simulated episode (seed 42, same controller, vision and perturbations as
+`verify_stations.py`; nothing is staged). Each scene shows a robot starting and finishing one task.
 
 ```bash
-python tools/film_demo.py                 # simulate seed 42 once, render every shot, encode /tmp/video/robofarm_demo.mp4
-python tools/film_demo.py record          # re-simulate (do this after changing the sim)
+python tools/film_demo.py record --duration 64   # simulate once (redo after changing the sim)
+python tools/film_demo.py render --name robofarm_demo.mp4   # render every shot and encode (~45 min on CPU)
 python tools/film_demo.py events          # print when each item moves, to pick shot times
-python tools/film_demo.py stills --size 960x540 --at 0.05,0.5,0.95   # quick framing check -> contact.png
-python tools/film_demo.py render --shots s4,s5 --name test.mp4        # re-render some shots
+python tools/film_demo.py stills --size 640x360 --at 0.05,0.35,0.65,0.95   # quick framing check -> contact.png
+python tools/film_demo.py render --shots s4,s5 --name test.mp4        # re-render only some shots
 ```
 
-The episode state is cached in `--out` (default `/tmp/video`), so shots can be re-framed without re-simulating.
-The edit lives in the `SHOTS` table: video seconds, sim-time keys (speed ramps), caption step and a camera
-function per shot. Filming turns on sun shadows and hides the dome glass for interior shots; the sim itself is untouched.
+The episode state is cached in `--out` (default `/tmp/video`, or `$ROBOFARM_FILM_DIR`), so shots can be re-framed
+without re-simulating. The edit lives in the `SHOTS` table: video seconds, sim-time keys (speed ramps, at most
+about 2x), caption step and a camera function per shot. `STEPS` and `SHOT_LINES` hold the caption text, and the
+bar along the bottom shows which of the eight lifecycle steps is on screen. Shot times are picked from the
+`events` output of this recording, so re-check them after any change to the sim. Filming turns on sun shadows
+and hides the dome glass for interior shots; the sim itself is untouched.
 Needs `ffmpeg` on the PATH and an offscreen GL (`MUJOCO_GL=egl`, set automatically).
+
+## Film-Quality Rendering (ray traced)
+
+`tools/render_cycles.py` keeps MuJoCo for the physics and draws the same recorded episode with Blender Cycles:
+physical sun and sky through the glass dome, soft ray-traced shadows, reflections, grow lights that really light
+the plants, subtle depth of field and motion blur. It replays the cache written by `tools/film_demo.py record`
+and reuses that file's `SHOTS`, cameras, speed ramps and captions, so the ray-traced reel is shot for shot the
+same film. Needs `pip install bpy` (Blender as a Python module, 4.2 or newer; tested with 5.3) and `ffmpeg`.
+
+```bash
+python tools/film_demo.py record --out /tmp/film/ep --duration 64          # simulate once
+python tools/render_cycles.py still --ep /tmp/film/ep --still s4:0.45,s6:0.5   # stills at shot:u
+python tools/render_cycles.py shot  --ep /tmp/film/ep --shots s4 --frames 40:100   # frames + mp4, resumable
+python tools/render_cycles.py reel  --ep /tmp/film/ep                      # every shot + joined reel
+python tools/render_cycles.py blend --ep /tmp/film/ep --out /tmp/film      # self-contained .blend of the whole reel
+python tools/render_cycles.py finish --raw /tmp/film/raw                   # lens, captions, mp4 for frames of that .blend
+```
+
+Useful options: `--size 1920x1080`, `--samples 48 --noise 0.06` (quality), `--draft` (16 samples, fewer bounces,
+no motion blur), `--no-mblur`, `--no-dof`, `--no-overlays`, `--exposure`, `--sun-elev`, `--device auto|cpu|gpu`.
+The first run converts the MuJoCo model to a Blender scene and caches it under `<out>/cache`.
+
+**Speed.** Cycles uses a GPU when it finds one (Metal, OptiX, CUDA, HIP, oneAPI) and the CPU otherwise. On a
+4-core CPU with no GPU, one 1920x1080 frame at 48 samples takes about 5 minutes, and a 960x540 draft frame about
+half a minute, so the 56 s reel (1,680 frames) is not practical there. Render the reel on a machine with a GPU:
+
+```bash
+# on the Mac, in the repo, with the episode cache copied over (episode.mjb + episode.npz):
+python tools/render_cycles.py reel --ep ~/robofarm_ep --out ~/robofarm_film --samples 64
+# or open/render the baked .blend with stock Blender and finish the frames:
+blender -b robofarm_reel.blend -a -- --cycles-device METAL
+python tools/render_cycles.py finish --raw ./raw --out ~/robofarm_film
+```
+
+Limits: the look is only as good as the assets (low-poly trees and some decimated robot shells still show); the
+`.blend` timeline has motion blur off because blur would smear across cuts (the `reel` command bakes each shot
+with pad frames and keeps it); MuJoCo decals and flat signage stay flat; no volumetric haze.
 
 ## Repository Structure
 

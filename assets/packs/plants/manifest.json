@@ -1,0 +1,375 @@
+{
+ "materials": {
+  "cp_lp_alu": {
+   "rgba": [
+    0.84,
+    0.86,
+    0.88,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.7,
+   "shininess": 0.8,
+   "roughness": 0.35,
+   "metallic": 1.0,
+   "tex": "steel_brushed",
+   "tile": 0.5
+  },
+  "cp_lp_dark": {
+   "rgba": [
+    0.1,
+    0.11,
+    0.12,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.2,
+   "shininess": 0.3,
+   "roughness": 0.6,
+   "tex": "plastic_grain",
+   "tile": 0.6
+  },
+  "cp_lp_glow": {
+   "rgba": [
+    0.35,
+    1.0,
+    0.55,
+    1.0
+   ],
+   "emission": 1.0,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_lp_powder_white": {
+   "rgba": [
+    0.94,
+    0.95,
+    0.96,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.45,
+   "shininess": 0.6,
+   "roughness": 0.45,
+   "tex": "metal_painted",
+   "tile": 1.2
+  },
+  "cp_lp_sign": {
+   "rgba": [
+    0.05,
+    0.07,
+    0.08,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.5
+  },
+  "cp_lp_sign_text": {
+   "rgba": [
+    0.96,
+    0.98,
+    0.97,
+    1.0
+   ],
+   "emission": 0.6,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_pl_lettuce": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.16,
+   "shininess": 0.3,
+   "roughness": 0.55,
+   "tex": "plants_lettuce",
+   "tile": 1.0,
+   "uv": "mesh",
+   "smooth": true,
+   "twosided": true
+  },
+  "cp_pl_lettuce_red": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.16,
+   "shininess": 0.3,
+   "roughness": 0.55,
+   "tex": "plants_lettuce_red",
+   "tile": 1.0,
+   "uv": "mesh",
+   "smooth": true,
+   "twosided": true
+  },
+  "cp_pl_flower_white": {
+   "rgba": [
+    0.99,
+    0.99,
+    0.97,
+    1.0
+   ],
+   "emission": 0.3,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_pl_flower_yellow": {
+   "rgba": [
+    0.99,
+    0.88,
+    0.14,
+    1.0
+   ],
+   "emission": 0.3,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_pl_stem": {
+   "rgba": [
+    0.4,
+    0.58,
+    0.22,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.1,
+   "shininess": 0.2,
+   "smooth": true
+  },
+  "cp_pl_vine_leaf": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.16,
+   "shininess": 0.3,
+   "roughness": 0.55,
+   "tex": "plants_vine",
+   "tile": 1.0,
+   "uv": "mesh",
+   "smooth": true,
+   "twosided": true
+  }
+ },
+ "meshes": [
+  {
+   "name": "lp_bed__cp_lp_alu",
+   "obj": "lp_bed__cp_lp_alu.obj",
+   "material": "cp_lp_alu",
+   "group": "lp_bed",
+   "verts": 216,
+   "faces": 108
+  },
+  {
+   "name": "lp_bed__cp_lp_dark",
+   "obj": "lp_bed__cp_lp_dark.obj",
+   "material": "cp_lp_dark",
+   "group": "lp_bed",
+   "verts": 184,
+   "faces": 156
+  },
+  {
+   "name": "lp_bed__cp_lp_glow",
+   "obj": "lp_bed__cp_lp_glow.obj",
+   "material": "cp_lp_glow",
+   "group": "lp_bed",
+   "verts": 48,
+   "faces": 24
+  },
+  {
+   "name": "lp_bed__cp_lp_powder_white",
+   "obj": "lp_bed__cp_lp_powder_white.obj",
+   "material": "cp_lp_powder_white",
+   "group": "lp_bed",
+   "verts": 1644,
+   "faces": 912
+  },
+  {
+   "name": "lp_bed__cp_lp_sign",
+   "obj": "lp_bed__cp_lp_sign.obj",
+   "material": "cp_lp_sign",
+   "group": "lp_bed",
+   "verts": 144,
+   "faces": 72
+  },
+  {
+   "name": "lp_bed__cp_lp_sign_text",
+   "obj": "lp_bed__cp_lp_sign_text.obj",
+   "material": "cp_lp_sign_text",
+   "group": "lp_bed",
+   "verts": 800,
+   "faces": 720
+  },
+  {
+   "name": "lp_heart0__cp_pl_lettuce",
+   "obj": "lp_heart0__cp_pl_lettuce.obj",
+   "material": "cp_pl_lettuce",
+   "group": "lp_heart0",
+   "verts": 440,
+   "faces": 616
+  },
+  {
+   "name": "lp_heart1__cp_pl_lettuce_red",
+   "obj": "lp_heart1__cp_pl_lettuce_red.obj",
+   "material": "cp_pl_lettuce_red",
+   "group": "lp_heart1",
+   "verts": 440,
+   "faces": 616
+  },
+  {
+   "name": "lp_leaf0__cp_pl_lettuce",
+   "obj": "lp_leaf0__cp_pl_lettuce.obj",
+   "material": "cp_pl_lettuce",
+   "group": "lp_leaf0",
+   "verts": 63,
+   "faces": 96
+  },
+  {
+   "name": "lp_leaf1__cp_pl_lettuce",
+   "obj": "lp_leaf1__cp_pl_lettuce.obj",
+   "material": "cp_pl_lettuce",
+   "group": "lp_leaf1",
+   "verts": 63,
+   "faces": 96
+  },
+  {
+   "name": "lp_leaf2__cp_pl_lettuce",
+   "obj": "lp_leaf2__cp_pl_lettuce.obj",
+   "material": "cp_pl_lettuce",
+   "group": "lp_leaf2",
+   "verts": 63,
+   "faces": 96
+  },
+  {
+   "name": "lp_leaf3__cp_pl_lettuce",
+   "obj": "lp_leaf3__cp_pl_lettuce.obj",
+   "material": "cp_pl_lettuce",
+   "group": "lp_leaf3",
+   "verts": 63,
+   "faces": 96
+  },
+  {
+   "name": "lp_leaf4__cp_pl_lettuce_red",
+   "obj": "lp_leaf4__cp_pl_lettuce_red.obj",
+   "material": "cp_pl_lettuce_red",
+   "group": "lp_leaf4",
+   "verts": 63,
+   "faces": 96
+  },
+  {
+   "name": "lp_leaf5__cp_pl_lettuce_red",
+   "obj": "lp_leaf5__cp_pl_lettuce_red.obj",
+   "material": "cp_pl_lettuce_red",
+   "group": "lp_leaf5",
+   "verts": 63,
+   "faces": 96
+  },
+  {
+   "name": "lp_spray0__cp_pl_flower_white",
+   "obj": "lp_spray0__cp_pl_flower_white.obj",
+   "material": "cp_pl_flower_white",
+   "group": "lp_spray0",
+   "verts": 104,
+   "faces": 60
+  },
+  {
+   "name": "lp_spray0__cp_pl_flower_yellow",
+   "obj": "lp_spray0__cp_pl_flower_yellow.obj",
+   "material": "cp_pl_flower_yellow",
+   "group": "lp_spray0",
+   "verts": 180,
+   "faces": 60
+  },
+  {
+   "name": "lp_spray0__cp_pl_stem",
+   "obj": "lp_spray0__cp_pl_stem.obj",
+   "material": "cp_pl_stem",
+   "group": "lp_spray0",
+   "verts": 79,
+   "faces": 124
+  },
+  {
+   "name": "lp_spray0__cp_pl_vine_leaf",
+   "obj": "lp_spray0__cp_pl_vine_leaf.obj",
+   "material": "cp_pl_vine_leaf",
+   "group": "lp_spray0",
+   "verts": 920,
+   "faces": 1288
+  },
+  {
+   "name": "lp_spray1__cp_pl_stem",
+   "obj": "lp_spray1__cp_pl_stem.obj",
+   "material": "cp_pl_stem",
+   "group": "lp_spray1",
+   "verts": 70,
+   "faces": 112
+  },
+  {
+   "name": "lp_spray1__cp_pl_vine_leaf",
+   "obj": "lp_spray1__cp_pl_vine_leaf.obj",
+   "material": "cp_pl_vine_leaf",
+   "group": "lp_spray1",
+   "verts": 1000,
+   "faces": 1400
+  },
+  {
+   "name": "lp_spray2__cp_pl_flower_white",
+   "obj": "lp_spray2__cp_pl_flower_white.obj",
+   "material": "cp_pl_flower_white",
+   "group": "lp_spray2",
+   "verts": 84,
+   "faces": 60
+  },
+  {
+   "name": "lp_spray2__cp_pl_flower_yellow",
+   "obj": "lp_spray2__cp_pl_flower_yellow.obj",
+   "material": "cp_pl_flower_yellow",
+   "group": "lp_spray2",
+   "verts": 180,
+   "faces": 60
+  },
+  {
+   "name": "lp_spray2__cp_pl_stem",
+   "obj": "lp_spray2__cp_pl_stem.obj",
+   "material": "cp_pl_stem",
+   "group": "lp_spray2",
+   "verts": 79,
+   "faces": 124
+  },
+  {
+   "name": "lp_spray2__cp_pl_vine_leaf",
+   "obj": "lp_spray2__cp_pl_vine_leaf.obj",
+   "material": "cp_pl_vine_leaf",
+   "group": "lp_spray2",
+   "verts": 920,
+   "faces": 1288
+  },
+  {
+   "name": "lp_spray3__cp_pl_stem",
+   "obj": "lp_spray3__cp_pl_stem.obj",
+   "material": "cp_pl_stem",
+   "group": "lp_spray3",
+   "verts": 70,
+   "faces": 112
+  },
+  {
+   "name": "lp_spray3__cp_pl_vine_leaf",
+   "obj": "lp_spray3__cp_pl_vine_leaf.obj",
+   "material": "cp_pl_vine_leaf",
+   "group": "lp_spray3",
+   "verts": 840,
+   "faces": 1176
+  }
+ ]
+}

@@ -474,9 +474,9 @@ def build_dome(B: Builder) -> None:
   bm.verts.index_update()
   verts = np.array([tuple(v.co) for v in bm.verts])
   # --- glazing: three subtly different tints so panes do not read as one sheet ---------------------
-  tints = (mat("dome_glass", (0.80, 0.93, 0.99, 0.14), specular=0.9, shininess=0.95),
-           mat("dome_glass_b", (0.74, 0.90, 0.98, 0.17), specular=0.9, shininess=0.95),
-           mat("dome_glass_c", (0.84, 0.95, 0.96, 0.115), specular=0.9, shininess=0.95))
+  tints = (mat("dome_glass", (0.80, 0.93, 0.99, 0.14), specular=0.9, shininess=0.95, roughness=0.08, tex="wear_glass", tile=3.1),
+           mat("dome_glass_b", (0.74, 0.90, 0.98, 0.17), specular=0.9, shininess=0.95, roughness=0.08, tex="wear_glass", tile=2.7),
+           mat("dome_glass_c", (0.84, 0.95, 0.96, 0.115), specular=0.9, shininess=0.95, roughness=0.08, tex="wear_glass", tile=3.7))
   rng = np.random.default_rng(5)
   by_tint: list[list] = [[], [], []]
   for f in bm.faces:
@@ -644,21 +644,17 @@ def build_halo(B: Builder) -> None:
 
 
 def leaf_tuft(B: Builder, material: str, base, r: float, h: float, rng, n: int = 5) -> None:
-  """Small rosette of leaf blades (double-sided quads)."""
-  bx, by, bz = base
-  vs, fs = [], []
+  """Small rosette of real leaf blades (bl_plants): each one curved, veined and a little different."""
+  import bl_plants as P
+  acc = P.PAcc()
   a0 = rng.uniform(0, 6.28)
   for k in range(n):
-    a = a0 + 2 * math.pi * k / n
-    ca, sa = math.cos(a), math.sin(a)
-    w = 0.42 * r
-    tip = (bx + r * ca, by + r * sa, bz + h * (0.55 + 0.5 * rng.random()))
-    mid_l = (bx + 0.55 * r * ca - w * sa, by + 0.55 * r * sa + w * ca, bz + h * 0.62)
-    mid_r = (bx + 0.55 * r * ca + w * sa, by + 0.55 * r * sa - w * ca, bz + h * 0.62)
-    i = len(vs)
-    vs += [(bx, by, bz), mid_r, tip, mid_l]
-    fs.append((i, i + 1, i + 2, i + 3))
-  B.add(material, vs, fs, double=True)
+    a = a0 + k * P.GOLDEN + rng.uniform(-0.2, 0.2)
+    ln = math.hypot(r, h) * rng.uniform(0.7, 1.1)
+    e0 = math.atan2(h, r) + rng.uniform(0.0, 0.5)
+    P.leaf(acc, P.M_VINE, (4, 5, 5, 0, 6)[int(rng.integers(0, 5))], base, a, ln, 0.5 * ln, e0, e0 - rng.uniform(0.5, 1.2),
+           shape="lanceolate", na=2, cup=0.3, ruffle=0.04, roll=rng.uniform(-0.3, 0.3), rng=rng)
+  acc.flush(B)
 
 
 def build_floors(B: Builder) -> None:

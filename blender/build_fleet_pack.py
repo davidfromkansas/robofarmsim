@@ -66,9 +66,9 @@ LED_UV = mat("fleet_led_uv", (0.55, 0.45, 1.0, 1), emission=1.0, specular=0.0)
 INK_W = mat("fleet_ink_white", (0.97, 0.98, 0.98, 1), specular=0.05, shininess=0.1)
 INK_K = mat("fleet_ink_black", (0.05, 0.06, 0.07, 1), specular=0.05, shininess=0.1)
 INK_G = mat("fleet_ink_green", (0.08, 0.50, 0.30, 1), specular=0.05, shininess=0.1)
-CRATE = mat("fleet_crate", (0.16, 0.62, 0.34, 1), specular=0.3, shininess=0.4, roughness=0.55, tex="plastic_grain", tile=0.2)
+CRATE = mat("fleet_crate", (0.16, 0.62, 0.34, 1), specular=0.3, shininess=0.4, roughness=0.55, tex="wear_crate", tile=0.6)
 for _n, _c in (("green", (0.16, 0.62, 0.34)), ("red", (0.86, 0.24, 0.2)), ("yellow", (0.95, 0.72, 0.14)), ("blue", (0.2, 0.5, 0.85))):
-  mat(f"fleet_crate_{_n}", (*_c, 1), specular=0.3, shininess=0.4, roughness=0.55, tex="plastic_grain", tile=0.2)
+  mat(f"fleet_crate_{_n}", (*_c, 1), specular=0.3, shininess=0.4, roughness=0.55, tex="wear_crate", tile=0.6)
 
 
 def RX(d):

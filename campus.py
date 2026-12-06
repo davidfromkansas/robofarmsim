@@ -117,6 +117,39 @@ def add_campus_statics(world: mujoco.MjsBody, man: dict[str, Any]) -> None:
                    material=m["material"], **_STATIC)
 
 
+# Real-world scans imported with tools/import_scan.py: (pack, zone, u, v, z, yaw, tilt_about_x).
+# A row is skipped when its pack has not been imported, so the scene always builds.
+SCAN_PROPS: tuple[tuple[str, str, float, float, float, float, float], ...] = (
+    # CC0 scanned avocados on the top shelf of the middle Harvest Hall market stand (scan pipeline proof)
+    ("scan_avocado", "hall", -0.03, 5.00, 1.106, 1.5708, 1.5708),
+    ("scan_avocado", "hall", 0.05, 5.11, 1.106, 1.75, 1.5708),
+    ("scan_avocado", "hall", -0.04, 4.89, 1.106, 1.35, 1.5708),
+)
+
+
+def add_scan_props(spec: mujoco.MjSpec, world: mujoco.MjsBody) -> int:
+  """Places imported real-world scans (visual-only, like every other decorative prop)."""
+  n = 0
+  packs: dict[str, dict[str, Any]] = {}
+  for pack, zone, u, v, z, yaw, tilt in SCAN_PROPS:
+    if pack not in packs:
+      packs[pack] = register_pack(spec, pack)
+    man = packs[pack]
+    if not man:
+      continue
+    x, y = L.zone_point(zone, u, v)
+    a = L.zone_yaw(zone, yaw)
+    qz = np.array([math.cos(a / 2), 0.0, 0.0, math.sin(a / 2)])
+    qx = np.array([math.cos(tilt / 2), math.sin(tilt / 2), 0.0, 0.0])
+    q = np.zeros(4)
+    mujoco.mju_mulQuat(q, qz, qx)
+    for me in man["meshes"]:
+      world.add_geom(name=f"scanprop_{n}_{me['name']}", type=mujoco.mjtGeom.mjGEOM_MESH, meshname=f"{me['name']}_mesh",
+                     material=me["material"], pos=[x, y, z], quat=q.tolist(), **_STATIC)
+    n += 1
+  return n
+
+
 def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random.Generator, place) -> int:
   """Dresses the lifecycle zones with NVIDIA SimReady props, plants and produce.
 
@@ -351,6 +384,7 @@ def build_preview_spec() -> mujoco.MjSpec:
   w.add_geom(name="floor", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[0, 0, 0.05], rgba=[0.80, 0.78, 0.72, 1])
   man = register_campus_assets(spec)
   add_campus_statics(w, man)
+  add_scan_props(spec, w)
   for name, _, pos, tgt, fovy in campus_cameras():
     add_cam_lookat(w, name, pos, tgt, fovy)
   return spec
