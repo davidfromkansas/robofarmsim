@@ -28,21 +28,22 @@ import campus_layout as L
 import seedline as S
 from film_demo import FONT_BOLD, FONT_MED, FPS, Post, _encoder, _font
 
-FX, SX, NXF, PKX = (S.zone_center(z) for z in ("fill", "seed", "finish", "pickup"))
+FX, NXF = S.FILL_X, S.COVER_X
+SX, PKX = S.zone_center("seed"), S.zone_center("pickup")
 
 # (sim t0, sim t1, speed, title, subtitle, camera start (pos, target), camera end (pos, target), fovy) in the line frame
 SEGMENTS = [
-    (0.3, 9.6, 2.0, "PICK A TRAY", "The gantry lifts an empty tray off the stack",
+    (0.3, 9.4, 2.0, "PICK A TRAY", "The gantry lifts an empty tray off the stack",
      ((-1.05, -1.25, 0.80), (-1.62, 0.0, 0.14)), ((-0.80, -1.15, 0.70), (-1.35, 0.0, 0.10)), 46),
-    (9.6, 17.7, 1.5, "FILL", "Rollers carry it under the filler for growing mix",
-     ((FX + 0.75, 0.80, 0.55), (FX - 0.15, 0.0, 0.08)), ((FX + 0.50, 0.72, 0.48), (FX, 0.0, 0.08)), 44),
-    (17.7, 27.9, 1.5, "DIBBLE", "Pins press a dimple into every cell",
+    (9.4, 18.6, 1.5, "FILL", "The tray rolls through the filler and a brush levels the mix",
+     ((FX + 0.55, -0.80, 0.58), (FX + 0.02, 0.0, 0.12)), ((FX + 0.75, -0.72, 0.50), (FX + 0.25, 0.0, 0.10)), 45),
+    (18.6, 25.6, 1.5, "DIBBLE", "Pins press a dimple into every cell",
      ((SX + 0.85, 0.70, 0.34), (SX + 0.05, 0.0, 0.12)), ((SX + 0.62, 0.52, 0.24), (SX, 0.0, 0.10)), 42),
-    (27.9, 50.2, 2.5, "SOW", "Vacuum needles lift seeds and drop one in each cell",
+    (25.6, 47.9, 2.5, "SOW", "Vacuum needles lift seeds and drop one in each cell",
      ((SX + 0.40, 0.80, 0.36), (SX - 0.02, 0.16, 0.10)), ((SX - 0.34, 0.78, 0.34), (SX + 0.02, 0.14, 0.10)), 36),
-    (50.2, 58.0, 1.5, "COVER", "A light layer of vermiculite covers the seeds",
-     ((NXF + 0.60, 0.85, 0.52), (NXF - 0.05, 0.0, 0.10)), ((NXF + 0.42, 0.78, 0.46), (NXF + 0.04, 0.0, 0.10)), 44),
-    (58.0, 73.0, 2.0, "STACK", "Seeded tray goes on the cart for the germination room",
+    (47.9, 59.3, 1.5, "COVER", "Vermiculite goes on as the tray rolls through, granules sprinkle on top",
+     ((NXF + 0.62, -0.75, 0.52), (NXF + 0.10, 0.0, 0.12)), ((NXF + 0.85, -0.68, 0.46), (NXF + 0.40, 0.0, 0.10)), 45),
+    (59.3, 69.2, 2.0, "STACK", "Seeded tray goes on the cart for the germination room",
      ((1.05, -1.25, 0.75), (1.35, 0.0, 0.14)), ((0.60, -2.30, 1.25), (0.60, 0.0, 0.25)), 48),
 ]
 T_END = SEGMENTS[-1][1]
