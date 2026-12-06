@@ -224,9 +224,8 @@ def _register_botanical_assets(spec: mujoco.MjSpec) -> None:
     if mname == "tomato_body_mesh" and "food_produce_tomato_a01" in sr_cat:
       mesh_file = os.path.join(SIMREADY_MESH_DIR, sr_cat["food_produce_tomato_a01"]["parts"][0]["obj"])
       mesh_scale = [0.96, 0.96, 0.96]
-    elif mname == "strawberry_body_mesh" and "food_produce_strawberry_a01" in sr_cat:
-      mesh_file = os.path.join(SIMREADY_MESH_DIR, sr_cat["food_produce_strawberry_a01"]["parts"][0]["obj"])
-      mesh_scale = [1.02, 1.02, 1.02]
+    # (Strawberries keep the sculpted botanical body: part 0 of the SimReady strawberry is its leafy
+    # cap, so using it as the body left every strawberry as a thin sliver that cameras could not see.)
     elif mname == "citrus_fruit_mesh" and "food_produce_orange_a01" in sr_cat:
       mesh_file = os.path.join(SIMREADY_MESH_DIR, sr_cat["food_produce_orange_a01"]["parts"][0]["obj"])
       mesh_scale = [1.05, 1.05, 1.05]
@@ -1528,708 +1527,6 @@ def _add_living_vine_arch(
       )
 
 
-def _add_living_with_the_land_biodome(
-    world: mujoco.MjsBody, rng: np.random.Generator, sr_catalog: dict[str, Any] | None = None
-) -> None:
-  """Transforms the facility into an aspirational Disney EPCOT Living with the Land glass biodome."""
-  from generate_botanical_assets import compute_geodesic_dome_geometry
-  sr_cat = sr_catalog or {}
-
-  # =========================================================================
-  # 1. GRAND 33m x 28m GEODESIC GLASS BIODOME & APEX OCULUS (Photo #1)
-  # =========================================================================
-  dome_v, _dome_f, dome_edges = compute_geodesic_dome_geometry(
-      rx=16.5, ry=14.0, z_base=3.20, z_apex=11.40, subdiv=4
-  )
-  # Translucent sky-tinted faceted geodesic glass shell (single shared visual mesh!)
-  world.add_geom(
-      name="biodome_glass_shell",
-      type=mujoco.mjtGeom.mjGEOM_MESH,
-      meshname="geodesic_dome_glass_mesh",
-      material="dome_glass_mat",
-      pos=[0.0, 0.0, 0.0],
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  # Crisp pearl-white architectural aluminum geodesic struts along every triangle edge
-  for ei, (a, b) in enumerate(dome_edges):
-    pa, pb = dome_v[a], dome_v[b]
-    if np.linalg.norm(pb - pa) < 0.05:
-      continue
-    world.add_geom(
-        name=f"dome_strut_{ei}",
-        type=mujoco.mjtGeom.mjGEOM_CAPSULE,
-        fromto=[float(pa[0]), float(pa[1]), float(pa[2]), float(pb[0]), float(pb[1]), float(pb[2])],
-        size=[0.056],
-        material="dome_strut_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-  # Brushed silver geodesic hub connector discs at every vertex
-  for vi, pv in enumerate(dome_v):
-    world.add_geom(
-        name=f"dome_node_{vi}",
-        type=mujoco.mjtGeom.mjGEOM_SPHERE,
-        pos=[float(pv[0]), float(pv[1]), float(pv[2])],
-        size=[0.088],
-        material="dome_node_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-  # Iconic EPCOT geodesic apex skylight vent oculus with 5 radial structural ribs (z=11.2m!)
-  world.add_geom(
-      name="dome_apex_oculus_outer_ring",
-      type=mujoco.mjtGeom.mjGEOM_CYLINDER,
-      pos=[0.0, 0.20, 11.25],
-      size=[1.75, 0.14],
-      material="dome_strut_mat",
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  world.add_geom(
-      name="dome_apex_oculus_inner_hub",
-      type=mujoco.mjtGeom.mjGEOM_CYLINDER,
-      pos=[0.0, 0.20, 11.16],
-      size=[0.64, 0.16],
-      material="dome_node_mat",
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  world.add_geom(
-      name="dome_apex_oculus_core",
-      type=mujoco.mjtGeom.mjGEOM_CYLINDER,
-      pos=[0.0, 0.20, 11.06],
-      size=[0.36, 0.05],
-      material="led_white_mat",
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  for rk in range(5):
-    rang = rk * (2.0 * math.pi / 5.0)
-    world.add_geom(
-        name=f"dome_apex_spoke_{rk}",
-        type=mujoco.mjtGeom.mjGEOM_CAPSULE,
-        fromto=[
-            0.50 * math.cos(rang), 0.20 + 0.50 * math.sin(rang), 11.16,
-            1.78 * math.cos(rang), 0.20 + 1.78 * math.sin(rang), 11.22,
-        ],
-        size=[0.055],
-        material="dome_strut_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-
-  # =========================================================================
-  # 2B. LUSH EXTERIOR BOTANICAL PARKLAND & PALMS OUTSIDE THE 33m GLASS DOME
-  # =========================================================================
-  n_lawn = 20
-  for li in range(n_lawn):
-    la0 = 2.0 * math.pi * li / n_lawn
-    la1 = 2.0 * math.pi * (li + 1) / n_lawn
-    lam = 0.5 * (la0 + la1)
-    lx = 24.5 * math.cos(lam)
-    ly = 0.20 + 22.0 * math.sin(lam)
-    world.add_geom(
-        name=f"ext_park_lawn_{li}",
-        type=mujoco.mjtGeom.mjGEOM_BOX,
-        pos=[lx, ly, 0.008],
-        quat=_quat_z(lam),
-        size=[8.2, 4.8, 0.008],
-        rgba=[0.22, 0.48, 0.21, 1.0],
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-    hx = 18.0 * math.cos(lam)
-    hy = 0.20 + 15.5 * math.sin(lam)
-    world.add_geom(
-        name=f"ext_hedge_{li}",
-        type=mujoco.mjtGeom.mjGEOM_MESH,
-        meshname="citrus_canopy_mesh",
-        material="palm_frond_mat" if li % 2 == 0 else "vine_leaf_mat",
-        pos=[hx, hy, 0.65],
-        quat=_quat_z(lam + 0.5),
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-    if li % 2 == 0:
-      px = 19.8 * math.cos(lam + 0.08)
-      py = 0.20 + 17.3 * math.sin(lam + 0.08)
-      _add_tropical_palm_tree(
-          world,
-          f"ext_palm_{li}",
-          (px, py),
-          height=6.2 + 1.1 * (li % 3),
-          lean_xy=(0.30 * math.cos(lam), 0.30 * math.sin(lam)),
-          yaw_offset=lam,
-      )
-
-  # =========================================================================
-  # 2. 360-DEGREE GIANT 3.2m TRANSPARENT FLOOR-TO-DOME GLASS CURTAIN WALLS
-  # =========================================================================
-  ring_idx = np.where(dome_v[:, 2] < 3.28)[0]
-  ring_pts = dome_v[ring_idx]
-  ring_angles = np.arctan2(ring_pts[:, 1] - 0.20, ring_pts[:, 0])
-  order = np.argsort(ring_angles)
-  ring_pts = ring_pts[order]
-  n_ring = len(ring_pts)
-  for i in range(n_ring):
-    p0 = ring_pts[i]
-    p1 = ring_pts[(i + 1) % n_ring]
-    x0, y0 = float(p0[0]), float(p0[1])
-    x1, y1 = float(p1[0]), float(p1[1])
-    world.add_geom(
-        name=f"dome_col_{i}",
-        type=mujoco.mjtGeom.mjGEOM_CAPSULE,
-        fromto=[x0, y0, 0.0, x0, y0, 3.20],
-        size=[0.075],
-        material="dome_strut_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-    world.add_geom(
-        name=f"dome_col_plinth_{i}",
-        type=mujoco.mjtGeom.mjGEOM_CYLINDER,
-        pos=[x0, y0, 0.19],
-        size=[0.17, 0.19],
-        material="sandstone_curb_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-    dx, dy = x1 - x0, y1 - y0
-    seg_len = math.hypot(dx, dy)
-    mid_x, mid_y = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
-    seg_yaw = math.atan2(dy, dx)
-    world.add_geom(
-        name=f"dome_kneewall_{i}",
-        type=mujoco.mjtGeom.mjGEOM_BOX,
-        pos=[mid_x, mid_y, 0.19],
-        quat=_quat_z(seg_yaw),
-        size=[0.5 * seg_len, 0.095, 0.19],
-        material="sandstone_curb_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-    world.add_geom(
-        name=f"dome_window_glass_{i}",
-        type=mujoco.mjtGeom.mjGEOM_BOX,
-        pos=[mid_x, mid_y, 1.79],
-        quat=_quat_z(seg_yaw),
-        size=[0.5 * seg_len - 0.05, 0.014, 1.40],
-        material="wall_glass_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-    for tz, trad, ttag in ((1.80, 0.032, "mid"), (3.20, 0.062, "top")):
-      world.add_geom(
-          name=f"dome_transom_{i}_{ttag}",
-          type=mujoco.mjtGeom.mjGEOM_CAPSULE,
-          fromto=[x0, y0, tz, x1, y1, tz],
-          size=[trad],
-          material="dome_strut_mat",
-          contype=0,
-          conaffinity=0,
-          group=2,
-          mass=0.0,
-      )
-    world.add_geom(
-        name=f"dome_submullion_{i}",
-        type=mujoco.mjtGeom.mjGEOM_CAPSULE,
-        fromto=[mid_x, mid_y, 0.38, mid_x, mid_y, 3.20],
-        size=[0.028],
-        material="dome_strut_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-
-  # =========================================================================
-  # 3. GRAND CURVING 3D GERSTNER RIPPLING SPECULAR AQUACULTURE WATER CANAL
-  # =========================================================================
-  world.add_geom(
-      name="canal_bed_floor",
-      type=mujoco.mjtGeom.mjGEOM_MESH,
-      meshname="canal_bed_floor_mesh",
-      material="canal_bed_mat",
-      pos=[0.0, 0.0, 0.0],
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  world.add_geom(
-      name="canal_water_3d_surface",
-      type=mujoco.mjtGeom.mjGEOM_MESH,
-      meshname="canal_water_surface_mesh",
-      material="canal_water_mat",
-      pos=[0.0, 0.0, 0.0],
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  n_canal = 30
-  canal_angles = np.linspace(-math.radians(170.0), math.radians(-10.0), n_canal + 1)
-  rx_c, ry_c, cy_c = 12.6, 9.0, 0.20
-  for i in range(n_canal):
-    a0, a1 = float(canal_angles[i]), float(canal_angles[i + 1])
-    x0, y0 = rx_c * math.cos(a0), cy_c + ry_c * math.sin(a0)
-    x1, y1 = rx_c * math.cos(a1), cy_c + ry_c * math.sin(a1)
-    mx, my = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
-    seg_l = math.hypot(x1 - x0, y1 - y0)
-    yaw = math.atan2(y1 - y0, x1 - x0)
-    nx, ny = -math.sin(yaw), math.cos(yaw)
-    for side_s, tag in ((-0.96, "out"), (0.96, "in")):
-      world.add_geom(
-          name=f"canal_curb_{i}_{tag}",
-          type=mujoco.mjtGeom.mjGEOM_BOX,
-          pos=[mx + side_s * nx, my + side_s * ny, 0.10],
-          quat=_quat_z(yaw),
-          size=[0.54 * seg_l, 0.11, 0.10],
-          material="sandstone_curb_mat",
-          contype=0,
-          conaffinity=0,
-          group=2,
-          mass=0.0,
-      )
-    if i % 4 == 1:
-      world.add_geom(
-          name=f"canal_lily_pad_{i}",
-          type=mujoco.mjtGeom.mjGEOM_CYLINDER,
-          pos=[mx + 0.22 * nx, my + 0.22 * ny, 0.074],
-          size=[0.17, 0.004],
-          material="palm_frond_mat",
-          contype=0,
-          conaffinity=0,
-          group=2,
-          mass=0.0,
-      )
-      world.add_geom(
-          name=f"canal_lotus_{i}",
-          type=mujoco.mjtGeom.mjGEOM_MESH,
-          meshname="flower_cluster_mesh",
-          material="flower_pink_mat",
-          pos=[mx + 0.22 * nx, my + 0.22 * ny, 0.078],
-          quat=_quat_z(yaw),
-          contype=0,
-          conaffinity=0,
-          group=2,
-          mass=0.0,
-      )
-  # White Aquaculture Fish-Viewing Module nestled beside the South-West canal promenade (Photo #2!)
-  aqua = world.add_body(name="aquaculture_tank_pod", pos=[-8.85, -6.25, 0.0], quat=_quat_z(0.55))
-  aqua.add_geom(
-      name="aqua_housing",
-      type=mujoco.mjtGeom.mjGEOM_BOX,
-      pos=[0.0, 0.0, 0.44],
-      size=[0.95, 0.48, 0.44],
-      material="dome_strut_mat",
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  aqua.add_geom(
-      name="aqua_window",
-      type=mujoco.mjtGeom.mjGEOM_BOX,
-      pos=[0.0, 0.485, 0.48],
-      size=[0.74, 0.015, 0.26],
-      material="canal_water_mat",
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  aqua.add_geom(
-      name="aqua_badge",
-      type=mujoco.mjtGeom.mjGEOM_CYLINDER,
-      pos=[0.0, 0.50, 0.48],
-      quat=[0.7071, 0.7071, 0.0, 0.0],
-      size=[0.11, 0.012],
-      rgba=[0.12, 0.62, 0.64, 1.0],
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-
-  # =========================================================================
-  # 4. GLOWING MAGENTA GLASS MICROPROPAGATION / TISSUE-CULTURE PAVILION
-  #    Spacious North-West glass wing (x=-8.2, y=6.8) clear of robot aisles!
-  # =========================================================================
-  lab_x, lab_y = -8.20, 6.85
-  world.add_geom(
-      name="microlab_back",
-      type=mujoco.mjtGeom.mjGEOM_BOX,
-      pos=[lab_x, lab_y + 0.72, 1.38],
-      size=[2.15, 0.06, 1.38],
-      rgba=[0.95, 0.72, 0.94, 1.0],
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  for sgn, tag in ((-1.0, "w"), (1.0, "e")):
-    world.add_geom(
-        name=f"microlab_side_{tag}",
-        type=mujoco.mjtGeom.mjGEOM_BOX,
-        pos=[lab_x + sgn * 2.12, lab_y, 1.38],
-        size=[0.05, 0.76, 1.38],
-        material="dome_strut_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-  world.add_geom(
-      name="microlab_awning",
-      type=mujoco.mjtGeom.mjGEOM_BOX,
-      pos=[lab_x, lab_y - 0.18, 2.82],
-      quat=[0.9962, 0.0872, 0.0, 0.0],
-      size=[2.55, 1.20, 0.05],
-      rgba=[0.16, 0.19, 0.22, 1.0],
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  world.add_geom(
-      name="microlab_glass",
-      type=mujoco.mjtGeom.mjGEOM_BOX,
-      pos=[lab_x, lab_y - 0.72, 1.38],
-      size=[2.08, 0.014, 1.32],
-      rgba=[0.98, 0.68, 0.96, 0.24],
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  for mx in (-2.08, -0.70, 0.70, 2.08):
-    world.add_geom(
-        name=f"microlab_mullion_{mx:+.2f}",
-        type=mujoco.mjtGeom.mjGEOM_BOX,
-        pos=[lab_x + mx, lab_y - 0.73, 1.38],
-        size=[0.032, 0.035, 1.38],
-        material="dome_node_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-  for tier_z in (0.62, 1.24, 1.86):
-    world.add_geom(
-        name=f"microlab_shelf_{tier_z:.2f}",
-        type=mujoco.mjtGeom.mjGEOM_BOX,
-        pos=[lab_x, lab_y + 0.18, tier_z],
-        size=[1.92, 0.36, 0.022],
-        material="dome_strut_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-    world.add_geom(
-        name=f"microlab_led_{tier_z:.2f}",
-        type=mujoco.mjtGeom.mjGEOM_BOX,
-        pos=[lab_x, lab_y + 0.16, tier_z + 0.44],
-        size=[1.88, 0.16, 0.030],
-        material="led_magenta_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-    for jx in np.linspace(-1.60, 1.60, 7):
-      world.add_geom(
-          name=f"microlab_jar_{tier_z:.2f}_{jx:+.2f}",
-          type=mujoco.mjtGeom.mjGEOM_MESH,
-          meshname="seedling_sprout_mesh",
-          material="lettuce_green_mat",
-          pos=[lab_x + float(jx), lab_y + 0.16, tier_z + 0.04],
-          contype=0,
-          conaffinity=0,
-          group=2,
-          mass=0.0,
-      )
-
-  # =========================================================================
-  # 5. SPACIOUS OVERHEAD CIRCULAR AEROPONIC CAROUSELS (EAST & WEST WINGS)
-  # =========================================================================
-  _add_suspended_aeroponic_carousel(
-      world, "aero_carousel_east", center_xy=(9.85, 2.65), radius=1.55, rail_z=3.55, n_columns=5, rng=rng
-  )
-  _add_suspended_aeroponic_carousel(
-      world, "aero_carousel_west", center_xy=(-10.25, 2.45), radius=1.55, rail_z=3.55, n_columns=5, rng=rng
-  )
-
-  # =========================================================================
-  # 6. SLEEK WHITE FUTURISTIC HYDROPONIC SHOWCASE MONOLITHS (WIDE PROMENADES)
-  # =========================================================================
-  _add_hydroponic_showcase_monolith(world, "hydro_kiosk_ne", (7.45, 5.15), yaw_rad=-2.35)
-  _add_hydroponic_showcase_monolith(world, "hydro_kiosk_se", (8.15, -3.45), yaw_rad=-0.85)
-  _add_hydroponic_showcase_monolith(world, "hydro_kiosk_sw", (-6.95, -5.25), yaw_rad=0.75)
-  _add_hydroponic_showcase_monolith(world, "hydro_kiosk_n", (0.0, 8.25), yaw_rad=3.14)
-
-  # =========================================================================
-  # 7. GRAND EDIBLE FLOWER GARDENS, LIVING VINE ARCH, PALMS & CITRUS GROVES
-  # =========================================================================
-  # Spacious curved marigold & pink flower beds lining the inner bank of the 3D water canal!
-  _add_edible_flower_bed(world, "flower_bed_sw", (-5.45, -6.15), (3.10, 1.15), yaw_rad=-0.34, with_sign=True)
-  _add_edible_flower_bed(world, "flower_bed_sc_w", (-1.85, -7.15), (2.95, 1.15), yaw_rad=-0.08, with_sign=True)
-  _add_edible_flower_bed(world, "flower_bed_sc_e", (1.95, -7.15), (2.95, 1.15), yaw_rad=0.08, with_sign=True)
-  _add_edible_flower_bed(world, "flower_bed_se", (5.55, -6.05), (3.10, 1.15), yaw_rad=0.34, with_sign=True)
-  _add_edible_flower_bed(world, "flower_bed_ne", (8.85, 6.25), (2.40, 1.05), yaw_rad=-0.55, with_sign=False)
-
-  # Iconic sculpted flowering vine trellis arch with exotic fruits on the East botanical promenade!
-  _add_living_vine_arch(world, "living_vine_arch_e", (8.65, -0.55), yaw_rad=0.0)
-
-  # 10 majestic tropical conservatory palms framing the grand 33m biodome perimeter!
-  palm_specs = [
-      ("palm_nw", (-12.4, 7.1), 5.6, (0.40, -0.28), 0.3),
-      ("palm_n1", (-6.2, 11.1), 6.1, (0.18, -0.38), 1.1),
-      ("palm_n2", (0.0, 11.8), 6.2, (0.05, -0.35), 2.5),
-      ("palm_n3", (6.2, 11.1), 6.0, (-0.20, -0.35), 2.0),
-      ("palm_ne", (12.4, 7.1), 5.5, (-0.38, -0.25), 0.7),
-      ("palm_e", (14.1, -1.2), 5.2, (-0.35, 0.15), 1.8),
-      ("palm_se", (11.0, -8.4), 4.9, (-0.28, 0.30), 2.6),
-      ("palm_s", (0.0, -11.6), 4.8, (0.0, 0.35), 1.2),
-      ("palm_sw", (-11.0, -8.4), 4.9, (0.28, 0.30), 0.5),
-      ("palm_w", (-14.1, -1.2), 5.2, (0.35, 0.15), 1.4),
-  ]
-  for pname, pxy, ph, plean, pyaw in palm_specs:
-    _add_tropical_palm_tree(world, pname, pxy, height=ph, lean_xy=plean, yaw_offset=pyaw)
-    _add_monstera_grove(world, f"{pname}_understory", (pxy[0] * 0.93, pxy[1] * 0.93), n_leaves=6, yaw_offset=pyaw)
-
-  # 8 dwarf fruiting Valencia orange & Meyer lemon citrus trees framing the outer gardens!
-  citrus_specs = [
-      ("citrus_nw", (-9.8, 9.2), 2.85, 0.4),
-      ("citrus_n1", (-3.2, 11.2), 2.95, 1.3),
-      ("citrus_n2", (3.2, 11.2), 2.95, 2.2),
-      ("citrus_ne", (9.8, 9.2), 2.85, 0.9),
-      ("citrus_e", (13.2, 2.4), 2.75, 1.7),
-      ("citrus_se", (8.2, -10.2), 2.65, 2.8),
-      ("citrus_sw", (-8.2, -10.2), 2.65, 0.6),
-      ("citrus_w", (-13.2, 2.4), 2.75, 2.1),
-  ]
-  for cname, cxy, ch, cyaw in citrus_specs:
-    _add_fruiting_citrus_tree(world, cname, cxy, height=ch, yaw_offset=cyaw)
-    _add_monstera_grove(world, f"{cname}_monstera", (cxy[0] * 0.94, cxy[1] * 0.94), n_leaves=5, yaw_offset=cyaw + 0.5)
-
-  # =========================================================================
-  # 8. SPACIOUS, UNCLUTTERED NVIDIA SIMREADY WINGS (CLEAR OF ROBOTICS CORE!)
-  # =========================================================================
-  # Recessed linear stainless floor drain running discreetly down center aisle
-  world.add_geom(
-      name="floor_trench_drain",
-      type=mujoco.mjtGeom.mjGEOM_BOX,
-      pos=[0.0, 0.0, 0.0015],
-      size=[4.6, 0.048, 0.0015],
-      rgba=[0.66, 0.69, 0.71, 1.0],
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-
-  # --- WING A (OVERHEAD): GEODESIC-MATCHED HEX LED CANOPIES HIGH ABOVE ROBOTICS CORE ---
-  if "lighting_overheadLed_hexGrid_a01" in sr_cat:
-    for hi, (hx, hy) in enumerate(((-2.55, 1.72), (0.75, 1.75), (0.65, -1.68), (2.85, -1.65))):
-      hb = world.add_body(name=f"sr_hex_led_canopy_{hi}", pos=[hx, hy, 4.15])
-      for pidx in range(len(sr_cat["lighting_overheadLed_hexGrid_a01"]["parts"])):
-        hb.add_geom(
-            name=f"sr_hex_led_canopy_{hi}_p{pidx}",
-            type=mujoco.mjtGeom.mjGEOM_MESH,
-            meshname=f"sr_hex_canopy_p{pidx}_mesh",
-            material=f"sr_lighting_overheadLed_hexGrid_a01_p{pidx}_mat",
-            contype=0,
-            conaffinity=0,
-            group=2,
-            mass=0.0,
-        )
-
-  # --- WING B (WEST-NORTH): DEDICATED HYDROPONIC FERTIGATION & CLIMATE UTILITY BAY ---
-  _place_simready_asset(world, sr_cat, "ibcTank_a02", "sr_fertigation_ibc", (-7.65, 3.65, 0.0), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "ibcTank_steel_stainless_a01", "sr_stainless_ibc", (-7.65, 1.85, 0.0), yaw_rad=1.57)
-  _place_simready_asset(world, sr_cat, "drainage_pumpSystem_a01", "sr_hydro_pump_skid", (-4.85, 7.45, 0.0), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "drum_plastic_blue_a01", "sr_nutrient_drum_0", (-6.25, 4.45, 0.0), yaw_rad=0.4)
-  _place_simready_asset(world, sr_cat, "drum_plastic_blue_a01", "sr_nutrient_drum_1", (-5.45, 4.45, 0.0), yaw_rad=1.8)
-  _place_simready_asset(world, sr_cat, "airSystem_air_filter_box_a01", "sr_air_filter_n", (-1.85, 7.65, 0.0), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "equipment_airDryer_a01", "sr_vpd_air_dryer", (-10.65, 5.15, 0.0), yaw_rad=0.4)
-  _place_simready_asset(world, sr_cat, "pipe_plastic_gray_b06", "sr_fert_pipe_0", (-6.85, 2.75, 0.05), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "humidifier_a01", "sr_vpd_humidifier_w", (-6.35, 1.15, 0.0), yaw_rad=0.35)
-  _place_simready_asset(world, sr_cat, "humidifier_a01", "sr_vpd_humidifier_e", (6.55, 1.45, 0.0), yaw_rad=-2.4)
-  _place_simready_asset(world, sr_cat, "safety_eyewashStation_combo_shower_a01", "sr_eyewash_shower", (-6.35, 3.15, 0.0), yaw_rad=0.0)
-
-  # --- WING C (WEST-SOUTH): SPACIOUS AUTOMATED COLD-CHAIN DISPATCH & WAREHOUSE WING ---
-  _place_simready_asset(world, sr_cat, "facilityEquipment_beverageFridge_display_a01", "sr_cold_chiller_0", (-6.45, -1.65, 0.0), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "refrigerator_a01", "sr_walkin_chiller", (-8.15, -1.65, 0.0), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "storageSystem_rack_heavyDuty_d01", "sr_cold_highbay_rack", (-10.45, -2.85, 0.0), yaw_rad=1.57)
-  _place_simready_asset(world, sr_cat, "pallet_a01", "sr_dispatch_pallet", (-6.65, -3.65, 0.0), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "crate_green_a01", "sr_staged_crate_g0", (-6.82, -3.65, 0.145), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "crate_blue_a01", "sr_staged_crate_b0", (-6.28, -3.65, 0.145), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "crate_green_a01", "sr_staged_crate_g1", (-6.82, -3.65, 0.385), yaw_rad=0.04)
-  _place_simready_asset(world, sr_cat, "crate_orange_a19", "sr_staged_crate_o0", (-10.25, -2.85, 1.15), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "box_cardboard_a01", "sr_cold_box_0", (-10.15, -2.15, 0.145), yaw_rad=0.1)
-  _place_simready_asset(world, sr_cat, "box_cardboard_a01", "sr_cold_box_1", (-10.15, -2.15, 0.485), yaw_rad=-0.1)
-  _place_simready_asset(world, sr_cat, "palletJack_scale_a01", "sr_pallet_jack", (-8.45, -3.85, 0.0), yaw_rad=0.55)
-  _place_simready_asset(world, sr_cat, "vehicle_forklift_blue_a01", "sr_cold_forklift", (-10.95, 0.15, 0.0), yaw_rad=-0.45)
-  _place_simready_asset(world, sr_cat, "handTruck_convertible_aluminum_a02", "sr_hand_truck", (-5.45, -3.85, 0.0), yaw_rad=0.45)
-  _place_simready_asset(world, sr_cat, "barrier_gate_safetyDock_a02", "sr_dock_safety_gate", (-8.85, -0.25, 0.0), yaw_rad=1.57)
-  _place_simready_asset(world, sr_cat, "table_metal_stainless_a03", "sr_cold_inspection_tbl", (-5.45, -2.45, 0.0), yaw_rad=1.57)
-
-  # --- WING D (EAST): WASH-DOWN SANITATION, COMPOSTING & EXOTIC BOTANICAL SHOWCASE ---
-  _place_simready_asset(world, sr_cat, "washBasin_long_a01", "sr_wash_basin", (6.25, 3.15, 0.0), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "table_deluxe_packing_a01", "sr_qc_prep_station", (6.35, -3.65, 0.0), yaw_rad=-1.57)
-  _place_simready_asset(world, sr_cat, "table_packing_heavyduty_c01", "sr_pack_prep_tbl", (6.35, -2.05, 0.0), yaw_rad=-1.57)
-  _place_simready_asset(world, sr_cat, "hopper_dumpling_steel_red_a07", "sr_compost_hopper_s", (6.15, -4.95, 0.0), yaw_rad=-1.57)
-  _place_simready_asset(world, sr_cat, "hopper_dumpling_steel_blue_a04", "sr_waste_hopper_n", (5.95, 4.55, 0.0), yaw_rad=3.14)
-  _place_simready_asset(world, sr_cat, "tiltTruck_gray_a01", "sr_compost_tilt_truck", (6.55, 0.55, 0.0), yaw_rad=-1.57)
-  _place_simready_asset(world, sr_cat, "wasteManagement_recyclingBin_multiStream_a01", "sr_compost_station", (6.35, 2.05, 0.0), yaw_rad=-1.57)
-  _place_simready_asset(world, sr_cat, "conveyor_belt_a08", "sr_conveyor_stage", (-5.25, 2.45, 0.0), yaw_rad=1.57)
-
-  # Exotic Multi-Crop Showcase Cart & Hanging Exotic Fruits on the East Living Vine Arch!
-  _place_simready_asset(world, sr_cat, "trolley_catering_a01", "sr_harvest_trolley", (7.45, -1.25, 0.0), yaw_rad=1.57)
-  _place_simready_asset(world, sr_cat, "crate_green_a01", "sr_showcase_crate_g", (7.45, -1.25, 0.92), yaw_rad=1.57)
-  _place_simready_asset(world, sr_cat, "food_produce_bellPepper_a01", "sr_show_pepper", (7.38, -1.38, 0.98), yaw_rad=0.3)
-  _place_simready_asset(world, sr_cat, "food_produce_cucumber_a01", "sr_show_cucumber", (7.50, -1.24, 0.95), yaw_rad=1.2)
-  _place_simready_asset(world, sr_cat, "food_produce_broccoli_b01", "sr_show_broccoli", (7.40, -1.10, 0.95), yaw_rad=0.7)
-  _place_simready_asset(world, sr_cat, "food_produce_orange_a01", "sr_show_orange", (7.52, -1.36, 0.98), yaw_rad=0.2)
-  _place_simready_asset(world, sr_cat, "food_produce_zucchini_a01", "sr_show_zucchini", (7.36, -1.20, 0.95), yaw_rad=0.9)
-  _place_simready_asset(world, sr_cat, "food_produce_avocado_b01", "sr_show_avocado", (7.52, -1.12, 0.95), yaw_rad=1.5)
-  _place_simready_asset(world, sr_cat, "food_produce_banana_bunch_a01", "sr_exotic_banana", (8.65, -1.22, 1.48), yaw_rad=0.6)
-  _place_simready_asset(world, sr_cat, "food_produce_grape_a01", "sr_exotic_grape", (8.65, 0.12, 1.56), yaw_rad=1.2)
-  _place_simready_asset(world, sr_cat, "food_produce_dragonFruit_a01", "sr_exotic_dragonfruit", (8.65, -0.88, 1.88), yaw_rad=0.4)
-  _place_simready_asset(world, sr_cat, "food_produce_eggplant_a01", "sr_exotic_eggplant", (8.65, -0.20, 1.92), yaw_rad=2.1)
-
-  # --- WING E (NORTH-EAST): GOURMET MUSHROOM CHAMBER, COMMAND DECK & MAINTENANCE ---
-  mx_c, my_c = 6.25, 7.65
-  world.add_geom(
-      name="mushroom_chamber_frame",
-      type=mujoco.mjtGeom.mjGEOM_BOX,
-      pos=[mx_c, my_c + 0.55, 1.15],
-      size=[1.35, 0.04, 1.15],
-      rgba=[0.18, 0.24, 0.30, 1.0],
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  world.add_geom(
-      name="mushroom_chamber_glass",
-      type=mujoco.mjtGeom.mjGEOM_BOX,
-      pos=[mx_c, my_c - 0.45, 1.15],
-      size=[1.32, 0.014, 1.12],
-      rgba=[0.74, 0.92, 0.98, 0.24],
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-  for mz in (0.55, 1.08, 1.60):
-    world.add_geom(
-        name=f"mushroom_shelf_{mz:.2f}",
-        type=mujoco.mjtGeom.mjGEOM_BOX,
-        pos=[mx_c, my_c + 0.05, mz],
-        size=[1.25, 0.34, 0.02],
-        material="dome_strut_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-    world.add_geom(
-        name=f"mushroom_mist_led_{mz:.2f}",
-        type=mujoco.mjtGeom.mjGEOM_BOX,
-        pos=[mx_c, my_c + 0.05, mz + 0.38],
-        size=[1.20, 0.04, 0.015],
-        rgba=[0.42, 0.88, 1.0, 1.0],
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-    for mi, moff in enumerate((-0.88, -0.44, 0.0, 0.44, 0.88)):
-      m_aid = "food_produce_mushroom_a01" if (mi % 2 == 0) else "food_produce_mushroom_b01"
-      _place_simready_asset(world, sr_cat, m_aid, f"sr_mush_{mz:.2f}_{mi}", (mx_c + moff, my_c + 0.02, mz + 0.02), yaw_rad=mi * 1.1)
-
-  # Spacious Operator Command Deck & Telemetry Kiosks (zero foreground obstruction!)
-  _place_simready_asset(world, sr_cat, "workstation_factory_a01", "sr_command_desk", (3.25, 7.75, 0.0), yaw_rad=3.14)
-  _place_simready_asset(world, sr_cat, "robotic_system_console_b01", "sr_robot_console", (1.45, 7.85, 0.0), yaw_rad=3.14)
-  _place_simready_asset(world, sr_cat, "monitor_a01", "sr_command_monitor", (3.25, 7.70, 0.92), yaw_rad=3.14)
-  _place_simready_asset(world, sr_cat, "digitalSystem_infoKiosk_vertical_a01", "sr_epcot_info_kiosk", (7.65, -5.25, 0.0), yaw_rad=-2.35)
-  _place_simready_asset(world, sr_cat, "digitalSystem_touchTerminal_standing_a01", "sr_packing_hmi", (-4.45, -4.85, 0.0), yaw_rad=0.65)
-  _place_simready_asset(world, sr_cat, "safety_mobileShutoff_a01", "sr_estop_pedestal", (-2.25, -3.85, 0.0), yaw_rad=0.2)
-  _place_simready_asset(world, sr_cat, "equipment_alarm_siren_a01", "sr_status_beacon", (3.55, -2.45, 1.48), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "wire_machineGuard_a01", "sr_ur5e_guard_w", (-0.25, -3.55, 0.0), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "wire_machineGuard_a01", "sr_ur5e_guard_e", (1.45, -3.55, 0.0), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "ladder_rolling_yellow_a02", "sr_rack_ladder", (5.55, 5.55, 0.0), yaw_rad=-1.57)
-  _place_simready_asset(world, sr_cat, "scaffold_rolling_steel_a01", "sr_rack_scaffold", (-3.15, 7.65, 0.0), yaw_rad=0.0)
-  # Expanded Tissue-Culture & Hydroponic Chemistry Lab props cleanly inside/beside the NW glass lab!
-  for bi, bx in enumerate((-9.25, -8.55, -7.85, -7.15)):
-    _place_simready_asset(
-        world, sr_cat,
-        "bottle_laboratory_a01" if (bi % 2 == 0) else "bottle_laboratory_b01",
-        f"sr_microlab_reagent_{bi}",
-        (bx, lab_y + 0.18, 1.26),
-        yaw_rad=bi * 0.8,
-    )
-  _place_simready_asset(world, sr_cat, "tray_sterilization_instrument_c02", "sr_lab_tray", (lab_x, lab_y + 0.16, 0.64), yaw_rad=0.0)
-  _place_simready_asset(world, sr_cat, "lighting_taskLight_adjustableArmBench_a01", "sr_lab_task_lamp", (lab_x + 1.45, lab_y + 0.15, 0.64), yaw_rad=-1.2)
-  _place_simready_asset(world, sr_cat, "trolley_instrument_b01", "sr_lab_trolley", (-5.55, 6.45, 0.0), yaw_rad=0.35)
-  _place_simready_asset(world, sr_cat, "cart_equipment_diagnostic_a01", "sr_assay_cart", (-6.65, 5.45, 0.0), yaw_rad=-0.25)
-
-  # Sleek crystal-clear glass airlock partition framing the Cold-Storage Dispatch Dock
-  for py in (-2.50, -0.85):
-    world.add_geom(
-        name=f"glass_mullion_{py:+.2f}",
-        type=mujoco.mjtGeom.mjGEOM_BOX,
-        pos=[-2.22, py, 1.20],
-        size=[0.024, 0.024, 1.20],
-        material="dome_strut_mat",
-        contype=0,
-        conaffinity=0,
-        group=2,
-        mass=0.0,
-    )
-  world.add_geom(
-      name="cold_zone_glass_wall",
-      type=mujoco.mjtGeom.mjGEOM_BOX,
-      pos=[-2.22, -1.68, 1.20],
-      size=[0.008, 0.80, 1.15],
-      material="wall_glass_mat",
-      contype=0,
-      conaffinity=0,
-      group=2,
-      mass=0.0,
-  )
-
-
 def _add_hollow_tray(
     world: mujoco.MjsBody,
     name: str,
@@ -2621,6 +1918,9 @@ def _add_compliant_vine_with_calyx(
         stiffness=0.42,
         damping=0.035,
         springref=0.0,
+        # The prongs weigh 2.5 g: without armature their tiny inertia makes the knob contact chatter
+        # and the fruit shakes itself out of the calyx within a second on some platforms.
+        armature=2e-5,
         range=[-0.85, 0.85],
     )
     prong.add_geom(
@@ -2775,6 +2075,21 @@ def _add_compliant_vine_with_calyx(
   }
 
 
+def _fix_robotiq_mount_inertia(g: mujoco.MjSpec) -> None:
+  """Gives the 2F-85 coupling flange its real inertia.
+
+  `base_mount` has no <inertial> in Menagerie, so its mass comes from its mesh. The web-optimised
+  mesh uses shell inertia (density x surface area), which turned the 150 g flange into a 27 kg
+  wrist payload: FR3 arms saturated their 87 Nm joints and sagged ~0.3 m off every IK target.
+  """
+  bm = g.body("base_mount")
+  if bm is not None:
+    bm.explicitinertial = True
+    bm.mass = 0.15
+    bm.ipos = [-0.00036, 9e-05, -6e-05]
+    bm.inertia = [0.000102, 5.36e-05, 5.22e-05]
+
+
 def _attach_fr3_duo_with_grippers(
     parent: mujoco.MjSpec,
     prefix: str,
@@ -2801,6 +2116,7 @@ def _attach_fr3_duo_with_grippers(
     )
     _clean_subspec(g)
     _apply_robot_mesh_opt(g, "robotiq_2f85")
+    _fix_robotiq_mount_inertia(g)
     g.option.cone = parent.option.cone
     g.option.impratio = parent.option.impratio
     site = fr3.site(f"{side}_attachment_site")
@@ -3072,6 +2388,7 @@ def _attach_ur5e_with_robotiq(
   )
   _clean_subspec(grip)
   _apply_robot_mesh_opt(grip, "robotiq_2f85")
+  _fix_robotiq_mount_inertia(grip)
   grip.option.cone = parent.option.cone
   grip.option.impratio = parent.option.impratio
   # Add exact pinch grasp_site between Robotiq 2F-85 silicone pads + high-friction pads
@@ -3117,6 +2434,99 @@ def _attach_simple_arm(
   parent.attach(sub, frame=frame, prefix=prefix)
 
 
+def _add_core_dressing(spec: mujoco.MjSpec) -> int:
+  """Dresses the robotics-core furniture with the Blender-authored "core" pack (visual only).
+
+  Built by blender/build_core_pack.py -> assets/packs/core. Each prop instance in the manifest names
+  the primitive it has to line up with ("check"); if that primitive moved or changed size (or the
+  pack is missing) the instance is skipped and the plain primitives stay. Only visual-only
+  primitives (contype == conaffinity == 0) are ever replaced; colliding geoms are never touched.
+  Everything added is contype=0, conaffinity=0, group=2, mass=0 and neutral in colour (vision.py).
+  """
+  import campus as _campus
+  man = _campus.register_pack(spec, "core")
+  props = man.get("props") if man else None
+  if not props:
+    return 0
+  world = spec.worldbody
+  by_group: dict[str, list[dict[str, Any]]] = {}
+  for me in man["meshes"]:
+    by_group.setdefault(me["group"], []).append(me)
+  geoms = {g.name: g for g in spec.geoms if g.name}
+
+  def _visual_only(g: mujoco.MjsGeom) -> bool:
+    return g.contype == 0 and g.conaffinity == 0
+
+  def _lines_up(c: dict[str, Any]) -> bool:
+    if "body" in c:
+      b = spec.body(c["body"])
+      return b is not None and bool(np.allclose(b.pos, c["pos"], atol=1e-3))
+    g = geoms.get(c["geom"])
+    if g is None:
+      return False
+    n = len(c["size"])
+    return bool(np.allclose(g.pos, c["pos"], atol=1e-3) and np.allclose(list(g.size)[:n], c["size"], atol=1e-3))
+
+  # Accepted instances are merged per material into world-space meshes (one draw call each), cached
+  # next to the static batches. They are named cp_* so the static batcher leaves them alone.
+  parts: dict[str, list[tuple[str, list[float], float]]] = {}
+  for group, p in props.items():
+    meshes = by_group.get(group, [])
+    for ins in p.get("instances", []):
+      if not meshes or ("check" in ins and not _lines_up(ins["check"])):
+        continue
+      for gname, g in list(geoms.items()):
+        if (gname in ins["drop"] or any(gname.startswith(pre) for pre in ins["drop_prefix"])) and _visual_only(g):
+          spec.delete(g)
+          del geoms[gname]
+      for me in meshes:
+        parts.setdefault(me["material"], []).append((me["obj"], ins["pos"], ins["yaw"]))
+  pack_meshes = {f"{me['name']}_mesh" for me in man["meshes"]}
+  for ms in list(spec.meshes):
+    if ms.name in pack_meshes:
+      spec.delete(ms)
+
+  import hashlib
+  from bake_static_batches import CACHE_DIR, _load_obj_raw, _write_fast_obj
+  CACHE_DIR.mkdir(parents=True, exist_ok=True)
+  mesh_dir = os.path.join(_campus.PACK_DIR, "core", "meshes")
+  key = hashlib.md5((man.get("build_id", "0") + json.dumps(parts, sort_keys=True)).encode()).hexdigest()[:10]
+  n_added = 0
+  for mat_name, plist in sorted(parts.items()):
+    path = CACHE_DIR / f"core_{key}_{mat_name}.obj"
+    if not path.exists():
+      vs, uvs, fs, off = [], [], [], 0
+      for obj, pos, yaw in plist:
+        raw = _load_obj_raw(os.path.join(mesh_dir, obj), np.ones(3))
+        if raw is None:
+          continue
+        v, uv, f = raw
+        c, sn = math.cos(yaw), math.sin(yaw)
+        rot = np.array([[c, -sn, 0.0], [sn, c, 0.0], [0.0, 0.0, 1.0]])
+        vs.append(v @ rot.T + np.asarray(pos, dtype=np.float64))
+        uvs.append(uv if uv is not None else np.zeros((len(v), 2)))
+        fs.append(f + off)
+        off += len(v)
+      if not vs:
+        continue
+      _write_fast_obj(path, np.vstack(vs), np.vstack(uvs), np.vstack(fs))
+    mesh = spec.add_mesh(name=f"{mat_name}_merged_mesh", file=str(path))
+    mesh.inertia = mujoco.mjtMeshInertia.mjMESH_INERTIA_SHELL
+    mesh.maxhullvert = 12
+    world.add_geom(
+        name=f"{mat_name}_dressing",   # cp_core_*: skipped by the static batcher
+        type=mujoco.mjtGeom.mjGEOM_MESH,
+        meshname=f"{mat_name}_merged_mesh",
+        material=mat_name,
+        contype=0,
+        conaffinity=0,
+        group=2,
+        mass=0.0,
+    )
+    n_added += 1
+  return n_added
+
+
 def build_farm_spec(
     cfg: FarmBuildConfig | None = None,
 ) -> tuple[mujoco.MjSpec, FarmMetadata]:
@@ -3147,14 +2557,25 @@ def build_farm_spec(
   spec.visual.rgba.haze = [0.74, 0.88, 0.98, 1.0]
 
   # Bright sunny EPCOT Florida blue skybox visible right through the geodesic glass dome!
-  spec.add_texture(
-      type=mujoco.mjtTexture.mjTEXTURE_SKYBOX,
-      builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
-      rgb1=[0.28, 0.62, 0.96],
-      rgb2=[0.84, 0.94, 0.99],
-      width=64,
-      height=384,
-  )
+  # (painted sky cube with soft clouds from blender/tex_shell.py; falls back to the plain gradient)
+  sky_png = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "textures", "shell_sky.png")
+  if os.path.isfile(sky_png):
+    spec.add_texture(
+        name="skybox",
+        type=mujoco.mjtTexture.mjTEXTURE_SKYBOX,
+        file=sky_png,
+        gridsize=[6, 1],
+        gridlayout="RLUDFB......",
+    )
+  else:
+    spec.add_texture(
+        type=mujoco.mjtTexture.mjTEXTURE_SKYBOX,
+        builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
+        rgb1=[0.28, 0.62, 0.96],
+        rgb2=[0.84, 0.94, 0.99],
+        width=64,
+        height=384,
+    )
 
   # Emissive horticultural LED grow-bar materials (PAR magenta/violet + 4000K white)
   spec.add_material(
@@ -3228,14 +2649,26 @@ def build_farm_spec(
         mass=0.0,
     )
 
-  # Monumental Living with the Land geodesic glass dome, transparent curtain walls,
-  # turquoise aquaculture canal, hanging aeroponic carousels, glowing micropropagation lab,
-  # hydroponic monoliths, edible flower gardens, tropical palms & fruiting citrus trees!
-  _add_living_with_the_land_biodome(world, rng, sr_catalog=sr_catalog)
+  # RoboFarm One campus ("the indoor farm of the future"): Blender-authored geodesic dome,
+  # The Loop promenade, eight numbered lifecycle zones + Harvest Hall, SimReady set dressing,
+  # and the zone fleet (SimReady robots + motorized machines). See campus.py / fleet.py.
+  import campus as _campus
+  import fleet as _fleet
+  # The dome makes the scene ~4x larger; clip planes scale with model extent, so pull the near
+  # plane back in or the close-up station cameras clip away the benches they look at.
+  spec.visual.map.znear = 0.0008
+  spec.visual.map.zfar = 6.0
+  campus_man = _campus.register_campus_assets(spec)
+  _campus.add_campus_statics(world, campus_man)
+  _campus.add_scan_props(spec, world)
+  _campus.add_zone_dressing(world, sr_catalog, rng, _place_simready_asset)
+  fleet_info = _fleet.add_fleet(spec, world, sr_catalog, rng)
+  import living_plants as _living_plants
+  _living_plants.add_living_plants(spec, world)   # swaying vine shoots + Growth Lab time-lapse (own RNG)
 
-  # Slow-spinning monumental 4.8m NVIDIA SimReady HVLS greenhouse ceiling fan soaring under the 11.4m dome!
+  # Slow-spinning SimReady HVLS fan hanging under the dome's oculus
   if "ventilation_ceilingFan_hvls_a01" in sr_catalog:
-    fan_body = world.add_body(name="hvls_ceiling_fan", pos=[0.0, 0.20, 9.45])
+    fan_body = world.add_body(name="hvls_ceiling_fan", pos=[0.0, 0.0, 10.6])
     fan_body.add_joint(
         name="hvls_fan_hinge",
         type=mujoco.mjtJoint.mjJNT_HINGE,
@@ -3255,18 +2688,14 @@ def build_farm_spec(
           group=2,
           mass=1.0 if pidx == 0 else 0.0,
       )
+    world.add_geom(name="hvls_fan_drop_rod", type=mujoco.mjtGeom.mjGEOM_CYLINDER, pos=[0.0, 0.0, 11.9],
+                   size=[0.05, 1.3], rgba=[0.75, 0.78, 0.80, 1.0], contype=0, conaffinity=0, group=2, mass=0.0)
     fan_act = spec.add_actuator(
         name="hvls_fan_vel",
         target="hvls_fan_hinge",
         trntype=mujoco.mjtTrn.mjTRN_JOINT,
     )
     fan_act.set_to_velocity(kv=12.0)
-
-  # Multi-tier 5-level LED hydroponic grow racks set back along the wide North gallery (y=5.45m!)
-  for r_idx, rx in enumerate((-4.20, -1.40, 1.40, 4.20)):
-    _add_led_grow_rack(
-        world, f"grow_rack_n{r_idx}", x_center=rx, y_center=5.45, tiers=5, rng=rng
-    )
 
   # =========================================================================
   # STATION 1: PROPAGATION & QC CELL (2x LeRobot SO-101)
@@ -3679,7 +3108,9 @@ def build_farm_spec(
   wash_acts = _add_motorized_roller_conveyor(
       spec,
       "wash_belt",
-      x_start=2.74,
+      # starts just past the infeed bench edge (x = 2.76): a roller overlapping the bench top jams
+      # against it, spins backwards and stalls trays at the hand-off
+      x_start=2.766,
       x_end=3.64,
       y_center=TRANSFER_Y,
       top_z=BENCH_Z,
@@ -3724,7 +3155,7 @@ def build_farm_spec(
   )
   # Pre-staged spent tray #1 at wash_infeed so SO-101 Wash begins stripping immediately,
   # while G1 #2 delivers spent_tray_0 and collects the washed tray from wash exit!
-  _add_hollow_tray(
+  wash_tray = _add_hollow_tray(
       world,
       "wash_tray_active",
       pos=[2.48, TRANSFER_Y, BENCH_Z + 0.002],
@@ -3732,6 +3163,10 @@ def build_farm_spec(
       mass=0.30,
       rgba=(0.26, 0.30, 0.34, 1.0),
   )
+  # The empty tray weighs 300 g. With the stiff default contact (time constant below 2 x timestep)
+  # it chattered on the wash rollers and got almost no traction; match the rollers' softer contact.
+  for g in wash_tray.geoms:
+    g.solref = [0.015, 1.0]
   tray_bodies.append({"name": "wash_tray_active", "role": "wash_infeed"})
   for wi, (dx, dy) in enumerate(((-0.042, 0.0), (0.042, 0.0))):
     wn = f"wash_plug_{wi}"
@@ -4167,6 +3602,12 @@ def build_farm_spec(
   _attach_ur5e_with_robotiq(spec, "yam_qc_", [1.68, -2.08, 0.72], math.pi / 2.0)
   _attach_ur5e_with_robotiq(spec, "yam_pack_", [0.55, -2.08, 0.72], math.pi / 2.0)
   _attach_ur5e_with_robotiq(spec, "yam_pallet_", [-0.36, -2.08, 0.72], math.pi / 2.0)
+  # The UR5e bases are sunk 6 cm into the packing bench, so each shoulder collision capsule sat
+  # permanently inside the bench top. The solver answered that unresolvable overlap with an
+  # effectively infinite contact force whose friction could seize the shoulder-pan joint (the
+  # palletizer never swung to the clamshells). The mount is not a real contact: exclude it.
+  for _p in ("yam_qc_", "yam_pack_", "yam_pallet_"):
+    spec.add_exclude(bodyname1="world", bodyname2=f"{_p}shoulder_link")
   # 12a: Wash & Turnaround Bay (1x Franka Emika Panda)
   _attach_panda(spec, "so101_wash_", [2.48, 2.28, 0.64], -math.pi / 2.0)
   # 12b-12c: Autonomous Aisle Logistics (2x Unitree G1 Humanoids)
@@ -4207,11 +3648,9 @@ def build_farm_spec(
         fovy=fovy,
     )
 
-  # Overview & cinematic Living with the Land GRAND 33m biodome cameras
-  _add_cam_lookat("cam_overview", [-0.1, -9.8, 4.65], [-0.1, 1.2, 1.55], fovy=58.0)
-  _add_cam_lookat("cam_pavilion_hero", [-8.2, -8.2, 3.10], [1.2, 1.4, 2.05], fovy=58.0)
-  _add_cam_lookat("cam_water_canal", [7.6, -9.6, 1.35], [-2.5, -5.8, 0.55], fovy=52.0)
-  _add_cam_lookat("cam_dome_sky", [0.0, -8.4, 1.75], [0.0, 2.4, 6.20], fovy=68.0)
+  # Campus overview, per-zone and fleet cameras (see campus.campus_cameras)
+  for cam_name, _label, cam_pos, cam_tgt, cam_fovy in _campus.campus_cameras():
+    _add_cam_lookat(cam_name, cam_pos, cam_tgt, fovy=cam_fovy)
   _add_cam_lookat("cam_north_line", [-0.5, -1.6, 2.9], [-0.5, 1.75, 0.85], fovy=50.0)
   _add_cam_lookat("cam_south_line", [0.8, 1.4, 2.8], [0.8, -1.70, 0.85], fovy=50.0)
   _add_cam_lookat("cam_aisle", [-4.6, 0.0, 2.3], [1.2, 0.0, 0.85], fovy=52.0)
@@ -4219,6 +3658,10 @@ def build_farm_spec(
   # Station perception cameras (used by vision.py + live Studio panel!)
   _add_cam_lookat("cam_prop_qc", [-3.56, 1.68, 1.76], [-3.56, 1.70, BENCH_Z], fovy=58.0)
   _add_cam_lookat("cam_nft_overhead", [-1.30, 1.68, 1.98], [-1.30, 1.70, BENCH_Z], fovy=56.0)
+  # Fixed trellis camera for selective harvest: looks at the fruiting band from the belt side, so all
+  # four vines are in view. (The FR3 head camera sits 14 cm from the trellis and its own arms hide
+  # the two outer vines.)
+  _add_cam_lookat("cam_harvest_trellis", [2.86, -1.22, 1.24], [2.86, -1.82, 1.15], fovy=55.0)
   _add_cam_lookat("cam_grade_qc", [1.70, -1.52, 1.64], [1.70, BELT_Y, BENCH_Z], fovy=54.0)
   _add_cam_lookat("cam_grade_pack", [0.45, -1.72, 1.66], [0.45, -1.70, BENCH_Z], fovy=56.0)
   _add_cam_lookat("cam_grade_pallet", [-0.35, -1.76, 1.68], [-0.35, -1.78, BENCH_Z], fovy=56.0)
@@ -4252,17 +3695,14 @@ def build_farm_spec(
           "cam_nft_overhead",
           "fr3_care_cam_care_head",
           "fr3_harvest_cam_harvest_head",
+          "cam_harvest_trellis",
           "cam_grade_qc",
           "cam_grade_pack",
           "cam_grade_pallet",
           "cam_wash_overhead",
           "cam_cold_dock",
       ],
-      overview_cameras=[
-          "cam_overview",
-          "cam_pavilion_hero",
-          "cam_water_canal",
-          "cam_dome_sky",
+      overview_cameras=[c[0] for c in _campus.campus_cameras()] + [
           "cam_north_line",
           "cam_south_line",
           "cam_aisle",
@@ -4303,6 +3743,7 @@ def build_farm_spec(
           "prop_return_stand": [-3.80, 1.12, BENCH_Z],
       },
   )
+  _add_core_dressing(spec)  # visual-only furniture detail (assets/packs/core); no-op if the pack is absent
   _optimize_and_dedup_meshes(spec)
   from bake_static_batches import bake_static_visual_batches
   bake_static_visual_batches(spec)

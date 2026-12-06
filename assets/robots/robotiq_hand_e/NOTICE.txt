@@ -1,0 +1,4 @@
+Robotiq Hand-E meshes and kinematics converted from the Robotiq SimReady package
+(Robotiq-Official/simready-assets on Hugging Face, via NVIDIA SimReady Central).
+Licensed under Creative Commons Attribution 4.0 (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+Changes: meshes decimated in Blender and exported as OBJ; joints converted to MuJoCo.

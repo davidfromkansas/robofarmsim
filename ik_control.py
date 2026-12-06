@@ -94,6 +94,25 @@ class MultiRobotIKSolver:
     self._jacp = np.zeros((3, model.nv), dtype=np.float64)
     self._jacr = np.zeros((3, model.nv), dtype=np.float64)
 
+  def _jaw_slide_joint(self, arm: ArmHandle) -> tuple[int, int]:
+    """(body id, joint id) of a sliding gripper finger mounted on the arm's tool body, or (-1, -1).
+
+    Looked up from the kinematic tree (not by name), so it works whatever the arm handle is called.
+    """
+    cache = self.__dict__.setdefault("_jaw_cache", {})
+    if arm.name not in cache:
+      m = self.model
+      found = (-1, -1)
+      tool = int(m.site_bodyid[arm.site_id])
+      roots = {tool, int(m.body_parentid[tool])}
+      for b in range(m.nbody):
+        ja = int(m.body_jntadr[b])
+        if ja >= 0 and m.jnt_type[ja] == mujoco.mjtJoint.mjJNT_SLIDE and int(m.body_parentid[b]) in roots:
+          found = (b, ja)
+          break
+      cache[arm.name] = found
+    return cache[arm.name]
+
   def solve(
       self,
       arm: ArmHandle,
@@ -106,6 +125,7 @@ class MultiRobotIKSolver:
       ori_weight: float = 0.12,
       damping: float = 0.018,
       posture_weight: float = 0.0004,
+      finger_dir_world: np.ndarray | None = None,
   ) -> tuple[np.ndarray, float]:
     """Solves arm IK using live_data context without mutating live_data."""
     sd = self._scratch
@@ -124,13 +144,41 @@ class MultiRobotIKSolver:
       if nrm > 1e-6:
         a_des = a_des / nrm
 
+    # Optional second constraint: line the jaw-opening axis up with a world direction (sign-free),
+    # e.g. so both fingertips of a parallel gripper push squarely on a tray wall.
+    b_des = None
+    fingers = None
+    finger_body, finger_jnt = -1, -1
+    if finger_dir_world is not None and a_des is not None:
+      finger_body, finger_jnt = self._jaw_slide_joint(arm)
+      if finger_jnt >= 0:
+        fingers = (finger_body,)
+        b_des = np.asarray(finger_dir_world, dtype=np.float64)[:3]
+        b_des = b_des / max(float(np.linalg.norm(b_des)), 1e-9)
+
+    def _finger_axis() -> np.ndarray:
+      # Jaw-opening axis from a finger's slide joint, so it is defined even with the jaw closed.
+      v = sd.xmat[finger_body].reshape(3, 3) @ self.model.jnt_axis[finger_jnt]
+      v = v / max(float(np.linalg.norm(v)), 1e-9)
+      return v if float(np.dot(v, b_des)) >= 0.0 else -v
+
     n = len(arm.dof_idx)
     eye_n = np.eye(n, dtype=np.float64)
     best_q = q.copy()
     best_err = 1e9
+    best_cost = 1e9
+    best_jaw_ok = fingers is None
 
     # Try current seed first; if stuck in local minimum, retry from arm.q_home
-    for attempt_seed in (q, arm.q_home.copy()):
+    seeds = [q, arm.q_home.copy()]
+    if fingers is not None:
+      # A jaw-axis request can need a quarter turn of the wrist, which the damped steps may not find
+      # from the current pose: also start with the last joint turned either way.
+      for dq7 in (0.5 * np.pi, -0.5 * np.pi):
+        s7 = q.copy()
+        s7[-1] += dq7
+        seeds.append(s7)
+    for attempt_seed in seeds:
       qc = np.clip(attempt_seed, arm.q_min, arm.q_max)
       for _ in range(max_iters):
         sd.qpos[arm.qpos_idx] = qc
@@ -139,14 +187,22 @@ class MultiRobotIKSolver:
         p_cur = sd.site_xpos[arm.site_id]
         ep = p_des - p_cur
         pos_err = float(np.linalg.norm(ep))
-        if pos_err < best_err:
+        # Rank candidates by position first; among those within tolerance prefer the one that
+        # also meets the requested jaw axis (otherwise a square push silently becomes a point push).
+        jaw_miss = 0.0 if fingers is None else 1.0 - float(np.dot(_finger_axis(), b_des))
+        cost = max(pos_err, pos_tol * 2.5) + 0.05 * jaw_miss
+        if cost < best_cost:
+          best_cost = cost
           best_err = pos_err
           best_q = qc.copy()
+          best_jaw_ok = jaw_miss < 0.015
         if pos_err <= pos_tol:
           if a_des is None:
             return qc, pos_err
           a_cur = sd.site_xmat[arm.site_id].reshape(3, 3) @ arm.approach_axis_local
-          if float(np.dot(a_cur, a_des)) > 0.96:
+          if float(np.dot(a_cur, a_des)) > 0.96 and (
+              fingers is None or float(np.dot(_finger_axis(), b_des)) > 0.985
+          ):
             return qc, pos_err
 
         self._jacp[:] = 0.0
@@ -159,6 +215,8 @@ class MultiRobotIKSolver:
           Jr = self._jacr[:, arm.dof_idx]
           a_cur = sd.site_xmat[arm.site_id].reshape(3, 3) @ arm.approach_axis_local
           er = _rotation_error_axis(a_cur, a_des)
+          if fingers is not None:
+            er = er + _rotation_error_axis(_finger_axis(), b_des)
           J = np.vstack([Jp, ori_weight * Jr])
           err = np.concatenate([ep, ori_weight * er])
         else:
@@ -173,7 +231,7 @@ class MultiRobotIKSolver:
         if step_norm > 0.35:
           dq *= 0.35 / step_norm
         qc = np.clip(qc + dq, arm.q_min, arm.q_max)
-      if best_err <= pos_tol * 2.5:
+      if best_err <= pos_tol * 2.5 and best_jaw_ok:
         break
     return best_q, best_err
 
@@ -398,8 +456,8 @@ class G1HumanoidHandle:
             0.0,
         ),
         "reach_open": (
-            np.array([-0.50, 0.44, -0.06, 0.62, 0.0, 0.0, 0.0]),
-            np.array([-0.50, -0.44, 0.06, 0.62, 0.0, 0.0, 0.0]),
+            np.array([-0.50, 0.58, -0.06, 0.62, 0.0, 0.0, 0.0]),
+            np.array([-0.50, -0.58, 0.06, 0.62, 0.0, 0.0, 0.0]),
             0.06,
         ),
         "clamp_crate": (

@@ -1,0 +1,4 @@
+AgiBot G2 (g2_omnipicker) meshes and kinematics converted from the AgiBot SimReady package
+(agibot-assets/simready-assets on Hugging Face, via NVIDIA SimReady Central).
+Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
+Changes: meshes decimated in Blender and exported as OBJ; joints converted to MuJoCo.

@@ -3298,5 +3298,5857 @@
     ],
     "verts": 495,
     "faces": 803
+  },
+  "airSystem_compressor_a01": {
+    "asset_id": "airSystem_compressor_a01",
+    "parts": [
+      {
+        "obj": "airSystem_compressor_a01_p0.obj",
+        "rgb": "airSystem_compressor_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "airSystem_compressor_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0153,
+          0.0153,
+          0.0153,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "airSystem_compressor_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.7101,
+          0.8008,
+          0.769,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "airSystem_compressor_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.7358,
+          0.78,
+          0.8001,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "airSystem_compressor_a01_p4.obj",
+        "rgb": "airSystem_compressor_a01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "airSystem_compressor_a01_p5.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.2447,
+          0.2447,
+          0.2447,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.3452,
+      0.2162,
+      0.2735
+    ],
+    "verts": 3809,
+    "faces": 6744,
+    "source": "glb/airSystem_compressor_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "barrier_fence_metal_a02": {
+    "asset_id": "barrier_fence_metal_a02",
+    "parts": [
+      {
+        "obj": "barrier_fence_metal_a02_p0.obj",
+        "rgb": "barrier_fence_metal_a02_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      1.2291,
+      0.2293,
+      1.0719
+    ],
+    "verts": 1333,
+    "faces": 1575,
+    "source": "glb/barrier_fence_metal_a02.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "bottle_laboratory_c01": {
+    "asset_id": "bottle_laboratory_c01",
+    "parts": [
+      {
+        "obj": "bottle_laboratory_c01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.25
+      },
+      {
+        "obj": "bottle_laboratory_c01_p1.obj",
+        "rgb": "bottle_laboratory_c01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "bottle_laboratory_c01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.3419,
+          0.4397,
+          0.7454,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "bottle_laboratory_c01_p3.obj",
+        "rgb": "bottle_laboratory_c01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0287,
+      0.0288,
+      0.0502
+    ],
+    "verts": 1573,
+    "faces": 2606,
+    "source": "glb/bottle_laboratory_c01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "cleaning_squeegee_a01": {
+    "asset_id": "cleaning_squeegee_a01",
+    "parts": [
+      {
+        "obj": "cleaning_squeegee_a01_p0.obj",
+        "rgb": "cleaning_squeegee_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "cleaning_squeegee_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0522,
+          0.4836,
+          0.7017,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "cleaning_squeegee_a01_p2.obj",
+        "rgb": "cleaning_squeegee_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "cleaning_squeegee_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.4721,
+          0.4489,
+          0.1554,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "cleaning_squeegee_a01_p4.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0116,
+          0.0116,
+          0.0116,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2632,
+      0.4109,
+      0.0491
+    ],
+    "verts": 1197,
+    "faces": 2296,
+    "source": "glb/cleaning_squeegee_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "climate_shopFan_pedestal_a01": {
+    "asset_id": "climate_shopFan_pedestal_a01",
+    "parts": [
+      {
+        "obj": "climate_shopFan_pedestal_a01_p0.obj",
+        "rgb": "climate_shopFan_pedestal_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.4565,
+      0.4545,
+      1.3158
+    ],
+    "verts": 4887,
+    "faces": 4475,
+    "source": "glb/climate_shopFan_pedestal_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "computer_printer_barcode_a01": {
+    "asset_id": "computer_printer_barcode_a01",
+    "parts": [
+      {
+        "obj": "computer_printer_barcode_a01_p0.obj",
+        "rgb": "computer_printer_barcode_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "computer_printer_barcode_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "computer_printer_barcode_a01_p2.obj",
+        "rgb": "computer_printer_barcode_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "computer_printer_barcode_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "computer_printer_barcode_a01_p4.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "computer_printer_barcode_a01_p5.obj",
+        "rgb": "computer_printer_barcode_a01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2706,
+      0.4957,
+      0.3397
+    ],
+    "verts": 1758,
+    "faces": 1693,
+    "source": "glb/computer_printer_barcode_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "computer_scanner_barcode_a01": {
+    "asset_id": "computer_scanner_barcode_a01",
+    "parts": [
+      {
+        "obj": "computer_scanner_barcode_a01_p0.obj",
+        "rgb": "computer_scanner_barcode_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2834,
+      0.5367,
+      0.3024
+    ],
+    "verts": 2337,
+    "faces": 2478,
+    "source": "glb/computer_scanner_barcode_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "construction_wheelbarrow_metal_a01": {
+    "asset_id": "construction_wheelbarrow_metal_a01",
+    "parts": [
+      {
+        "obj": "construction_wheelbarrow_metal_a01_p0.obj",
+        "rgb": "construction_wheelbarrow_metal_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "construction_wheelbarrow_metal_a01_p1.obj",
+        "rgb": "construction_wheelbarrow_metal_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "construction_wheelbarrow_metal_a01_p2.obj",
+        "rgb": "construction_wheelbarrow_metal_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "construction_wheelbarrow_metal_a01_p3.obj",
+        "rgb": "construction_wheelbarrow_metal_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.6475,
+      1.7164,
+      0.7213
+    ],
+    "verts": 4716,
+    "faces": 6418,
+    "source": "glb/construction_wheelbarrow_metal_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "container_recycle_green_a03": {
+    "asset_id": "container_recycle_green_a03",
+    "parts": [
+      {
+        "obj": "container_recycle_green_a03_p0.obj",
+        "rgb": "container_recycle_green_a03_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "container_recycle_green_a03_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.4,
+      0.3,
+      0.5
+    ],
+    "verts": 1352,
+    "faces": 2792,
+    "source": "glb/container_recycle_green_a03.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "container_vial_glass_a01": {
+    "asset_id": "container_vial_glass_a01",
+    "parts": [
+      {
+        "obj": "container_vial_glass_a01_p0.obj",
+        "rgb": "container_vial_glass_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "container_vial_glass_a01_p1.obj",
+        "rgb": "container_vial_glass_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0325,
+      0.0325,
+      0.0829
+    ],
+    "verts": 644,
+    "faces": 1168,
+    "source": "glb/container_vial_glass_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "crate_gray_a14": {
+    "asset_id": "crate_gray_a14",
+    "parts": [
+      {
+        "obj": "crate_gray_a14_p0.obj",
+        "rgb": "crate_gray_a14_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.5961,
+      0.4129,
+      0.1512
+    ],
+    "verts": 2147,
+    "faces": 5248,
+    "source": "glb/crate_gray_a14.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "crate_green_a20": {
+    "asset_id": "crate_green_a20",
+    "parts": [
+      {
+        "obj": "crate_green_a20_p0.obj",
+        "rgb": "crate_green_a20_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.6117,
+      0.4054,
+      0.0904
+    ],
+    "verts": 2590,
+    "faces": 7394,
+    "source": "glb/crate_green_a20.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "crate_plywood_b01": {
+    "asset_id": "crate_plywood_b01",
+    "parts": [
+      {
+        "obj": "crate_plywood_b01_p0.obj",
+        "rgb": "crate_plywood_b01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "crate_plywood_b01_p1.obj",
+        "rgb": "crate_plywood_b01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "crate_plywood_b01_p2.obj",
+        "rgb": "crate_plywood_b01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      1.0006,
+      1.0071,
+      1.0154
+    ],
+    "verts": 1483,
+    "faces": 1614,
+    "source": "glb/crate_plywood_b01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "crate_red_a19": {
+    "asset_id": "crate_red_a19",
+    "parts": [
+      {
+        "obj": "crate_red_a19_p0.obj",
+        "rgb": "crate_red_a19_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.6013,
+      0.4016,
+      0.1236
+    ],
+    "verts": 2483,
+    "faces": 8670,
+    "source": "glb/crate_red_a19.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "crate_white_a20": {
+    "asset_id": "crate_white_a20",
+    "parts": [
+      {
+        "obj": "crate_white_a20_p0.obj",
+        "rgb": "crate_white_a20_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.6108,
+      0.4055,
+      0.0904
+    ],
+    "verts": 2586,
+    "faces": 7395,
+    "source": "glb/crate_white_a20.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "crate_yellow_a01": {
+    "asset_id": "crate_yellow_a01",
+    "parts": [
+      {
+        "obj": "crate_yellow_a01_p0.obj",
+        "rgb": "crate_yellow_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.6016,
+      0.4042,
+      0.2571
+    ],
+    "verts": 2574,
+    "faces": 6916,
+    "source": "glb/crate_yellow_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "detector_camera_a01": {
+    "asset_id": "detector_camera_a01",
+    "parts": [
+      {
+        "obj": "detector_camera_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0144,
+          0.0137,
+          0.0137,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "detector_camera_a01_p1.obj",
+        "rgb": "detector_camera_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "detector_camera_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.25
+      },
+      {
+        "obj": "detector_camera_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0409,
+          0.0409,
+          0.0409,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "detector_camera_a01_p4.obj",
+        "rgb": "detector_camera_a01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "detector_camera_a01_p5.obj",
+        "rgb": "detector_camera_a01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1568,
+      0.1571,
+      0.1208
+    ],
+    "verts": 2203,
+    "faces": 3172,
+    "source": "glb/detector_camera_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "digitalSystem_displayPanel_wall_a01": {
+    "asset_id": "digitalSystem_displayPanel_wall_a01",
+    "parts": [
+      {
+        "obj": "digitalSystem_displayPanel_wall_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0312,
+          0.0312,
+          0.0312,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "digitalSystem_displayPanel_wall_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.003,
+          0.003,
+          0.003,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "digitalSystem_displayPanel_wall_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8002,
+          0.4133,
+          0.1875,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "digitalSystem_displayPanel_wall_a01_p3.obj",
+        "rgb": "digitalSystem_displayPanel_wall_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "digitalSystem_displayPanel_wall_a01_p4.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0471,
+          0.0471,
+          0.0471,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "digitalSystem_displayPanel_wall_a01_p5.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.286,
+          0.286,
+          0.286,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1588,
+      3.159,
+      1.6298
+    ],
+    "verts": 3603,
+    "faces": 5088,
+    "source": "glb/digitalSystem_displayPanel_wall_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "drainage_a01": {
+    "asset_id": "drainage_a01",
+    "parts": [
+      {
+        "obj": "drainage_a01_p0.obj",
+        "rgb": "drainage_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "drainage_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.25
+      },
+      {
+        "obj": "drainage_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.203,
+          0.3007,
+          0.8011,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.3232,
+      0.1622,
+      0.0333
+    ],
+    "verts": 820,
+    "faces": 991,
+    "source": "glb/drainage_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "drum_plastic_natural_a03": {
+    "asset_id": "drum_plastic_natural_a03",
+    "parts": [
+      {
+        "obj": "drum_plastic_natural_a03_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "drum_plastic_natural_a03_p1.obj",
+        "rgb": "drum_plastic_natural_a03_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.3568,
+      0.3561,
+      0.66
+    ],
+    "verts": 1619,
+    "faces": 2981,
+    "source": "glb/drum_plastic_natural_a03.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "equipment_liftTable_scissorMobile_a01": {
+    "asset_id": "equipment_liftTable_scissorMobile_a01",
+    "parts": [
+      {
+        "obj": "equipment_liftTable_scissorMobile_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0338,
+          0.0338,
+          0.0338,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_liftTable_scissorMobile_a01_p1.obj",
+        "rgb": "equipment_liftTable_scissorMobile_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_liftTable_scissorMobile_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.439,
+          0.2991,
+          0.0225,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_liftTable_scissorMobile_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.5333,
+          0.5457,
+          0.5395,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_liftTable_scissorMobile_a01_p4.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0356,
+          0.0356,
+          0.0356,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_liftTable_scissorMobile_a01_p5.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.1272,
+          0.021,
+          0.0128,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_liftTable_scissorMobile_a01_p6.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0116,
+          0.0116,
+          0.0116,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_liftTable_scissorMobile_a01_p7.obj",
+        "rgb": "equipment_liftTable_scissorMobile_a01_p7_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      1.3047,
+      0.7389,
+      1.1332
+    ],
+    "verts": 9094,
+    "faces": 11630,
+    "source": "glb/equipment_liftTable_scissorMobile_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "equipment_robot_charger_a01": {
+    "asset_id": "equipment_robot_charger_a01",
+    "parts": [
+      {
+        "obj": "equipment_robot_charger_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0109,
+          0.0109,
+          0.0109,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.25
+      },
+      {
+        "obj": "equipment_robot_charger_a01_p1.obj",
+        "rgb": "equipment_robot_charger_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_charger_a01_p2.obj",
+        "rgb": "equipment_robot_charger_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_charger_a01_p3.obj",
+        "rgb": "equipment_robot_charger_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_charger_a01_p4.obj",
+        "rgb": "equipment_robot_charger_a01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_charger_a01_p5.obj",
+        "rgb": "equipment_robot_charger_a01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.297
+      }
+    ],
+    "size_xyz": [
+      1.8336,
+      5.9044,
+      1.7334
+    ],
+    "verts": 5390,
+    "faces": 9866,
+    "source": "glb/equipment_robot_charger_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "equipment_robot_trolley_a01": {
+    "asset_id": "equipment_robot_trolley_a01",
+    "parts": [
+      {
+        "obj": "equipment_robot_trolley_a01_p0.obj",
+        "rgb": "equipment_robot_trolley_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_a01_p1.obj",
+        "rgb": "equipment_robot_trolley_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_a01_p2.obj",
+        "rgb": "equipment_robot_trolley_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_a01_p3.obj",
+        "rgb": "equipment_robot_trolley_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_a01_p4.obj",
+        "rgb": "equipment_robot_trolley_a01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_a01_p5.obj",
+        "rgb": "equipment_robot_trolley_a01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      1.7012,
+      1.5486,
+      2.361
+    ],
+    "verts": 6054,
+    "faces": 6862,
+    "source": "glb/equipment_robot_trolley_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "equipment_robot_trolley_b01": {
+    "asset_id": "equipment_robot_trolley_b01",
+    "parts": [
+      {
+        "obj": "equipment_robot_trolley_b01_p0.obj",
+        "rgb": "equipment_robot_trolley_b01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_b01_p1.obj",
+        "rgb": "equipment_robot_trolley_b01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_b01_p2.obj",
+        "rgb": "equipment_robot_trolley_b01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_b01_p3.obj",
+        "rgb": "equipment_robot_trolley_b01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_b01_p4.obj",
+        "rgb": "equipment_robot_trolley_b01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_b01_p5.obj",
+        "rgb": "equipment_robot_trolley_b01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_b01_p6.obj",
+        "rgb": "equipment_robot_trolley_b01_p6_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_b01_p7.obj",
+        "rgb": "equipment_robot_trolley_b01_p7_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      1.5172,
+      1.5504,
+      1.8791
+    ],
+    "verts": 13975,
+    "faces": 14980,
+    "source": "glb/equipment_robot_trolley_b01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "equipment_robot_trolley_c01": {
+    "asset_id": "equipment_robot_trolley_c01",
+    "parts": [
+      {
+        "obj": "equipment_robot_trolley_c01_p0.obj",
+        "rgb": "equipment_robot_trolley_c01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_c01_p1.obj",
+        "rgb": "equipment_robot_trolley_c01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_c01_p2.obj",
+        "rgb": "equipment_robot_trolley_c01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_c01_p3.obj",
+        "rgb": "equipment_robot_trolley_c01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_c01_p4.obj",
+        "rgb": "equipment_robot_trolley_c01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "equipment_robot_trolley_c01_p5.obj",
+        "rgb": "equipment_robot_trolley_c01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      1.5801,
+      1.7908,
+      1.8821
+    ],
+    "verts": 6156,
+    "faces": 9380,
+    "source": "glb/equipment_robot_trolley_c01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "fixture_sink_basin_a01": {
+    "asset_id": "fixture_sink_basin_a01",
+    "parts": [
+      {
+        "obj": "fixture_sink_basin_a01_p0.obj",
+        "rgb": "fixture_sink_basin_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "fixture_sink_basin_a01_p1.obj",
+        "rgb": "fixture_sink_basin_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "fixture_sink_basin_a01_p2.obj",
+        "rgb": "fixture_sink_basin_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.4909,
+      0.7194,
+      0.2242
+    ],
+    "verts": 1839,
+    "faces": 3450,
+    "source": "glb/fixture_sink_basin_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_apple_grannySmith_a01": {
+    "asset_id": "food_produce_apple_grannySmith_a01",
+    "parts": [
+      {
+        "obj": "food_produce_apple_grannySmith_a01_p0.obj",
+        "rgb": "food_produce_apple_grannySmith_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0916,
+      0.0886,
+      0.097
+    ],
+    "verts": 350,
+    "faces": 336,
+    "source": "glb/food_produce_apple_grannySmith_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_apple_redDelicous_a01": {
+    "asset_id": "food_produce_apple_redDelicous_a01",
+    "parts": [
+      {
+        "obj": "food_produce_apple_redDelicous_a01_p0.obj",
+        "rgb": "food_produce_apple_redDelicous_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0779,
+      0.0806,
+      0.0956
+    ],
+    "verts": 404,
+    "faces": 574,
+    "source": "glb/food_produce_apple_redDelicous_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_bellPepper_b01": {
+    "asset_id": "food_produce_bellPepper_b01",
+    "parts": [
+      {
+        "obj": "food_produce_bellPepper_b01_p0.obj",
+        "rgb": "food_produce_bellPepper_b01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.084,
+      0.0854,
+      0.0807
+    ],
+    "verts": 342,
+    "faces": 574,
+    "source": "glb/food_produce_bellPepper_b01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_bellPepper_c01": {
+    "asset_id": "food_produce_bellPepper_c01",
+    "parts": [
+      {
+        "obj": "food_produce_bellPepper_c01_p0.obj",
+        "rgb": "food_produce_bellPepper_c01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0759,
+      0.0996,
+      0.0788
+    ],
+    "verts": 332,
+    "faces": 574,
+    "source": "glb/food_produce_bellPepper_c01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_bellPepper_d01": {
+    "asset_id": "food_produce_bellPepper_d01",
+    "parts": [
+      {
+        "obj": "food_produce_bellPepper_d01_p0.obj",
+        "rgb": "food_produce_bellPepper_d01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0731,
+      0.1108,
+      0.0764
+    ],
+    "verts": 376,
+    "faces": 574,
+    "source": "glb/food_produce_bellPepper_d01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_bitterMelon_a01": {
+    "asset_id": "food_produce_bitterMelon_a01",
+    "parts": [
+      {
+        "obj": "food_produce_bitterMelon_a01_p0.obj",
+        "rgb": "food_produce_bitterMelon_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1983,
+      0.0369,
+      0.0389
+    ],
+    "verts": 332,
+    "faces": 575,
+    "source": "glb/food_produce_bitterMelon_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_bocChoy_a02": {
+    "asset_id": "food_produce_bocChoy_a02",
+    "parts": [
+      {
+        "obj": "food_produce_bocChoy_a02_p0.obj",
+        "rgb": "food_produce_bocChoy_a02_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "food_produce_bocChoy_a02_p1.obj",
+        "rgb": "food_produce_bocChoy_a02_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "food_produce_bocChoy_a02_p2.obj",
+        "rgb": "food_produce_bocChoy_a02_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.306,
+      0.1723,
+      0.0823
+    ],
+    "verts": 584,
+    "faces": 399,
+    "source": "glb/food_produce_bocChoy_a02.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_bocChoy_a03": {
+    "asset_id": "food_produce_bocChoy_a03",
+    "parts": [
+      {
+        "obj": "food_produce_bocChoy_a03_p0.obj",
+        "rgb": "food_produce_bocChoy_a03_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "food_produce_bocChoy_a03_p1.obj",
+        "rgb": "food_produce_bocChoy_a03_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "food_produce_bocChoy_a03_p2.obj",
+        "rgb": "food_produce_bocChoy_a03_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.3324,
+      0.1679,
+      0.0653
+    ],
+    "verts": 1111,
+    "faces": 726,
+    "source": "glb/food_produce_bocChoy_a03.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_carrot_f01": {
+    "asset_id": "food_produce_carrot_f01",
+    "parts": [
+      {
+        "obj": "food_produce_carrot_f01_p0.obj",
+        "rgb": "food_produce_carrot_f01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0609,
+      0.2692,
+      0.0601
+    ],
+    "verts": 436,
+    "faces": 574,
+    "source": "glb/food_produce_carrot_f01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_cornCob_a01": {
+    "asset_id": "food_produce_cornCob_a01",
+    "parts": [
+      {
+        "obj": "food_produce_cornCob_a01_p0.obj",
+        "rgb": "food_produce_cornCob_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2017,
+      0.0463,
+      0.0456
+    ],
+    "verts": 356,
+    "faces": 576,
+    "source": "glb/food_produce_cornCob_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_cucumber_b01": {
+    "asset_id": "food_produce_cucumber_b01",
+    "parts": [
+      {
+        "obj": "food_produce_cucumber_b01_p0.obj",
+        "rgb": "food_produce_cucumber_b01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0529,
+      0.17,
+      0.0453
+    ],
+    "verts": 336,
+    "faces": 384,
+    "source": "glb/food_produce_cucumber_b01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_eggplant_b01": {
+    "asset_id": "food_produce_eggplant_b01",
+    "parts": [
+      {
+        "obj": "food_produce_eggplant_b01_p0.obj",
+        "rgb": "food_produce_eggplant_b01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0986,
+      0.2684,
+      0.0882
+    ],
+    "verts": 345,
+    "faces": 539,
+    "source": "glb/food_produce_eggplant_b01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_freshCarrot_a01": {
+    "asset_id": "food_produce_freshCarrot_a01",
+    "parts": [
+      {
+        "obj": "food_produce_freshCarrot_a01_p0.obj",
+        "rgb": "food_produce_freshCarrot_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.75
+      }
+    ],
+    "size_xyz": [
+      0.0342,
+      0.1947,
+      0.0347
+    ],
+    "verts": 396,
+    "faces": 574,
+    "source": "glb/food_produce_freshCarrot_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_garlic_bulb_a01": {
+    "asset_id": "food_produce_garlic_bulb_a01",
+    "parts": [
+      {
+        "obj": "food_produce_garlic_bulb_a01_p0.obj",
+        "rgb": "food_produce_garlic_bulb_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0507,
+      0.0522,
+      0.0506
+    ],
+    "verts": 336,
+    "faces": 346,
+    "source": "glb/food_produce_garlic_bulb_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_kiwi_a01": {
+    "asset_id": "food_produce_kiwi_a01",
+    "parts": [
+      {
+        "obj": "food_produce_kiwi_a01_p0.obj",
+        "rgb": "food_produce_kiwi_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0348,
+      0.0554,
+      0.0554
+    ],
+    "verts": 182,
+    "faces": 238,
+    "source": "glb/food_produce_kiwi_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_lime_a01": {
+    "asset_id": "food_produce_lime_a01",
+    "parts": [
+      {
+        "obj": "food_produce_lime_a01_p0.obj",
+        "rgb": "food_produce_lime_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0638,
+      0.0751,
+      0.0612
+    ],
+    "verts": 323,
+    "faces": 575,
+    "source": "glb/food_produce_lime_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_mango_a01": {
+    "asset_id": "food_produce_mango_a01",
+    "parts": [
+      {
+        "obj": "food_produce_mango_a01_p0.obj",
+        "rgb": "food_produce_mango_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1124,
+      0.151,
+      0.099
+    ],
+    "verts": 335,
+    "faces": 574,
+    "source": "glb/food_produce_mango_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_mushroom_c01": {
+    "asset_id": "food_produce_mushroom_c01",
+    "parts": [
+      {
+        "obj": "food_produce_mushroom_c01_p0.obj",
+        "rgb": "food_produce_mushroom_c01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.036,
+      0.0678,
+      0.0349
+    ],
+    "verts": 674,
+    "faces": 616,
+    "source": "glb/food_produce_mushroom_c01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_mushroom_d01": {
+    "asset_id": "food_produce_mushroom_d01",
+    "parts": [
+      {
+        "obj": "food_produce_mushroom_d01_p0.obj",
+        "rgb": "food_produce_mushroom_d01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0621,
+      0.053,
+      0.0463
+    ],
+    "verts": 343,
+    "faces": 338,
+    "source": "glb/food_produce_mushroom_d01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_onion_a01": {
+    "asset_id": "food_produce_onion_a01",
+    "parts": [
+      {
+        "obj": "food_produce_onion_a01_p0.obj",
+        "rgb": "food_produce_onion_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0706,
+      0.0992,
+      0.07
+    ],
+    "verts": 320,
+    "faces": 574,
+    "source": "glb/food_produce_onion_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_peach_a01": {
+    "asset_id": "food_produce_peach_a01",
+    "parts": [
+      {
+        "obj": "food_produce_peach_a01_p0.obj",
+        "rgb": "food_produce_peach_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0824,
+      0.0855,
+      0.0754
+    ],
+    "verts": 328,
+    "faces": 378,
+    "source": "glb/food_produce_peach_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_pear_a01": {
+    "asset_id": "food_produce_pear_a01",
+    "parts": [
+      {
+        "obj": "food_produce_pear_a01_p0.obj",
+        "rgb": "food_produce_pear_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0608,
+      0.1335,
+      0.0622
+    ],
+    "verts": 339,
+    "faces": 574,
+    "source": "glb/food_produce_pear_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_potato_a01": {
+    "asset_id": "food_produce_potato_a01",
+    "parts": [
+      {
+        "obj": "food_produce_potato_a01_p0.obj",
+        "rgb": "food_produce_potato_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0733,
+      0.0887,
+      0.0713
+    ],
+    "verts": 446,
+    "faces": 574,
+    "source": "glb/food_produce_potato_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_squash_a01": {
+    "asset_id": "food_produce_squash_a01",
+    "parts": [
+      {
+        "obj": "food_produce_squash_a01_p0.obj",
+        "rgb": "food_produce_squash_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0935,
+      0.0954,
+      0.0903
+    ],
+    "verts": 423,
+    "faces": 574,
+    "source": "glb/food_produce_squash_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_sweetPotato_a01": {
+    "asset_id": "food_produce_sweetPotato_a01",
+    "parts": [
+      {
+        "obj": "food_produce_sweetPotato_a01_p0.obj",
+        "rgb": "food_produce_sweetPotato_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0845,
+      0.2029,
+      0.0908
+    ],
+    "verts": 332,
+    "faces": 574,
+    "source": "glb/food_produce_sweetPotato_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_tangerine_a01": {
+    "asset_id": "food_produce_tangerine_a01",
+    "parts": [
+      {
+        "obj": "food_produce_tangerine_a01_p0.obj",
+        "rgb": "food_produce_tangerine_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0649,
+      0.0635,
+      0.0523
+    ],
+    "verts": 430,
+    "faces": 574,
+    "source": "glb/food_produce_tangerine_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_tomato_b01": {
+    "asset_id": "food_produce_tomato_b01",
+    "parts": [
+      {
+        "obj": "food_produce_tomato_b01_p0.obj",
+        "rgb": "food_produce_tomato_b01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0639,
+      0.0643,
+      0.0571
+    ],
+    "verts": 446,
+    "faces": 572,
+    "source": "glb/food_produce_tomato_b01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "food_produce_tomato_e01": {
+    "asset_id": "food_produce_tomato_e01",
+    "parts": [
+      {
+        "obj": "food_produce_tomato_e01_p0.obj",
+        "rgb": "food_produce_tomato_e01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0566,
+      0.0628,
+      0.0583
+    ],
+    "verts": 337,
+    "faces": 378,
+    "source": "glb/food_produce_tomato_e01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "furniture_workbench_modular_a01": {
+    "asset_id": "furniture_workbench_modular_a01",
+    "parts": [
+      {
+        "obj": "furniture_workbench_modular_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "furniture_workbench_modular_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "furniture_workbench_modular_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "furniture_workbench_modular_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.7135,
+      1.4456,
+      2.0498
+    ],
+    "verts": 3423,
+    "faces": 4805,
+    "source": "glb/furniture_workbench_modular_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "hvac_vent_system_center_a01": {
+    "asset_id": "hvac_vent_system_center_a01",
+    "parts": [
+      {
+        "obj": "hvac_vent_system_center_a01_p0.obj",
+        "rgb": "hvac_vent_system_center_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "hvac_vent_system_center_a01_p1.obj",
+        "rgb": "hvac_vent_system_center_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      2.0602,
+      2.0001,
+      0.6107
+    ],
+    "verts": 2067,
+    "faces": 1639,
+    "source": "glb/hvac_vent_system_center_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "hvac_vent_system_straight_a01": {
+    "asset_id": "hvac_vent_system_straight_a01",
+    "parts": [
+      {
+        "obj": "hvac_vent_system_straight_a01_p0.obj",
+        "rgb": "hvac_vent_system_straight_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "hvac_vent_system_straight_a01_p1.obj",
+        "rgb": "hvac_vent_system_straight_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.9996,
+      1.0996,
+      0.6096
+    ],
+    "verts": 2085,
+    "faces": 2114,
+    "source": "glb/hvac_vent_system_straight_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "ibcTank_heater_a01": {
+    "asset_id": "ibcTank_heater_a01",
+    "parts": [
+      {
+        "obj": "ibcTank_heater_a01_p0.obj",
+        "rgb": "ibcTank_heater_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "ibcTank_heater_a01_p1.obj",
+        "rgb": "ibcTank_heater_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "ibcTank_heater_a01_p2.obj",
+        "rgb": "ibcTank_heater_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "ibcTank_heater_a01_p3.obj",
+        "rgb": "ibcTank_heater_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "ibcTank_heater_a01_p4.obj",
+        "rgb": "ibcTank_heater_a01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "ibcTank_heater_a01_p5.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "ibcTank_heater_a01_p6.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "ibcTank_heater_a01_p7.obj",
+        "rgb": "ibcTank_heater_a01_p7_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      1.3688,
+      1.0918,
+      1.223
+    ],
+    "verts": 8029,
+    "faces": 15868,
+    "source": "glb/ibcTank_heater_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "lamp_uvc_a01": {
+    "asset_id": "lamp_uvc_a01",
+    "parts": [
+      {
+        "obj": "lamp_uvc_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0409,
+          0.0409,
+          0.0409,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lamp_uvc_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0114,
+          0.0114,
+          0.0114,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lamp_uvc_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.111,
+          0.2631,
+          0.3603,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.25
+      },
+      {
+        "obj": "lamp_uvc_a01_p3.obj",
+        "rgb": "lamp_uvc_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lamp_uvc_a01_p4.obj",
+        "rgb": "lamp_uvc_a01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lamp_uvc_a01_p5.obj",
+        "rgb": "lamp_uvc_a01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1597,
+      0.1597,
+      0.4401
+    ],
+    "verts": 2442,
+    "faces": 4004,
+    "source": "glb/lamp_uvc_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "lamp_uvc_robot_a01": {
+    "asset_id": "lamp_uvc_robot_a01",
+    "parts": [
+      {
+        "obj": "lamp_uvc_robot_a01_p0.obj",
+        "rgb": "lamp_uvc_robot_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lamp_uvc_robot_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0077,
+          0.0077,
+          0.0077,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lamp_uvc_robot_a01_p2.obj",
+        "rgb": "lamp_uvc_robot_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lamp_uvc_robot_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0454,
+          0.0454,
+          0.0454,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lamp_uvc_robot_a01_p4.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0409,
+          0.0409,
+          0.0409,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lamp_uvc_robot_a01_p5.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.25
+      },
+      {
+        "obj": "lamp_uvc_robot_a01_p6.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0116,
+          0.0116,
+          0.0116,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lamp_uvc_robot_a01_p7.obj",
+        "rgb": "lamp_uvc_robot_a01_p7_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.5751,
+      0.626,
+      1.8123
+    ],
+    "verts": 7521,
+    "faces": 8980,
+    "source": "glb/lamp_uvc_robot_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "lighting_overheadLed_lightPanel_a01": {
+    "asset_id": "lighting_overheadLed_lightPanel_a01",
+    "parts": [
+      {
+        "obj": "lighting_overheadLed_lightPanel_a01_p0.obj",
+        "rgb": "lighting_overheadLed_lightPanel_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lighting_overheadLed_lightPanel_a01_p1.obj",
+        "rgb": "lighting_overheadLed_lightPanel_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lighting_overheadLed_lightPanel_a01_p2.obj",
+        "rgb": "lighting_overheadLed_lightPanel_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lighting_overheadLed_lightPanel_a01_p3.obj",
+        "rgb": "lighting_overheadLed_lightPanel_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lighting_overheadLed_lightPanel_a01_p4.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      6.0,
+      3.6003,
+      1.4554
+    ],
+    "verts": 1008,
+    "faces": 1310,
+    "source": "glb/lighting_overheadLed_lightPanel_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "lighting_overheadLed_rectangularFrame_a01": {
+    "asset_id": "lighting_overheadLed_rectangularFrame_a01",
+    "parts": [
+      {
+        "obj": "lighting_overheadLed_rectangularFrame_a01_p0.obj",
+        "rgb": "lighting_overheadLed_rectangularFrame_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lighting_overheadLed_rectangularFrame_a01_p1.obj",
+        "rgb": "lighting_overheadLed_rectangularFrame_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lighting_overheadLed_rectangularFrame_a01_p2.obj",
+        "rgb": "lighting_overheadLed_rectangularFrame_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lighting_overheadLed_rectangularFrame_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      2.4007,
+      4.8008,
+      1.0585
+    ],
+    "verts": 873,
+    "faces": 935,
+    "source": "glb/lighting_overheadLed_rectangularFrame_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "lighting_taskLight_linearStripBench_a01": {
+    "asset_id": "lighting_taskLight_linearStripBench_a01",
+    "parts": [
+      {
+        "obj": "lighting_taskLight_linearStripBench_a01_p0.obj",
+        "rgb": "lighting_taskLight_linearStripBench_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lighting_taskLight_linearStripBench_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.25
+      }
+    ],
+    "size_xyz": [
+      0.0559,
+      0.75,
+      0.0147
+    ],
+    "verts": 1112,
+    "faces": 1602,
+    "source": "glb/lighting_taskLight_linearStripBench_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "lighting_taskLight_suspendedLinearBench_a01": {
+    "asset_id": "lighting_taskLight_suspendedLinearBench_a01",
+    "parts": [
+      {
+        "obj": "lighting_taskLight_suspendedLinearBench_a01_p0.obj",
+        "rgb": "lighting_taskLight_suspendedLinearBench_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lighting_taskLight_suspendedLinearBench_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0178,
+          0.0178,
+          0.0178,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "lighting_taskLight_suspendedLinearBench_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0601,
+      1.2,
+      1.0151
+    ],
+    "verts": 1118,
+    "faces": 1592,
+    "source": "glb/lighting_taskLight_suspendedLinearBench_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "misc_basket_plastic_a01": {
+    "asset_id": "misc_basket_plastic_a01",
+    "parts": [
+      {
+        "obj": "misc_basket_plastic_a01_p0.obj",
+        "rgb": "misc_basket_plastic_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1999,
+      0.2699,
+      0.1144
+    ],
+    "verts": 520,
+    "faces": 2176,
+    "source": "glb/misc_basket_plastic_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "pail_plastic_green_a02": {
+    "asset_id": "pail_plastic_green_a02",
+    "parts": [
+      {
+        "obj": "pail_plastic_green_a02_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "pail_plastic_green_a02_p1.obj",
+        "rgb": "pail_plastic_green_a02_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1959,
+      0.1844,
+      0.2
+    ],
+    "verts": 691,
+    "faces": 1404,
+    "source": "glb/pail_plastic_green_a02.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "palletJack_lowProfile_a01": {
+    "asset_id": "palletJack_lowProfile_a01",
+    "parts": [
+      {
+        "obj": "palletJack_lowProfile_a01_p0.obj",
+        "rgb": "palletJack_lowProfile_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "palletJack_lowProfile_a01_p1.obj",
+        "rgb": "palletJack_lowProfile_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.6544,
+      1.6295,
+      1.2752
+    ],
+    "verts": 2325,
+    "faces": 3688,
+    "source": "glb/palletJack_lowProfile_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "pallet_block_a01": {
+    "asset_id": "pallet_block_a01",
+    "parts": [
+      {
+        "obj": "pallet_block_a01_p0.obj",
+        "rgb": "pallet_block_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "pallet_block_a01_p1.obj",
+        "rgb": "pallet_block_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.9999,
+      1.1998,
+      0.1203
+    ],
+    "verts": 2037,
+    "faces": 1687,
+    "source": "glb/pallet_block_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "pallet_hygiene_a03": {
+    "asset_id": "pallet_hygiene_a03",
+    "parts": [
+      {
+        "obj": "pallet_hygiene_a03_p0.obj",
+        "rgb": "pallet_hygiene_a03_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      1.0148,
+      1.2055,
+      0.1707
+    ],
+    "verts": 5036,
+    "faces": 3560,
+    "source": "glb/pallet_hygiene_a03.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "pallet_rackable_blue_a01": {
+    "asset_id": "pallet_rackable_blue_a01",
+    "parts": [
+      {
+        "obj": "pallet_rackable_blue_a01_p0.obj",
+        "rgb": "pallet_rackable_blue_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      1.2155,
+      1.022,
+      0.1521
+    ],
+    "verts": 2198,
+    "faces": 7386,
+    "source": "glb/pallet_rackable_blue_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "pipe_plastic_black_b06": {
+    "asset_id": "pipe_plastic_black_b06",
+    "parts": [
+      {
+        "obj": "pipe_plastic_black_b06_p0.obj",
+        "rgb": "pipe_plastic_black_b06_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "pipe_plastic_black_b06_p1.obj",
+        "rgb": "pipe_plastic_black_b06_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "pipe_plastic_black_b06_p2.obj",
+        "rgb": "pipe_plastic_black_b06_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.984,
+      7.0228,
+      0.5076
+    ],
+    "verts": 2143,
+    "faces": 3319,
+    "source": "glb/pipe_plastic_black_b06.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "rack_f10": {
+    "asset_id": "rack_f10",
+    "parts": [
+      {
+        "obj": "rack_f10_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "rack_f10_p1.obj",
+        "rgb": "rack_f10_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "rack_f10_p2.obj",
+        "rgb": "rack_f10_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      2.1142,
+      0.8972,
+      1.95
+    ],
+    "verts": 4863,
+    "faces": 8642,
+    "source": "glb/rack_f10.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "rail_guard_a09": {
+    "asset_id": "rail_guard_a09",
+    "parts": [
+      {
+        "obj": "rail_guard_a09_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "rail_guard_a09_p1.obj",
+        "rgb": "rail_guard_a09_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      2.7826,
+      0.2507,
+      1.0085
+    ],
+    "verts": 2042,
+    "faces": 1934,
+    "source": "glb/rail_guard_a09.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "refrigerator_b01": {
+    "asset_id": "refrigerator_b01",
+    "parts": [
+      {
+        "obj": "refrigerator_b01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.7835,
+          0.7835,
+          0.7835,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "refrigerator_b01_p1.obj",
+        "rgb": "refrigerator_b01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.286
+      },
+      {
+        "obj": "refrigerator_b01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.25
+      },
+      {
+        "obj": "refrigerator_b01_p3.obj",
+        "rgb": "refrigerator_b01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "refrigerator_b01_p4.obj",
+        "rgb": "refrigerator_b01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "refrigerator_b01_p5.obj",
+        "rgb": "refrigerator_b01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "refrigerator_b01_p6.obj",
+        "rgb": "refrigerator_b01_p6_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "refrigerator_b01_p7.obj",
+        "rgb": "refrigerator_b01_p7_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.942,
+      1.2279,
+      2.0094
+    ],
+    "verts": 17357,
+    "faces": 34376,
+    "source": "glb/refrigerator_b01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "robotics_small_bot_a01": {
+    "asset_id": "robotics_small_bot_a01",
+    "parts": [
+      {
+        "obj": "robotics_small_bot_a01_p0.obj",
+        "rgb": "robotics_small_bot_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "robotics_small_bot_a01_p1.obj",
+        "rgb": "robotics_small_bot_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "robotics_small_bot_a01_p2.obj",
+        "rgb": "robotics_small_bot_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "robotics_small_bot_a01_p3.obj",
+        "rgb": "robotics_small_bot_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "robotics_small_bot_a01_p4.obj",
+        "rgb": "robotics_small_bot_a01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "robotics_small_bot_a01_p5.obj",
+        "rgb": "robotics_small_bot_a01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "robotics_small_bot_a01_p6.obj",
+        "rgb": "robotics_small_bot_a01_p6_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "robotics_small_bot_a01_p7.obj",
+        "rgb": "robotics_small_bot_a01_p7_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.7491,
+      0.686,
+      0.1947
+    ],
+    "verts": 7956,
+    "faces": 10499,
+    "source": "glb/robotics_small_bot_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "safetyBoard_hseInformation_a01": {
+    "asset_id": "safetyBoard_hseInformation_a01",
+    "parts": [
+      {
+        "obj": "safetyBoard_hseInformation_a01_p0.obj",
+        "rgb": "safetyBoard_hseInformation_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "safetyBoard_hseInformation_a01_p1.obj",
+        "rgb": "safetyBoard_hseInformation_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "safetyBoard_hseInformation_a01_p2.obj",
+        "rgb": "safetyBoard_hseInformation_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "safetyBoard_hseInformation_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.25
+      }
+    ],
+    "size_xyz": [
+      0.0113,
+      2.0562,
+      1.3493
+    ],
+    "verts": 896,
+    "faces": 1174,
+    "source": "glb/safetyBoard_hseInformation_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "shelve_steel_heavyDuty_a06": {
+    "asset_id": "shelve_steel_heavyDuty_a06",
+    "parts": [
+      {
+        "obj": "shelve_steel_heavyDuty_a06_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "shelve_steel_heavyDuty_a06_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.918,
+      0.6156,
+      2.4418
+    ],
+    "verts": 1121,
+    "faces": 4102,
+    "source": "glb/shelve_steel_heavyDuty_a06.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "sign_floor_movable_a01": {
+    "asset_id": "sign_floor_movable_a01",
+    "parts": [
+      {
+        "obj": "sign_floor_movable_a01_p0.obj",
+        "rgb": "sign_floor_movable_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "sign_floor_movable_a01_p1.obj",
+        "rgb": "sign_floor_movable_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "sign_floor_movable_a01_p2.obj",
+        "rgb": "sign_floor_movable_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "sign_floor_movable_a01_p3.obj",
+        "rgb": "sign_floor_movable_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "sign_floor_movable_a01_p4.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "sign_floor_movable_a01_p5.obj",
+        "rgb": "sign_floor_movable_a01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.3867,
+      0.4125,
+      1.2958
+    ],
+    "verts": 5292,
+    "faces": 6939,
+    "source": "glb/sign_floor_movable_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "sign_warning_a04": {
+    "asset_id": "sign_warning_a04",
+    "parts": [
+      {
+        "obj": "sign_warning_a04_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "sign_warning_a04_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2758,
+      0.4014,
+      0.9575
+    ],
+    "verts": 993,
+    "faces": 800,
+    "source": "glb/sign_warning_a04.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "sign_wetFloor_a01": {
+    "asset_id": "sign_wetFloor_a01",
+    "parts": [
+      {
+        "obj": "sign_wetFloor_a01_p0.obj",
+        "rgb": "sign_wetFloor_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "sign_wetFloor_a01_p1.obj",
+        "rgb": "sign_wetFloor_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2746,
+      0.234,
+      0.6377
+    ],
+    "verts": 981,
+    "faces": 912,
+    "source": "glb/sign_wetFloor_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "storage_basket_fruitHanger_a01": {
+    "asset_id": "storage_basket_fruitHanger_a01",
+    "parts": [
+      {
+        "obj": "storage_basket_fruitHanger_a01_p0.obj",
+        "rgb": "storage_basket_fruitHanger_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "storage_basket_fruitHanger_a01_p1.obj",
+        "rgb": "storage_basket_fruitHanger_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.3088,
+      0.2877,
+      0.4096
+    ],
+    "verts": 521,
+    "faces": 1284,
+    "source": "glb/storage_basket_fruitHanger_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "storage_basket_plastic_a01": {
+    "asset_id": "storage_basket_plastic_a01",
+    "parts": [
+      {
+        "obj": "storage_basket_plastic_a01_p0.obj",
+        "rgb": "storage_basket_plastic_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2537,
+      0.3333,
+      0.1297
+    ],
+    "verts": 518,
+    "faces": 2268,
+    "source": "glb/storage_basket_plastic_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "storage_box_a01": {
+    "asset_id": "storage_box_a01",
+    "parts": [
+      {
+        "obj": "storage_box_a01_p0.obj",
+        "rgb": "storage_box_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "storage_box_a01_p1.obj",
+        "rgb": "storage_box_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "storage_box_a01_p2.obj",
+        "rgb": "storage_box_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "storage_box_a01_p3.obj",
+        "rgb": "storage_box_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "storage_box_a01_p4.obj",
+        "rgb": "storage_box_a01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.7547,
+      1.0453,
+      0.5298
+    ],
+    "verts": 3094,
+    "faces": 3829,
+    "source": "glb/storage_box_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "storage_shelf_basic_a01": {
+    "asset_id": "storage_shelf_basic_a01",
+    "parts": [
+      {
+        "obj": "storage_shelf_basic_a01_p0.obj",
+        "rgb": "storage_shelf_basic_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      1.2672,
+      2.4976,
+      2.4256
+    ],
+    "verts": 1085,
+    "faces": 3842,
+    "source": "glb/storage_shelf_basic_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "table_packing_heavyduty_c02": {
+    "asset_id": "table_packing_heavyduty_c02",
+    "parts": [
+      {
+        "obj": "table_packing_heavyduty_c02_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "table_packing_heavyduty_c02_p1.obj",
+        "rgb": "table_packing_heavyduty_c02_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "table_packing_heavyduty_c02_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "table_packing_heavyduty_c02_p3.obj",
+        "rgb": "table_packing_heavyduty_c02_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      2.4701,
+      0.7612,
+      0.993
+    ],
+    "verts": 2191,
+    "faces": 3534,
+    "source": "glb/table_packing_heavyduty_c02.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "trolley_cleaning_a01": {
+    "asset_id": "trolley_cleaning_a01",
+    "parts": [
+      {
+        "obj": "trolley_cleaning_a01_p0.obj",
+        "rgb": "trolley_cleaning_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "trolley_cleaning_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "trolley_cleaning_a01_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "trolley_cleaning_a01_p3.obj",
+        "rgb": "trolley_cleaning_a01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "trolley_cleaning_a01_p4.obj",
+        "rgb": "trolley_cleaning_a01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "trolley_cleaning_a01_p5.obj",
+        "rgb": "trolley_cleaning_a01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "trolley_cleaning_a01_p6.obj",
+        "rgb": "trolley_cleaning_a01_p6_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "trolley_cleaning_a01_p7.obj",
+        "rgb": "trolley_cleaning_a01_p7_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.6643,
+      0.6955,
+      1.1339
+    ],
+    "verts": 7717,
+    "faces": 10786,
+    "source": "glb/trolley_cleaning_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "vehicle_forklift_red_b01": {
+    "asset_id": "vehicle_forklift_red_b01",
+    "parts": [
+      {
+        "obj": "vehicle_forklift_red_b01_p0.obj",
+        "rgb": "vehicle_forklift_red_b01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "vehicle_forklift_red_b01_p1.obj",
+        "rgb": "vehicle_forklift_red_b01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "vehicle_forklift_red_b01_p2.obj",
+        "rgb": "vehicle_forklift_red_b01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "vehicle_forklift_red_b01_p3.obj",
+        "rgb": "vehicle_forklift_red_b01_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "vehicle_forklift_red_b01_p4.obj",
+        "rgb": "vehicle_forklift_red_b01_p4_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "vehicle_forklift_red_b01_p5.obj",
+        "rgb": "vehicle_forklift_red_b01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "vehicle_forklift_red_b01_p6.obj",
+        "rgb": "vehicle_forklift_red_b01_p6_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "vehicle_forklift_red_b01_p7.obj",
+        "rgb": "vehicle_forklift_red_b01_p7_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      1.1286,
+      3.0318,
+      2.933
+    ],
+    "verts": 25527,
+    "faces": 29067,
+    "source": "glb/vehicle_forklift_red_b01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "wasteManagement_trashBin_wheeled_a01": {
+    "asset_id": "wasteManagement_trashBin_wheeled_a01",
+    "parts": [
+      {
+        "obj": "wasteManagement_trashBin_wheeled_a01_p0.obj",
+        "rgb": "wasteManagement_trashBin_wheeled_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "wasteManagement_trashBin_wheeled_a01_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0409,
+          0.0409,
+          0.0409,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "wasteManagement_trashBin_wheeled_a01_p2.obj",
+        "rgb": "wasteManagement_trashBin_wheeled_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.6635,
+      0.7591,
+      1.2074
+    ],
+    "verts": 2484,
+    "faces": 4795,
+    "source": "glb/wasteManagement_trashBin_wheeled_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "waste_recycling_container_a01": {
+    "asset_id": "waste_recycling_container_a01",
+    "parts": [
+      {
+        "obj": "waste_recycling_container_a01_p0.obj",
+        "rgb": "waste_recycling_container_a01_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "waste_recycling_container_a01_p1.obj",
+        "rgb": "waste_recycling_container_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "waste_recycling_container_a01_p2.obj",
+        "rgb": "waste_recycling_container_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.4943,
+      0.5276,
+      0.8269
+    ],
+    "verts": 1926,
+    "faces": 3064,
+    "source": "glb/waste_recycling_container_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "water_cooler_a01": {
+    "asset_id": "water_cooler_a01",
+    "parts": [
+      {
+        "obj": "water_cooler_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "water_cooler_a01_p1.obj",
+        "rgb": "water_cooler_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "water_cooler_a01_p2.obj",
+        "rgb": "water_cooler_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "water_cooler_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "water_cooler_a01_p4.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "water_cooler_a01_p5.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "water_cooler_a01_p6.obj",
+        "rgb": "water_cooler_a01_p6_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "water_cooler_a01_p7.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.8,
+          0.8,
+          0.8,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.6071,
+      0.5364,
+      2.0968
+    ],
+    "verts": 8924,
+    "faces": 12485,
+    "source": "glb/water_cooler_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "workshopSystem_scheduleBoard_service_a01": {
+    "asset_id": "workshopSystem_scheduleBoard_service_a01",
+    "parts": [
+      {
+        "obj": "workshopSystem_scheduleBoard_service_a01_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0409,
+          0.0409,
+          0.0409,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "workshopSystem_scheduleBoard_service_a01_p1.obj",
+        "rgb": "workshopSystem_scheduleBoard_service_a01_p1_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "workshopSystem_scheduleBoard_service_a01_p2.obj",
+        "rgb": "workshopSystem_scheduleBoard_service_a01_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "workshopSystem_scheduleBoard_service_a01_p3.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0,
+          0.0024,
+          0.0633,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "workshopSystem_scheduleBoard_service_a01_p4.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.3673,
+          0.3673,
+          0.3673,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "workshopSystem_scheduleBoard_service_a01_p5.obj",
+        "rgb": "workshopSystem_scheduleBoard_service_a01_p5_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1269,
+      1.4888,
+      1.2596
+    ],
+    "verts": 2056,
+    "faces": 1167,
+    "source": "glb/workshopSystem_scheduleBoard_service_a01.glb",
+    "license_source": "nvidia/simready-assets via codepawl/simready-glb"
+  },
+  "palatial_potted_thyme": {
+    "asset_id": "palatial_potted_thyme",
+    "parts": [
+      {
+        "obj": "palatial_potted_thyme_p0.obj",
+        "rgb": "palatial_potted_thyme_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2254,
+      0.2144,
+      0.2396
+    ],
+    "verts": 396,
+    "faces": 1152,
+    "source": "simready_usd/D00262.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00262) via SimReady Central"
+  },
+  "palatial_seed_tray_pulp_6cell": {
+    "asset_id": "palatial_seed_tray_pulp_6cell",
+    "parts": [
+      {
+        "obj": "palatial_seed_tray_pulp_6cell_p0.obj",
+        "rgb": "palatial_seed_tray_pulp_6cell_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2546,
+      0.1885,
+      0.0658
+    ],
+    "verts": 757,
+    "faces": 846,
+    "source": "simready_usd/D00288.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00288) via SimReady Central"
+  },
+  "palatial_seed_tray_pulp_12cell": {
+    "asset_id": "palatial_seed_tray_pulp_12cell",
+    "parts": [
+      {
+        "obj": "palatial_seed_tray_pulp_12cell_p0.obj",
+        "rgb": "palatial_seed_tray_pulp_12cell_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2519,
+      0.1941,
+      0.0454
+    ],
+    "verts": 847,
+    "faces": 621,
+    "source": "simready_usd/D00290.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00290) via SimReady Central"
+  },
+  "palatial_harvest_basket_wicker": {
+    "asset_id": "palatial_harvest_basket_wicker",
+    "parts": [
+      {
+        "obj": "palatial_harvest_basket_wicker_p0.obj",
+        "rgb": "palatial_harvest_basket_wicker_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2822,
+      0.2824,
+      0.1233
+    ],
+    "verts": 391,
+    "faces": 803,
+    "source": "simready_usd/D00323.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00323) via SimReady Central"
+  },
+  "palatial_potted_basil": {
+    "asset_id": "palatial_potted_basil",
+    "parts": [
+      {
+        "obj": "palatial_potted_basil_p0.obj",
+        "rgb": "palatial_potted_basil_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1565,
+      0.1501,
+      0.2329
+    ],
+    "verts": 943,
+    "faces": 486,
+    "source": "simready_usd/D00377.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00377) via SimReady Central"
+  },
+  "palatial_potted_herb_white": {
+    "asset_id": "palatial_potted_herb_white",
+    "parts": [
+      {
+        "obj": "palatial_potted_herb_white_p0.obj",
+        "rgb": "palatial_potted_herb_white_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2003,
+      0.2037,
+      0.2721
+    ],
+    "verts": 223,
+    "faces": 494,
+    "source": "simready_usd/D00378.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00378) via SimReady Central"
+  },
+  "palatial_harvest_basket_handle": {
+    "asset_id": "palatial_harvest_basket_handle",
+    "parts": [
+      {
+        "obj": "palatial_harvest_basket_handle_p0.obj",
+        "rgb": "palatial_harvest_basket_handle_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2038,
+      0.2332,
+      0.2155
+    ],
+    "verts": 946,
+    "faces": 542,
+    "source": "simready_usd/D00395.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00395) via SimReady Central"
+  },
+  "palatial_spinach_bunch": {
+    "asset_id": "palatial_spinach_bunch",
+    "parts": [
+      {
+        "obj": "palatial_spinach_bunch_p0.obj",
+        "rgb": "palatial_spinach_bunch_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2119,
+      0.2202,
+      0.1264
+    ],
+    "verts": 420,
+    "faces": 1417,
+    "source": "simready_usd/D00448.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00448) via SimReady Central"
+  },
+  "palatial_potted_basil_b": {
+    "asset_id": "palatial_potted_basil_b",
+    "parts": [
+      {
+        "obj": "palatial_potted_basil_b_p0.obj",
+        "rgb": "palatial_potted_basil_b_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.297,
+      0.2994,
+      0.325
+    ],
+    "verts": 800,
+    "faces": 2638,
+    "source": "simready_usd/D00456.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00456) via SimReady Central"
+  },
+  "palatial_herb_sprig": {
+    "asset_id": "palatial_herb_sprig",
+    "parts": [
+      {
+        "obj": "palatial_herb_sprig_p0.obj",
+        "rgb": "palatial_herb_sprig_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1308,
+      0.1265,
+      0.1213
+    ],
+    "verts": 501,
+    "faces": 216,
+    "source": "simready_usd/D00531.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00531) via SimReady Central"
+  },
+  "palatial_parsley_sprig": {
+    "asset_id": "palatial_parsley_sprig",
+    "parts": [
+      {
+        "obj": "palatial_parsley_sprig_p0.obj",
+        "rgb": "palatial_parsley_sprig_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0703,
+      0.0867,
+      0.0111
+    ],
+    "verts": 417,
+    "faces": 936,
+    "source": "simready_usd/D00590.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00590) via SimReady Central"
+  },
+  "palatial_napa_cabbage": {
+    "asset_id": "palatial_napa_cabbage",
+    "parts": [
+      {
+        "obj": "palatial_napa_cabbage_p0.obj",
+        "rgb": "palatial_napa_cabbage_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.3122,
+      0.1757,
+      0.1612
+    ],
+    "verts": 434,
+    "faces": 254,
+    "source": "simready_usd/D00645.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00645) via SimReady Central"
+  },
+  "palatial_cabbage": {
+    "asset_id": "palatial_cabbage",
+    "parts": [
+      {
+        "obj": "palatial_cabbage_p0.obj",
+        "rgb": "palatial_cabbage_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1584,
+      0.1723,
+      0.1439
+    ],
+    "verts": 418,
+    "faces": 300,
+    "source": "simready_usd/D00646.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00646) via SimReady Central"
+  },
+  "palatial_potted_fiddle_fig": {
+    "asset_id": "palatial_potted_fiddle_fig",
+    "parts": [
+      {
+        "obj": "palatial_potted_fiddle_fig_p0.obj",
+        "rgb": "palatial_potted_fiddle_fig_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2569,
+      0.2609,
+      0.4024
+    ],
+    "verts": 795,
+    "faces": 670,
+    "source": "simready_usd/D00647.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00647) via SimReady Central"
+  },
+  "palatial_potted_snake_plant": {
+    "asset_id": "palatial_potted_snake_plant",
+    "parts": [
+      {
+        "obj": "palatial_potted_snake_plant_p0.obj",
+        "rgb": "palatial_potted_snake_plant_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.2145,
+      0.2346,
+      0.2857
+    ],
+    "verts": 297,
+    "faces": 743,
+    "source": "simready_usd/D00655.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00655) via SimReady Central"
+  },
+  "palatial_tomato_vine": {
+    "asset_id": "palatial_tomato_vine",
+    "parts": [
+      {
+        "obj": "palatial_tomato_vine_p0.obj",
+        "rgb": "palatial_tomato_vine_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0338,
+      0.0249,
+      0.0246
+    ],
+    "verts": 419,
+    "faces": 954,
+    "source": "simready_usd/D00737.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00737) via SimReady Central"
+  },
+  "palatial_endive": {
+    "asset_id": "palatial_endive",
+    "parts": [
+      {
+        "obj": "palatial_endive_p0.obj",
+        "rgb": "palatial_endive_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1385,
+      0.0601,
+      0.0535
+    ],
+    "verts": 332,
+    "faces": 683,
+    "source": "simready_usd/D00767.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00767) via SimReady Central"
+  },
+  "palatial_leaf_single": {
+    "asset_id": "palatial_leaf_single",
+    "parts": [
+      {
+        "obj": "palatial_leaf_single_p0.obj",
+        "rgb": "palatial_leaf_single_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1303,
+      0.0657,
+      0.0241
+    ],
+    "verts": 421,
+    "faces": 670,
+    "source": "simready_usd/D00771.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00771) via SimReady Central"
+  },
+  "palatial_strawberry": {
+    "asset_id": "palatial_strawberry",
+    "parts": [
+      {
+        "obj": "palatial_strawberry_p0.obj",
+        "rgb": "palatial_strawberry_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0291,
+      0.0194,
+      0.027
+    ],
+    "verts": 420,
+    "faces": 1016,
+    "source": "simready_usd/D00831.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00831) via SimReady Central"
+  },
+  "palatial_tomato_pink": {
+    "asset_id": "palatial_tomato_pink",
+    "parts": [
+      {
+        "obj": "palatial_tomato_pink_p0.obj",
+        "rgb": "palatial_tomato_pink_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0496,
+      0.0488,
+      0.055
+    ],
+    "verts": 405,
+    "faces": 366,
+    "source": "simready_usd/D00871.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00871) via SimReady Central"
+  },
+  "palatial_tomato_yellow": {
+    "asset_id": "palatial_tomato_yellow",
+    "parts": [
+      {
+        "obj": "palatial_tomato_yellow_p0.obj",
+        "rgb": "palatial_tomato_yellow_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.0439,
+      0.031,
+      0.034
+    ],
+    "verts": 290,
+    "faces": 603,
+    "source": "simready_usd/D00872.usd",
+    "license_source": "PalatialSim/palatial-nv-asset-library (D00872) via SimReady Central"
+  },
+  "projectsim_divided_crate_green": {
+    "asset_id": "projectsim_divided_crate_green",
+    "parts": [
+      {
+        "obj": "projectsim_divided_crate_green_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.001,
+          0.0835,
+          0.0093,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.25
+      }
+    ],
+    "size_xyz": [
+      0.6495,
+      0.4492,
+      0.119
+    ],
+    "verts": 2036,
+    "faces": 1728,
+    "source": "simready_usd/divided_crate_green.usd",
+    "license_source": "projectsim/simready-assets via SimReady Central"
+  },
+  "projectsim_kitchen_scale": {
+    "asset_id": "projectsim_kitchen_scale",
+    "parts": [
+      {
+        "obj": "projectsim_kitchen_scale_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0072,
+          0.0079,
+          0.0085,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.62
+      },
+      {
+        "obj": "projectsim_kitchen_scale_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0035,
+          0.0035,
+          0.0039,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.92
+      },
+      {
+        "obj": "projectsim_kitchen_scale_p2.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.5542,
+          0.5705,
+          0.5705,
+          1.0
+        ],
+        "metallic": 1.0,
+        "roughness": 0.28
+      },
+      {
+        "obj": "projectsim_kitchen_scale_p3.obj",
+        "rgb": "projectsim_kitchen_scale_p3_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      }
+    ],
+    "size_xyz": [
+      0.1999,
+      0.2444,
+      0.054
+    ],
+    "verts": 2739,
+    "faces": 4926,
+    "source": "simready_usd/kitchen_scale.usd",
+    "license_source": "projectsim/simready-assets via SimReady Central"
+  },
+  "projectsim_picking_basket": {
+    "asset_id": "projectsim_picking_basket",
+    "parts": [
+      {
+        "obj": "projectsim_picking_basket_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.1065,
+          0.1065,
+          0.1005,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.62
+      }
+    ],
+    "size_xyz": [
+      0.6084,
+      0.4084,
+      0.3036
+    ],
+    "verts": 2358,
+    "faces": 1748,
+    "source": "simready_usd/picking_basket.usd",
+    "license_source": "projectsim/simready-assets via SimReady Central"
+  },
+  "projectsim_plastic_compartment_tray": {
+    "asset_id": "projectsim_plastic_compartment_tray",
+    "parts": [
+      {
+        "obj": "projectsim_plastic_compartment_tray_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0019,
+          0.0684,
+          0.477,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.62
+      }
+    ],
+    "size_xyz": [
+      0.6152,
+      0.4145,
+      0.1058
+    ],
+    "verts": 720,
+    "faces": 480,
+    "source": "simready_usd/plastic_compartment_tray.usd",
+    "license_source": "projectsim/simready-assets via SimReady Central"
+  },
+  "projectsim_stackable_parts_bin": {
+    "asset_id": "projectsim_stackable_parts_bin",
+    "parts": [
+      {
+        "obj": "projectsim_stackable_parts_bin_p0.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.0035,
+          0.0509,
+          0.3185,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.62
+      }
+    ],
+    "size_xyz": [
+      0.4333,
+      0.4698,
+      0.2859
+    ],
+    "verts": 776,
+    "faces": 678,
+    "source": "simready_usd/stackable_parts_bin.usd",
+    "license_source": "projectsim/simready-assets via SimReady Central"
+  },
+  "forgecad_attached_lid_tote": {
+    "asset_id": "forgecad_attached_lid_tote",
+    "parts": [
+      {
+        "obj": "forgecad_attached_lid_tote_p0.obj",
+        "rgb": "forgecad_attached_lid_tote_p0_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5
+      },
+      {
+        "obj": "forgecad_attached_lid_tote_p1.obj",
+        "rgb": null,
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          0.62,
+          0.63,
+          0.65,
+          1.0
+        ],
+        "metallic": 1.0,
+        "roughness": 0.35
+      },
+      {
+        "obj": "forgecad_attached_lid_tote_p2.obj",
+        "rgb": "forgecad_attached_lid_tote_p2_rgb.png",
+        "normal": null,
+        "roughness_tex": null,
+        "rgba": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.65
+      }
+    ],
+    "size_xyz": [
+      0.5999,
+      0.4008,
+      0.3209
+    ],
+    "verts": 811,
+    "faces": 1931,
+    "source": "simready_usd/attached_lid_tote.usda",
+    "license_source": "ForgeCAD/simready-assets via SimReady Central"
   }
 }

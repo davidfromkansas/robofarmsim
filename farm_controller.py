@@ -39,6 +39,8 @@ class WaypointStep:
   speed_scale: float = 1.0
   force_limit_n: float | None = None  # Stop closing gripper at this force (N)
   tracked_item: str | None = None
+  finger_dir: tuple[float, float, float] | None = None  # world axis for the jaw-opening direction
+  tol: float = 0.045  # joint-space arrival tolerance (rad); tighten where height matters
   tag: str = ""
 
 
@@ -93,6 +95,7 @@ class ArmSequencer:
             data,
             self.active.target,
             approach_dir_world=self.active.approach,
+            finger_dir_world=self.active.finger_dir,
         )
       elif self.active.kind == "q" and self.active.target is not None:
         self._q_goal = np.asarray(self.active.target, dtype=np.float64).copy()
@@ -110,7 +113,7 @@ class ArmSequencer:
         self._grip_cur = st.grip_frac
         self.arm.set_gripper(data, self._grip_cur)
       timeout = st.duration_s if st.duration_s > 0 else 2.2
-      if err < 0.045 or self._elapsed >= timeout:
+      if err < st.tol or self._elapsed >= timeout:
         done = True
 
     elif st.kind == "grip":
@@ -170,6 +173,7 @@ def _pick_and_place_steps(
     approach: tuple[float, float, float] = (0.0, 0.0, -1.0),
     force_limit_n: float | None = None,
     speed: float = 1.0,
+    pre_grip: float = 0.0,
     pick_tag: str = "PICK",
     place_tag: str = "PLACE",
 ) -> list[WaypointStep]:
@@ -180,8 +184,9 @@ def _pick_and_place_steps(
   p_over = p_place + np.array([0.0, 0.0, hover_z + 0.02])
   p_ret = p_place + np.array([0.0, 0.0, hover_z])
   return [
-      WaypointStep("ik", p_pre, approach, grip_frac=0.0, speed_scale=speed, tag=f"{pick_tag}:HOVER"),
-      WaypointStep("ik", p_pick, approach, grip_frac=0.0, speed_scale=speed * 0.75, duration_s=1.4, tag=f"{pick_tag}:DESCEND"),
+      # pre_grip narrows the open jaw on the way down so wide grippers clear tray walls and neighbours
+      WaypointStep("ik", p_pre, approach, grip_frac=pre_grip, speed_scale=speed, tag=f"{pick_tag}:HOVER"),
+      WaypointStep("ik", p_pick, approach, grip_frac=pre_grip, speed_scale=speed * 0.75, duration_s=1.4, tag=f"{pick_tag}:DESCEND"),
       WaypointStep("grip", grip_frac=grip_closed, duration_s=0.35, force_limit_n=force_limit_n, tag=f"{pick_tag}:GRASP"),
       WaypointStep("ik", p_lift, approach, grip_frac=grip_closed, speed_scale=speed * 0.85, tag=f"{pick_tag}:LIFT"),
       WaypointStep("ik", p_over, approach, grip_frac=grip_closed, speed_scale=speed, tag=f"{place_tag}:TRANSIT"),
@@ -216,12 +221,15 @@ class FarmController:
 
     self.ik = MultiRobotIKSolver(model)
     self.vision = (
-        FarmVisionSystem(model, width=160, height=120, min_scan_interval_s=0.45)
+        FarmVisionSystem(model, width=320, height=240, min_scan_interval_s=0.45)
         if enable_vision
         else None
     )
     self._post_step_count = 0
     self._hvls_act_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "hvls_fan_vel")
+    # Zone fleet (SimReady robots + motorized machines around The Loop)
+    from fleet import FleetController
+    self.fleet = FleetController(model, enable_vision=None if enable_vision else False)
 
     # All tracked Grade-A fragile produce items (exclude pre-bruised items from robot-bruise count!)
     tracked_produce = (
@@ -259,6 +267,10 @@ class FarmController:
     ]
     ur5_a = ["shoulder_pan", "shoulder_lift", "elbow", "wrist_1", "wrist_2", "wrist_3"]
     ur5_home = [0.0, -1.35, 1.55, -1.75, -1.57, 0.0]
+    # Tucked park pose for the bench Pandas: at `panda_home` the hand hovers right over the trays and
+    # hides the plugs from the overhead station camera, so every scan is taken from this pose instead.
+    panda_park = np.array([0.0, -1.25, 0.0, -2.75, 0.0, 1.60, 0.785])
+    self.park_q: dict[str, np.ndarray] = {k: panda_park for k in ("so101_loader", "so101_qc", "so101_wash")}
     fr3_l_home = [1.05, -0.62, -0.45, -2.25, 0.70, 1.95, -0.60]
     fr3_r_home = [-1.05, -0.62, 0.45, -2.25, -0.70, 1.95, 0.60]
 
@@ -375,6 +387,7 @@ class FarmController:
         "flowers_pollinated": 0,
         "fruits_harvested_ripe": 0,
         "fruits_unripe_preserved": 0,
+        "fruits_out_of_reach": 0,
         "produce_rejected_qc": 0,
         "produce_packed_grade_a": 0,
         "clamshells_closed": 0,
@@ -400,6 +413,11 @@ class FarmController:
       data.qpos[arm.qpos_idx] = arm.q_home
       data.ctrl[arm.act_idx] = arm.q_home
       arm.set_gripper(data, 0.0)
+    for name, q in self.park_q.items():
+      arm = self.arms[name]
+      data.qpos[arm.qpos_idx] = q
+      data.ctrl[arm.act_idx] = q
+      arm.set_gripper(data, 0.0)
 
     # Open clamshell lids cleanly to +1.72 rad (99 deg: stably held open by hinge friction,
     # and flips cleanly closed to 0.0 rad on a single +Y push from YAM Pro #3!)
@@ -422,6 +440,7 @@ class FarmController:
       data.ctrl[g1.leg_acts["right_knee_joint"]] = 0.30
       data.ctrl[g1.leg_acts["right_ankle_pitch_joint"]] = -0.15
 
+    self.fleet.initialize_pose(data)
     mujoco.mj_forward(self.model, data)
 
   def close(self) -> None:
@@ -470,6 +489,7 @@ class FarmController:
     # Gentle tropical conservatory HVLS ceiling fan rotation beneath the geodesic apex oculus
     if self._hvls_act_id >= 0:
       data.ctrl[self._hvls_act_id] = 0.85
+    self.fleet.pre_step(data)
 
     if self.paused_autonomy or data.time < 0.25:
       return
@@ -530,23 +550,23 @@ class FarmController:
         if obs["supply"]:
           # Pick rightmost/closest detected supply plug
           best = max(obs["supply"], key=lambda b: b.pos_world[0])
-          pick_pt = np.array([best.pos_world[0], best.pos_world[1], BENCH_Z + 0.012])
+          pick_pt = np.array([best.pos_world[0], best.pos_world[1], BENCH_Z + 0.022])
       if pick_pt is None:
         # Nominal supply slot position if plug is near bench edge
         idx = self._prop_load_idx
         pick_pt = np.array([
             -3.97 + (idx % 2) * 0.054,
             1.65 + (idx // 2) * 0.066,
-            BENCH_Z + 0.012,
+            BENCH_Z + 0.022,
         ])
       slot_offsets = [(-0.042, -0.030), (0.042, -0.030), (-0.042, 0.030), (0.042, 0.030)]
       dx, dy = slot_offsets[self._prop_load_idx]
       place_pt = np.array([-3.64 + dx, 1.72 + dy, BENCH_Z + 0.030])
       steps = _pick_and_place_steps(
           pick_pt, place_pt, hover_z=0.075, grip_closed=0.92, speed=1.0,
-          pick_tag="LOAD_PLUG", place_tag="PLACE_TRAY"
+          pre_grip=0.42, pick_tag="LOAD_PLUG", place_tag="PLACE_TRAY"
       )
-      steps.append(WaypointStep("q", self.arms["so101_loader"].q_home, grip_frac=0.0, tag="LOADER_READY"))
+      steps.append(WaypointStep("q", self.park_q["so101_loader"], grip_frac=0.0, tag="LOADER_READY"))
       s_load.enqueue(steps, "LOADING_PLUG")
     else:
       if s_load.step(data, dt):
@@ -574,25 +594,28 @@ class FarmController:
         defects = obs["defective"]
       if defects:
         tgt = defects[0].pos_world
-        pick_pt = np.array([tgt[0], tgt[1], BENCH_Z + 0.015])
+        pick_pt = np.array([tgt[0], tgt[1], BENCH_Z + 0.027])
         reject_pt = np.array([-2.95, 1.46, BENCH_Z + 0.095])
         steps = _pick_and_place_steps(
             pick_pt, reject_pt, hover_z=0.075, grip_closed=0.92, speed=1.0,
-            pick_tag="CULL_DEFECT", place_tag="REJECT_BIN"
+            pre_grip=0.42, pick_tag="CULL_DEFECT", place_tag="REJECT_BIN"
         )
-        steps.append(WaypointStep("q", self.arms["so101_qc"].q_home, grip_frac=0.0, tag="QC_RESCAN"))
+        steps.append(WaypointStep("q", self.park_q["so101_qc"], grip_frac=0.0, tag="QC_RESCAN"))
         self._prop_qc_phase = "CULLING"
         s_qc.enqueue(steps, "CULLING_DEFECT")
       else:
         # All defective plugs culled! Physically push verified tray onto spinning transfer_belt!
         self._prop_qc_phase = "PUSHING_TRAY"
+        # Push with the jaw open and square to the tray: two fingertips 8 cm apart on the trailing
+        # wall keep the tray straight. A single closed-finger contact let it yaw and wedge on a guide.
+        fd = (0.0, 1.0, 0.0)
         push_steps = [
-            WaypointStep("ik", np.array([-3.32, TRANSFER_Y, BENCH_Z + 0.11]), (0, 0, -1), grip_frac=0.95, tag="PUSH_APPROACH"),
-            WaypointStep("ik", np.array([-3.32, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, duration_s=1.2, tag="PUSH_ENGAGE"),
-            WaypointStep("ik", np.array([-3.12, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.4, tag="PUSH_STROKE_1"),
-            WaypointStep("ik", np.array([-2.94, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.4, tag="PUSH_ONTO_BELT"),
-            WaypointStep("ik", np.array([-2.94, TRANSFER_Y, BENCH_Z + 0.12]), (0, 0, -1), grip_frac=0.0, tag="PUSH_RETRACT"),
-            WaypointStep("q", self.arms["so101_qc"].q_home, grip_frac=0.0, tag="QC_VERIFIED"),
+            WaypointStep("ik", np.array([-3.37, TRANSFER_Y, BENCH_Z + 0.11]), (0, 0, -1), grip_frac=0.0, finger_dir=fd, tag="PUSH_APPROACH"),
+            WaypointStep("ik", np.array([-3.37, TRANSFER_Y, BENCH_Z + 0.010]), (0, 0, -1), grip_frac=0.0, finger_dir=fd, duration_s=1.2, tol=0.008, tag="PUSH_ENGAGE"),
+            WaypointStep("ik", np.array([-3.12, TRANSFER_Y, BENCH_Z + 0.014]), (0, 0, -1), grip_frac=0.0, finger_dir=fd, speed_scale=0.65, duration_s=1.4, tag="PUSH_STROKE_1"),
+            WaypointStep("ik", np.array([-2.94, TRANSFER_Y, BENCH_Z + 0.014]), (0, 0, -1), grip_frac=0.0, finger_dir=fd, speed_scale=0.65, duration_s=1.4, tag="PUSH_ONTO_BELT"),
+            WaypointStep("ik", np.array([-2.94, TRANSFER_Y, BENCH_Z + 0.12]), (0, 0, -1), grip_frac=0.0, finger_dir=fd, tag="PUSH_RETRACT"),
+            WaypointStep("q", self.park_q["so101_qc"], grip_frac=0.0, tag="QC_VERIFIED"),
         ]
         s_qc.enqueue(push_steps, "PUSHING_TRAY")
 
@@ -796,8 +819,13 @@ class FarmController:
     if pause_r:
       self.metrics["collision_avoidance_events"] += 1
 
-    sl.step(data, dt)
-    sr.step(data, dt, self.bruise_mon, hold_pause=pause_r)
+    # The picking arm is the one on the fruit's side of the cell; it yields when the arms get close.
+    if getattr(self, "_harvest_picker", "r") == "l":
+      sl.step(data, dt, self.bruise_mon, hold_pause=pause_r)
+      sr.step(data, dt)
+    else:
+      sl.step(data, dt)
+      sr.step(data, dt, self.bruise_mon, hold_pause=pause_r)
     if not (sl.is_idle() and sr.is_idle()):
       return
 
@@ -811,26 +839,60 @@ class FarmController:
       unripe = obs.get("unripe", [])
       self._harvest_unripe_seen = max(self._harvest_unripe_seen, len(unripe))
       self.metrics["fruits_unripe_preserved"] = self._harvest_unripe_seen
+      # A ripe fruit that is still hanging where the last pick was aimed was out of reach (the outer
+      # vines hang right at the arm shoulders): remember it and move on instead of retrying forever.
+      skipped = getattr(self, "_harvest_skip_x", [])
+      last_x = getattr(self, "_harvest_last_x", None)
+      if last_x is not None and any(abs(b.pos_world[0] - last_x) < 0.04 for b in ripe):
+        skipped = skipped + [last_x]
+        self._harvest_skip_x = skipped
+        self.metrics["fruits_harvested_ripe"] = max(0, self.metrics["fruits_harvested_ripe"] - 1)
+      self._harvest_last_x = None
+      ripe = [b for b in ripe if all(abs(b.pos_world[0] - sx) >= 0.04 for sx in skipped)]
+      # The two outer vines hang right at the arm shoulders, where neither arm can get a gripper
+      # onto the fruit without folding onto itself or reaching through the torso. Leave them.
+      self.metrics["fruits_out_of_reach"] = sum(1 for b in ripe if not 2.66 <= b.pos_world[0] <= 3.06)
+      ripe = [b for b in ripe if 2.66 <= b.pos_world[0] <= 3.06]
       if ripe:
         # Harvest the rightmost detected ripe fruit first (keeps arm paths clean)
         best = max(ripe, key=lambda b: b.pos_world[0])
         fruit_pt = best.pos_world.copy()
+        self._harvest_last_x = float(fruit_pt[0])
+        # The right arm picks; the left arm steadies the stem of the two middle vines and stays
+        # parked for the outer ones (their stems sit right at the arm shoulders).
+        pick_side = "r"
+        self._harvest_picker = pick_side
+        pick_key = f"fr3_harvest_{pick_side}"
+        hold_key = "fr3_harvest_r" if pick_side == "l" else "fr3_harvest_l"
+        s_pick, s_hold = (sl, sr) if pick_side == "l" else (sr, sl)
+        # (holding the stem of the vine next to the left shoulder pushed the outer vine's unripe
+        # fruit off with the forearm, so only the vine nearer the middle is steadied)
+        hold_stem = 2.86 <= fruit_pt[0] <= 3.06
         # FR3 Duo Cell B sits at y = -2.30 facing +Y!
         stem_hold = fruit_pt + np.array([0.0, 0.0, 0.14])
-        sl.enqueue([
+        s_hold.enqueue([
             WaypointStep("ik", stem_hold + np.array([0, -0.12, 0]), (0, 1, 0), grip_frac=0.0, tag="HARV_STEM_PRE"),
             WaypointStep("ik", stem_hold, (0, 1, 0), grip_frac=0.0, duration_s=1.3, tag="HARV_STEM_POS"),
             WaypointStep("grip", grip_frac=0.70, duration_s=0.30, tag="HARV_STEM_HOLD"),
             WaypointStep("dwell", duration_s=3.6, tag="HARV_STABILIZING"),
             WaypointStep("grip", grip_frac=0.0, duration_s=0.25, tag="HARV_STEM_REL"),
-            WaypointStep("q", self.arms["fr3_harvest_l"].q_home, grip_frac=0.0, tag="HARV_L_HOME"),
-        ], "STABILIZING_STEM")
+            WaypointStep("q", self.arms[hold_key].q_home, grip_frac=0.0, tag="HARV_L_HOME"),
+        ] if hold_stem else [], "STABILIZING_STEM")
 
         # Right arm gently grasps ONLY ripe fruit (force_limit_n=3.5 N << 8-12 N bruise limit!),
         # pulls down smoothly out of breakaway calyx, and places gently onto harvest_belt!
         drop_pt = np.array([np.clip(fruit_pt[0], 2.55, 3.00), BELT_Y, BENCH_Z + 0.036])
-        sr.enqueue([
+        # The parked grippers reach past the trellis plane beside the outer vines. For an outer vine,
+        # first back straight out to the robot side, so the hand does not sweep sideways through the
+        # neighbouring vine and knock its (unripe) fruit off.
+        back_out = []
+        if not hold_stem:
+          p_now = self.arms[pick_key].site_pos(data)
+          back_out = [WaypointStep("ik", np.array([p_now[0], fruit_pt[1] - 0.16, p_now[2]]), (0, 1, 0),
+                                   grip_frac=0.0, speed_scale=0.6, tag="BACK_OUT")]
+        s_pick.enqueue([
             WaypointStep("dwell", duration_s=1.0, tag="WAIT_STEM_LOCK"),
+            *back_out,
             WaypointStep("ik", fruit_pt + np.array([0, -0.13, -0.015]), (0, 1, 0), grip_frac=0.0, speed_scale=0.7, tag="RIPE_APPROACH"),
             WaypointStep("ik", fruit_pt + np.array([0, -0.005, -0.015]), (0, 1, 0), grip_frac=0.0, speed_scale=0.45, duration_s=1.4, tag="RIPE_ALIGN"),
             WaypointStep("grip", grip_frac=0.52, duration_s=0.45, force_limit_n=3.5, tag="GENTLE_GRASP"),
@@ -839,7 +901,7 @@ class FarmController:
             WaypointStep("ik", drop_pt, (0, 0, -1), grip_frac=0.52, speed_scale=0.45, duration_s=1.2, tag="PLACE_CONVEYOR"),
             WaypointStep("grip", grip_frac=0.0, duration_s=0.25, tag="RELEASE_BELT"),
             WaypointStep("ik", drop_pt + np.array([0, 0, 0.14]), (0, 0, -1), grip_frac=0.0, tag="RETRACT_BELT"),
-            WaypointStep("q", self.arms["fr3_harvest_r"].q_home, grip_frac=0.0, tag="HARV_R_HOME"),
+            WaypointStep("q", self.arms[pick_key].q_home, grip_frac=0.0, tag="HARV_R_HOME"),
         ], "HARVESTING_RIPE")
         self._harvest_phase = "HARVESTING"
       else:
@@ -1003,21 +1065,23 @@ class FarmController:
         waste = np.array([2.26, 1.54, BENCH_Z + 0.095])
         steps = _pick_and_place_steps(
             pick, waste, hover_z=0.075, grip_closed=0.92, speed=1.0,
-            pick_tag="STRIP_ROOT", place_tag="WASTE_CHUTE"
+            pre_grip=0.42, pick_tag="STRIP_ROOT", place_tag="WASTE_CHUTE"
         )
-        steps.append(WaypointStep("q", self.arms["so101_wash"].q_home, grip_frac=0.0, tag="WASH_RESCAN"))
+        steps.append(WaypointStep("q", self.park_q["so101_wash"], grip_frac=0.0, tag="WASH_RESCAN"))
         self._wash_phase = "STRIPPING"
         sw.enqueue(steps, "STRIPPING_PLUG")
       else:
         # Tray stripped clean -> physically push into motorized Wash Tunnel rollers!
         self._wash_phase = "PUSHING_WASH"
         sw.enqueue([
-            WaypointStep("ik", np.array([2.35, TRANSFER_Y, BENCH_Z + 0.11]), (0, 0, -1), grip_frac=0.95, tag="WASH_PUSH_PRE"),
-            WaypointStep("ik", np.array([2.35, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, duration_s=1.1, tag="WASH_PUSH_ENGAGE"),
-            WaypointStep("ik", np.array([2.55, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.3, tag="WASH_PUSH_1"),
-            WaypointStep("ik", np.array([2.74, TRANSFER_Y, BENCH_Z + 0.020]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.3, tag="FEED_TUNNEL"),
-            WaypointStep("ik", np.array([2.74, TRANSFER_Y, BENCH_Z + 0.12]), (0, 0, -1), grip_frac=0.0, tag="WASH_RETRACT"),
-            WaypointStep("q", self.arms["so101_wash"].q_home, grip_frac=0.0, tag="WASH_DONE"),
+            # Tow the empty tray from the inside (closed fingers against its leading wall): pushing the
+            # trailing wall with the wide Panda hand yaws the tray and wedges it between the belt guides.
+            WaypointStep("ik", np.array([2.50, TRANSFER_Y, BENCH_Z + 0.11]), (0, 0, -1), grip_frac=0.95, tag="WASH_PUSH_PRE"),
+            WaypointStep("ik", np.array([2.50, TRANSFER_Y, BENCH_Z + 0.024]), (0, 0, -1), grip_frac=0.95, duration_s=1.1, tag="WASH_PUSH_ENGAGE"),
+            WaypointStep("ik", np.array([2.72, TRANSFER_Y, BENCH_Z + 0.024]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.5, tag="WASH_PUSH_1"),
+            WaypointStep("ik", np.array([2.93, TRANSFER_Y, BENCH_Z + 0.024]), (0, 0, -1), grip_frac=0.95, speed_scale=0.65, duration_s=1.5, tag="FEED_TUNNEL"),
+            WaypointStep("ik", np.array([2.90, TRANSFER_Y, BENCH_Z + 0.13]), (0, 0, -1), grip_frac=0.95, tag="WASH_RETRACT"),
+            WaypointStep("q", self.park_q["so101_wash"], grip_frac=0.0, tag="WASH_DONE"),
         ], "FEEDING_WASH_TUNNEL")
 
     # --- 6A: Unitree G1 #1 (Dispatch: Crate -> Cold Storage; Clamshell -> Packing) ---
@@ -1030,7 +1094,13 @@ class FarmController:
       g1d.set_arms_pose(data, "idle", dt)
       if av:
         self.metrics["collision_avoidance_events"] += 1
-      if self._crate_ready_for_dispatch or data.time > 22.0:
+      # Never reach for the crate while the palletizer's gripper is working inside it (it used to
+      # leave on a fixed timer, collide with the UR5e and drag the crate off the bench). Leave once
+      # the crate holds at least one packed clamshell, or on a late fallback.
+      pallet_clear = self._yam_pallet_phase != "PALLETIZING"
+      if self._crate_ready_for_dispatch or (
+          pallet_clear and (self._yam_pallet_idx >= 1 or data.time > 34.0)
+      ):
         self._g1_disp_phase = "APPROACH_CRATE"
         self._g1_disp_timer = 0.0
     elif ph_d == "APPROACH_CRATE":

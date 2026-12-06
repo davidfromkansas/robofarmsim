@@ -17,3 +17,7 @@ assets/baked_static_batches/
 scene.xml
 *.tmp
 *.log
+
+# Blender backup files
+*.blend1
+blender/textures_preview.png

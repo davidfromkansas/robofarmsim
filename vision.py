@@ -116,13 +116,15 @@ def _extract_blobs_yplane(
     min_area: int = 8,
     max_area: int = 12000,
     roi_xz: tuple[float, float, float, float] | None = None,
+    area_scale: float = 1.0,
 ) -> list[DetectedBlob]:
   """Connected components -> ray-vertical-plane 3D centroids (immune to GL depth quantization)."""
   labeled, n_comp = ndimage.label(mask)
   blobs: list[DetectedBlob] = []
   for cid in range(1, n_comp + 1):
     ys, xs = np.where(labeled == cid)
-    area = int(xs.size)
+    # Areas are compared and reported in 240x180-equivalent pixels, so thresholds hold at any resolution
+    area = int(round(xs.size / area_scale))
     if area < min_area or area > max_area:
       continue
     u = float(xs.mean())
@@ -175,13 +177,15 @@ def _extract_blobs_plane(
     min_area: int = 8,
     max_area: int = 12000,
     roi_xy: tuple[float, float, float, float] | None = None,
+    area_scale: float = 1.0,
 ) -> list[DetectedBlob]:
   """Connected components -> ray-plane 3D world centroids filtered by optional XY ROI."""
   labeled, n_comp = ndimage.label(mask)
   blobs: list[DetectedBlob] = []
   for cid in range(1, n_comp + 1):
     ys, xs = np.where(labeled == cid)
-    area = int(xs.size)
+    # Areas are compared and reported in 240x180-equivalent pixels, so thresholds hold at any resolution
+    area = int(round(xs.size / area_scale))
     if area < min_area or area > max_area:
       continue
     u = float(xs.mean())
@@ -216,13 +220,15 @@ def _extract_blobs_depth(
     min_area: int = 10,
     max_area: int = 12000,
     roi_xyz: tuple[float, float, float, float, float, float] | None = None,
+    area_scale: float = 1.0,
 ) -> list[DetectedBlob]:
   """Connected components -> metric-depth 3D unprojection filtered by 3D ROI."""
   labeled, n_comp = ndimage.label(mask)
   blobs: list[DetectedBlob] = []
   for cid in range(1, n_comp + 1):
     ys, xs = np.where(labeled == cid)
-    area = int(xs.size)
+    # Areas are compared and reported in 240x180-equivalent pixels, so thresholds hold at any resolution
+    area = int(round(xs.size / area_scale))
     if area < min_area or area > max_area:
       continue
     u = float(xs.mean())
@@ -267,6 +273,7 @@ class FarmVisionSystem:
     self.width = width
     self.height = height
     self.min_scan_interval_s = min_scan_interval_s
+    self._area_scale = (width * height) / (240.0 * 180.0)
     self._cache: dict[str, tuple[float, Any]] = {}
     self._renderer: mujoco.Renderer | None = None
     self._render_ok = True
@@ -276,6 +283,15 @@ class FarmVisionSystem:
       # Fallback flag if GL context is unavailable (e.g. strict headless sandbox)
       self._renderer = None
       self._render_ok = False
+
+  def _blobs_plane(self, *args, **kw) -> list[DetectedBlob]:
+    return _extract_blobs_plane(*args, area_scale=self._area_scale, **kw)
+
+  def _blobs_yplane(self, *args, **kw) -> list[DetectedBlob]:
+    return _extract_blobs_yplane(*args, area_scale=self._area_scale, **kw)
+
+  def _blobs_depth(self, *args, **kw) -> list[DetectedBlob]:
+    return _extract_blobs_depth(*args, area_scale=self._area_scale, **kw)
 
   def _get_cached(self, key: str, sim_time: float) -> Any | None:
     entry = self._cache.get(key)
@@ -361,14 +377,21 @@ class FarmVisionSystem:
     )
     qc_roi = (-3.32, -3.02, 1.58, 1.82)
     supply_roi = (-4.12, -3.86, 1.56, 1.86)
-    healthy = _extract_blobs_plane(
+    healthy = self._blobs_plane(
         green_mask, rgb, K, T_wc, bench_z + 0.036, "healthy_plug", min_area=6, roi_xy=qc_roi
     )
-    defective = _extract_blobs_plane(
+    defective = self._blobs_plane(
         defect_mask, rgb, K, T_wc, bench_z + 0.025, "defective_plug", min_area=18, roi_xy=qc_roi
     )
-    supply = _extract_blobs_plane(
-        green_mask, rgb, K, T_wc, bench_z + 0.032, "supply_plug", min_area=6, roi_xy=supply_roi
+    # Supply plugs sit on the bare white bench: segment the whole plug (rockwool cube + sprout) as
+    # "anything that is not bench white", which localises the cube far better than the off-centre sprout.
+    mx = np.maximum(np.maximum(r, g), b)
+    mn = np.minimum(np.minimum(r, g), b)
+    plug_mask = (mx < 175) | ((mx - mn) > 60)
+    # one erosion pass cuts the thin bridges between touching neighbours so each plug is its own blob
+    plug_mask = ndimage.binary_erosion(plug_mask, iterations=max(1, int(round(self.width / 160.0))))
+    supply = self._blobs_plane(
+        plug_mask, rgb, K, T_wc, bench_z + 0.028, "supply_plug", min_area=4, max_area=30, roi_xy=supply_roi
     )
     return self._set_cached(
         "prop_qc", float(data.time), {"healthy": healthy, "defective": defective, "supply": supply}
@@ -392,7 +415,7 @@ class FarmVisionSystem:
     b = rgb[:, :, 2].astype(np.int16)
 
     green_mask = (g > 85) & ((g - r) > 25) & ((g - b) > 22)
-    incoming = _extract_blobs_plane(
+    incoming = self._blobs_plane(
         green_mask,
         rgb,
         K,
@@ -402,7 +425,7 @@ class FarmVisionSystem:
         min_area=5,
         roi_xy=(-2.22, -1.86, 1.56, 1.84),
     )
-    all_lettuce = _extract_blobs_plane(
+    all_lettuce = self._blobs_plane(
         green_mask,
         rgb,
         K,
@@ -453,10 +476,10 @@ class FarmVisionSystem:
         & ((r - b) > 60) & (~flower_mask)
     )
     roi_xz = (0.38, 1.12, 0.96, 1.44)
-    leaves = _extract_blobs_yplane(
+    leaves = self._blobs_yplane(
         leaf_mask, rgb, K, T_wc, 1.86, "damaged_leaf", min_area=32, roi_xz=roi_xz
     )
-    flowers = _extract_blobs_yplane(
+    flowers = self._blobs_yplane(
         flower_mask, rgb, K, T_wc, 1.88, "flower_cluster", min_area=8, roi_xz=roi_xz
     )
     return self._set_cached(
@@ -472,10 +495,13 @@ class FarmVisionSystem:
     cached = self._get_cached("selective_harvest", float(data.time))
     if cached is not None:
       return cached
-    res = self.render_rgb(data, "fr3_harvest_cam_harvest_head")
+    # Prefer the fixed trellis camera (sees all four vines); fall back to the FR3 head camera.
+    res = self.render_rgbd(data, "cam_harvest_trellis")
+    if res is None:
+      res = self.render_rgbd(data, "fr3_harvest_cam_harvest_head")
     if res is None:
       return {"ripe": [], "unripe": []}
-    rgb, K, T_wc = res
+    rgb, depth, K, T_wc = res
     r = rgb[:, :, 0].astype(np.int16)
     g = rgb[:, :, 1].astype(np.int16)
     b = rgb[:, :, 2].astype(np.int16)
@@ -485,12 +511,27 @@ class FarmVisionSystem:
     # Unripe green hanging fruit (restricted to lower fruit-hanging band z in [1.04, 1.21])
     unripe_mask = (g > 105) & ((g - r) > 22) & ((g - b) > 22)
     roi_xz = (2.46, 3.24, 1.04, 1.22)
-    ripe = _extract_blobs_yplane(
+    ripe = self._blobs_yplane(
         ripe_mask, rgb, K, T_wc, -1.82, "ripe_fruit", min_area=6, roi_xz=roi_xz
     )
-    unripe = _extract_blobs_yplane(
+    unripe = self._blobs_yplane(
         unripe_mask, rgb, K, T_wc, -1.82, "unripe_fruit", min_area=10, roi_xz=roi_xz
     )
+
+    # The harvest belt runs 0.3 m behind the trellis, so red produce riding on it shows up right
+    # between the vines and used to be "harvested" as vine fruit. Keep only blobs whose measured
+    # depth puts them on the trellis plane (coarse gate, so depth-buffer precision does not matter).
+    def _on_trellis(blob: DetectedBlob) -> bool:
+      u, v = int(round(blob.pixel_uv[0])), int(round(blob.pixel_uv[1]))
+      patch = depth[max(0, v - 1):v + 2, max(0, u - 1):u + 2]
+      if patch.size == 0:
+        return True
+      pt = depth_unproject_world(float(u), float(v), float(np.median(patch)), K, T_wc)
+      # no valid depth means far background (coloured signage across the hall), not a vine fruit
+      return pt is not None and abs(float(pt[1]) - (-1.82)) < 0.15
+
+    ripe = [bl for bl in ripe if _on_trellis(bl)]
+    unripe = [bl for bl in unripe if _on_trellis(bl)]
     return self._set_cached(
         "selective_harvest", float(data.time), {"ripe": ripe, "unripe": unripe}
     )
@@ -529,10 +570,10 @@ class FarmVisionSystem:
     # Grade-A ripe red produce
     ripe_mask = (r > 135) & ((r - g) > 55) & ((r - b) > 35)
 
-    bad = _extract_blobs_plane(
+    bad = self._blobs_plane(
         bad_mask, rgb, K, T_wc, belt_z + 0.025, "bruised_or_unripe", min_area=8, roi_xy=roi
     )
-    good = _extract_blobs_plane(
+    good = self._blobs_plane(
         ripe_mask, rgb, K, T_wc, belt_z + 0.025, "grade_a", min_area=8, roi_xy=roi
     )
     tomatoes, strawberries = [], []
@@ -570,14 +611,15 @@ class FarmVisionSystem:
     b = rgb[:, :, 2].astype(np.int16)
 
     # Dark brown spent root plugs inside the wash-infeed tray
+    # (hue-based: brown = red > green > blue with clear margins, so it holds across exposure levels)
     plug_mask = (
-        (r >= 38) & (r <= 125) & (g >= 24) & (g <= 92) & (b >= 10) & (b <= 66)
-        & ((r - b) >= 15) & ((r - g) >= 6)
+        (r >= 38) & (r <= 185) & (g >= 24) & (g <= 145) & (b >= 10) & (b <= 115)
+        & ((r - b) >= 28) & ((r - g) >= 12) & ((g - b) >= 6)
     )
     return self._set_cached(
         "wash_bay",
         float(data.time),
-        _extract_blobs_plane(
+        self._blobs_plane(
             plug_mask,
             rgb,
             K,
