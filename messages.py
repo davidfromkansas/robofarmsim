@@ -74,6 +74,7 @@ class FarmTelemetry(messages.Snapshot):
   flowers_pollinated: int = 0
   fruits_harvested_ripe: int = 0
   fruits_unripe_preserved: int = 0
+  fruits_out_of_reach: int = 0
   produce_rejected_qc: int = 0
   produce_packed_grade_a: int = 0
   clamshells_closed: int = 0
