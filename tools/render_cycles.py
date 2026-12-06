@@ -9,11 +9,12 @@ field and motion blur. It reuses the shot list and cameras of tools/film_demo.py
   python tools/render_cycles.py still  --still s4:0.62                   # one still at shot:u
   python tools/render_cycles.py shot   --shots s5                        # PNG frames + mp4 (resumable)
   python tools/render_cycles.py reel                                     # every shot + joined reel
-  python tools/render_cycles.py blend  --shots s5                        # self-contained .blend, animation baked
+  python tools/render_cycles.py blend                                    # self-contained .blend, whole reel baked
+  python tools/render_cycles.py finish --raw DIR                         # lens + captions + mp4 for frames of that .blend
 
 Options: --ep DIR (episode cache, default /tmp/video)  --out DIR (default /tmp/film)
          --size 1920x1080  --samples 96  --noise 0.04  --no-mblur  --no-dof  --no-overlays
-         --sun-elev 46  --exposure 0.0  --device auto|cpu|gpu  --rebuild  --frames A:B
+         --sun-elev 46  --exposure 0.0  --device auto|cpu|gpu  --rebuild  --frames A:B  --draft
 
 Needs the pip `bpy` module (Blender as a Python module). Renders on the GPU when Cycles finds one
 (Metal / OptiX / CUDA / HIP / oneAPI), otherwise on the CPU.
@@ -177,6 +178,7 @@ def make_material(m: mujoco.MjModel, mid: int, rgba, has_uv: bool, cache: str, l
     nt.links.new(tr.outputs[0], mix.inputs[1])
     nt.links.new(gl.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    mat["film_glass"] = 1
     return mat
 
   p = nt.nodes.new("ShaderNodeBsdfPrincipled")
@@ -530,9 +532,9 @@ def setup_render(a, look: dict) -> None:
     c.denoising_prefilter = "ACCURATE"
   except Exception as e:
     print("denoiser:", e)
-  c.max_bounces = 7
-  c.diffuse_bounces = 3
-  c.glossy_bounces = 4
+  c.max_bounces = 6 if not a.draft else 4
+  c.diffuse_bounces = 3 if not a.draft else 2
+  c.glossy_bounces = 3 if not a.draft else 2
   c.transmission_bounces = 8
   c.transparent_max_bounces = 24
   c.volume_bounces = 0
@@ -648,10 +650,11 @@ def bake(pb: Playback, ids: np.ndarray, samples: list[tuple[float, float]], shot
     cam.location = pos
     cam.rotation_quaternion = q
     cam.data.lens = 12.0 / math.tan(math.radians(fovy) / 2.0)
-    close = dist < 4.5
+    # subtle, realistic depth of field: stopped down on close-ups so the whole subject stays sharp
+    close = dist < 6.0
     cam.data.dof.use_dof = bool(close and not a.no_dof)
     cam.data.dof.focus_distance = dist
-    cam.data.dof.aperture_fstop = 5.6 if dist < 1.6 else 4.0
+    cam.data.dof.aperture_fstop = 11.0 if dist < 1.2 else (8.0 if dist < 2.5 else 5.6)
     cam.keyframe_insert("location", frame=f)
     cam.keyframe_insert("rotation_quaternion", frame=f)
     cam.data.keyframe_insert("lens", frame=f)
@@ -702,6 +705,11 @@ class Finish:
     red = np.asarray(Image.fromarray((f[..., 0] * 255).astype(np.uint8)).resize((int(self.w + 2 * sh), int(self.h + 2 * sh * self.h / self.w)), Image.BICUBIC))
     oy, ox = (red.shape[0] - self.h) // 2, (red.shape[1] - self.w) // 2
     f[..., 0] = red[oy: oy + self.h, ox: ox + self.w].astype(np.float32) / 255.0
+    # gentle print-film contrast and a little extra colour
+    f = np.clip(f, 0, 1)
+    f = f + 0.10 * (f * f * (3.0 - 2.0 * f) - f) * 2.0
+    lum2 = f.mean(axis=-1, keepdims=True)
+    f = lum2 + (f - lum2) * 1.10
     f *= self.vig
     # fine film grain, stronger in the mid tones
     rng = np.random.default_rng(seed)
@@ -719,7 +727,8 @@ class Finish:
       last = si == len(FD.SHOTS) - 1 or FD.SHOTS[si + 1][3] != step
       if last:
         al = min(al, FD.ease((n - 1 - k) / 4.0 + 0.4))
-      im = post.caption(im, *FD.STEPS[step], al)
+      num, title, sub = FD.STEPS[step]
+      im = post.caption(im, num, title, getattr(FD, "SHOT_LINES", {}).get(name, sub), al, step)
     if name == "open":
       im = post.card(im, FD.TITLE[0], FD.TITLE[1], min(FD.ease(k / 5.0 + 0.3), FD.ease((n - 1 - k) / 12.0)), dim=0.25)
     if name == "close":
@@ -736,7 +745,7 @@ def prepare(a):
   pb = Playback(a.ep)
   mjb = os.path.join(a.ep, "episode.mjb")
   st = os.stat(mjb)
-  tag = hashlib.md5(f"{st.st_size}_{int(st.st_mtime)}_{a.led}_{a.glow}_v9".encode()).hexdigest()[:10]
+  tag = hashlib.md5(f"{st.st_size}_{int(st.st_mtime)}_{a.led}_{a.glow}_v10".encode()).hexdigest()[:10]
   cache = os.path.join(a.out, "cache")
   os.makedirs(os.path.join(cache, "tex"), exist_ok=True)
   base = os.path.join(cache, f"scene_{tag}.blend")
@@ -749,6 +758,12 @@ def prepare(a):
     ids = build_scene(pb, os.path.join(cache, "tex"), look)["ids"]
     bpy.ops.wm.save_as_mainfile(filepath=base, compress=False)
     print("cached scene ->", base, flush=True)
+  # Glazing never shadows: sun and sky light pass straight through (as through clean glass), which
+  # saves a transparent-shadow lookup on almost every light sample inside the dome.
+  for ob in bpy.data.objects:
+    if ob.type == "MESH" and ob.material_slots and ob.material_slots[0].material is not None:
+      if ob.material_slots[0].material.get("film_glass"):
+        ob.visible_shadow = False
   if os.environ.get("FILM_HIDE_GLASS"):
     for ob in bpy.data.objects:
       if "glass" in str(ob.get("mj_name", "")):
@@ -849,30 +864,70 @@ def cmd_reel(a) -> None:
 
 
 def cmd_blend(a) -> None:
+  """Self-contained .blend: every shot's physics + camera baked on one timeline (markers name the shots)."""
   pb, ids = prepare(a)
   names = a.shots or [sh[0] for sh in FD.SHOTS]
   scene = bpy.context.scene
   clear_animation()
+  for mk in list(scene.timeline_markers):
+    scene.timeline_markers.remove(mk)
   f0 = 1
+  t0 = time.time()
   for nm in names:
     si, shot = shot_by_name(nm)
     n = int(round(shot[1] * FD.FPS))
     bake(pb, ids, shot_samples(shot, list(range(n))), shot, a, frame0=f0)
-    m = scene.timeline_markers.new(nm, frame=f0)
+    scene.timeline_markers.new(nm, frame=f0)
     f0 += n
+  # hard cuts: hold every key so nothing (objects or camera) interpolates across a cut or within a frame gap
   scene.frame_start, scene.frame_end = 1, f0 - 1
+  scene.render.filepath = "//raw/"
+  scene.render.use_file_extension = True
+  # motion blur would smear across cuts on the shared timeline; `reel` (per-shot bake with pad frames) keeps it
+  scene.render.use_motion_blur = False
   path = os.path.join(a.out, f"robofarm_{'_'.join(names) if len(names) <= 3 else 'reel'}.blend")
   try:
     bpy.ops.file.pack_all()
   except Exception as e:
     print("pack:", e)
   bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
-  print(f"blend -> {path}  ({os.path.getsize(path) / 1e6:.0f} MB, frames 1..{f0 - 1})")
+  print(f"blend -> {path}  ({os.path.getsize(path) / 1e6:.0f} MB, frames 1..{f0 - 1}, baked in {time.time() - t0:.0f}s)")
+  print("render it anywhere:  blender -b", os.path.basename(path), "-a -- --cycles-device METAL   (or OPTIX / CUDA / CPU)")
+  print("then finish it:      python tools/render_cycles.py finish --raw <dir with raw/0001.png ...> --shots", ",".join(names))
+
+
+def cmd_finish(a) -> None:
+  """Lens + captions + encode for frames rendered from the `blend` file (raw/0001.png ... on one timeline)."""
+  names = a.shots or [sh[0] for sh in FD.SHOTS]
+  first = Image.open(os.path.join(a.raw, "0001.png"))
+  fin = Finish(*first.size)
+  out_dir = os.path.join(a.out, "finish")
+  os.makedirs(out_dir, exist_ok=True)
+  g = 1
+  for nm in names:
+    si, shot = shot_by_name(nm)
+    n = int(round(shot[1] * FD.FPS))
+    for k in range(n):
+      src = os.path.join(a.raw, f"{g:04d}.png")
+      if not os.path.isfile(src):
+        raise SystemExit(f"missing {src}")
+      im = fin.lens(np.asarray(Image.open(src).convert("RGB")), seed=k)
+      if not a.no_overlays:
+        im = fin.overlays(im, si, k, n)
+      if k == 0 and si > 0:
+        im = (im.astype(np.float32) * 0.55).astype(np.uint8)
+      Image.fromarray(im).save(os.path.join(out_dir, f"{g:04d}.png"))
+      g += 1
+  mp4 = os.path.join(a.out, "robofarm_demo_cycles.mp4")
+  subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FD.FPS), "-start_number", "1",
+                  "-i", os.path.join(out_dir, "%04d.png"), "-c:v", "libx264", "-preset", "slow", "-crf", "17",
+                  "-pix_fmt", "yuv420p", "-profile:v", "high", "-movflags", "+faststart", mp4], check=True)
+  print(f"finished {g - 1} frames ->", mp4)
 
 
 if __name__ == "__main__":
   ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-  ap.add_argument("cmd", choices=["stills", "still", "shot", "reel", "blend"])
+  ap.add_argument("cmd", choices=["stills", "still", "shot", "reel", "blend", "finish"])
   ap.add_argument("--ep", default="/tmp/video")
   ap.add_argument("--out", default="/tmp/film")
   ap.add_argument("--size", default="1920x1080")
@@ -880,6 +935,7 @@ if __name__ == "__main__":
   ap.add_argument("--at", default="0.5")
   ap.add_argument("--still", default="")
   ap.add_argument("--frames", default="")
+  ap.add_argument("--raw", default="", help="finish: folder of frames rendered from the .blend")
   ap.add_argument("--samples", type=int, default=96)
   ap.add_argument("--noise", type=float, default=0.04)
   ap.add_argument("--sun-elev", dest="sun_elev", type=float, default=46.0)
@@ -893,7 +949,10 @@ if __name__ == "__main__":
   ap.add_argument("--no-dof", dest="no_dof", action="store_true")
   ap.add_argument("--no-overlays", dest="no_overlays", action="store_true")
   ap.add_argument("--rebuild", action="store_true")
+  ap.add_argument("--draft", action="store_true", help="fast preset: 16 samples, fewer bounces, no motion blur")
   a = ap.parse_args()
+  if a.draft:
+    a.samples, a.noise, a.no_mblur = min(a.samples, 16), max(a.noise, 0.12), True
   a.size = tuple(int(v) for v in a.size.split("x"))
   a.shots = [s for s in a.shots.split(",") if s]
   a.at = [float(v) for v in a.at.split(",")]
@@ -905,5 +964,7 @@ if __name__ == "__main__":
     cmd_shots(a, a.shots or [FD.SHOTS[0][0]])
   elif a.cmd == "reel":
     cmd_reel(a)
+  elif a.cmd == "finish":
+    cmd_finish(a)
   else:
     cmd_blend(a)
