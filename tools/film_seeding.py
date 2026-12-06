@@ -89,20 +89,26 @@ def grow_segments():
   camera rises up the rack. Opens on the last view of clip 2. Segments must not overlap in time."""
   end2 = (_pz(-4.05, 1.1, 1.62), _pz(-2.4, 2.1, 1.0))
   cart = (_pz(-4.5, -4.7, 1.75), _pz(-2.8, -3.5, 0.95))
-  convoy0 = (_pz(3.2, -4.5, 1.4), _pz(-1.5, -3.7, 0.6))       # head-on: the carts drive toward the camera in a row
-  convoy1 = (_pz(3.6, -4.6, 1.6), _pz(-1.0, -3.7, 0.6))
+  convoy0 = (_pz(2.6, -4.35, 1.15), _pz(-0.5, -3.7, 0.75))       # head-on: the carts drive toward the camera in a row
+  convoy1 = (_pz(3.0, -4.4, 1.3), _pz(-1.0, -3.7, 0.7))
   close = (_gz(-3.5, -3.4, 1.5), _gz(-3.6, -1.9, 1.05))
   shelf = (_gz(-2.55, -1.75, 2.05), _gz(-4.0, -0.43, 1.78))
   shelf_in = (_gz(-2.75, -1.45, 1.98), _gz(-4.0, -0.43, 1.76))
-  plant0 = (_gz(-4.4, -2.2, 1.9), _gz(-3.0, -3.2, 1.15))
-  plant1 = (_gz(-3.9, -2.5, 1.6), _gz(-2.6, -3.3, 1.0))
+  plant0 = (_gz(-4.4, -2.2, 1.9), _gz(-3.0, -3.2, 1.05))        # zoomed in from the clear side view (moving closer hides the arm)
+  plant1 = (_gz(-4.3, -2.3, 1.8), _gz(-2.8, -3.25, 0.95))
   rise = (_gz(-2.6, -1.9, 3.2), _gz(-4.0, -0.43, 2.5))
+  scout0 = (_gz(-1.0, -2.9, 2.6), _gz(0.0, 0.0, 0.8))         # M20 walks up the middle aisle, scan fans sweeping
+  scout1 = (_gz(-0.9, -1.8, 2.3), _gz(0.0, 1.8, 0.8))
+  sh2_0 = (_gz(2.95, -2.6, 1.9), _gz(3.6, 0.9, 2.1))          # shuttle 1 pulls a tray from rack D and runs it toward the camera
+  sh2_1 = (_gz(2.7, -2.4, 1.7), _gz(2.2, -0.4, 1.2))
   return [
-      (297.0, 309.5, 8.9, "PICK UP", "The nursery arm loads a tray of grown seedlings on the cart", end2, cart, 48, 10),
-      (322.0, 336.0, 8.75, "CONVOY", "Three cart robots bring trays to the grow zone", convoy0, convoy1, 50, 11),
-      (343.4, 357.6, 9.5, "SHELVE", "The shuttle lifts the tray off the cart and onto a shelf", close, shelf, 42, 12),
-      (357.6, 362.5, 3.1, "PLANT TOWERS", "An arm plugs seedlings into the rotating towers", plant0, plant1, 45, 13),
-      (366.9, 374.0, 3.2, "GROW", "Under the lights the seedlings grow into heads (time-lapse)", shelf_in, rise, 50, 14),
+      (297.0, 312.5, 5.2, "PICK UP", "The nursery arm loads a tray of grown seedlings on the cart", end2, cart, 48, 10),
+      (318.0, 338.0, 6.25, "CONVOY", "Three cart robots bring trays to the grow zone", convoy0, convoy1, 30, 11),
+      (343.4, 357.6, 4.7, "SHELVE", "The shuttle lifts the tray off the cart and onto a shelf", close, shelf, 42, 12),
+      (357.6, 366.0, 2.3, "PLANT TOWERS", "An arm plugs seedlings into the rotating towers", plant0, plant1, 28, 13),
+      (366.9, 374.0, 2.37, "GROW", "Under the lights the seedlings grow into heads (time-lapse)", shelf_in, rise, 50, 14),
+      (379.0, 385.0, 3.0, "SCOUT", "A walking robot scans every shelf for problems", scout0, scout1, 50, 15),
+      (386.5, 399.0, 5.7, "SHUTTLE 2", "A second shuttle moves another tray between racks", sh2_0, sh2_1, 40, 16),
   ]
 
 
@@ -159,7 +165,7 @@ def main() -> None:
   global WORLD, STEP0, T_END, NSTEPS
   if a.shots == "grow":
     SEGMENTS[:] = grow_segments()
-    WORLD, STEP0, T_END, NSTEPS = True, 9, SEGMENTS[-1][1], 14
+    WORLD, STEP0, T_END, NSTEPS = True, 9, SEGMENTS[-1][1], 16
   if a.shots == "handoff":
     SEGMENTS[:] = handoff_segments()
     WORLD, STEP0, T_END = True, 6, SEGMENTS[-1][1]
