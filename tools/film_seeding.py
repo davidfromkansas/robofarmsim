@@ -73,7 +73,7 @@ def handoff_segments():
        (_pz(-4.25, -2.2, 1.80), _pz(-2.8, -2.75, 0.95)), (_pz(-4.2, -2.1, 1.72), _pz(-2.8, -2.45, 0.93)), 50, 8),
       (279.0, 290.3, 4.52, "MIST + SPROUT", "The boom mists the new trays and the seeds sprout (time-lapse)",
        close0, close1, 40, 9),
-      (290.3, 295.0, 3.9, "GROW ON", "Older seedlings further along the bench are ready for the towers",
+      (290.3, 295.0, 2.35, "GROW ON", "Older seedlings further along the bench are ready for the towers",
        close1, (_pz(-4.05, 1.1, 1.62), _pz(-2.4, 2.1, 1.0)), 46, 9),
   ]
 
