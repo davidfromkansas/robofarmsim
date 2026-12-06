@@ -63,6 +63,8 @@ CRUMB = mat("fleet_crumb", (0.66, 0.55, 0.42, 1), specular=0.03, shininess=0.05,
 VERM = mat("fleet_vermiculite", (1.0, 1.0, 1.0, 1), specular=0.15, shininess=0.2, roughness=0.85, tex="zones_vermiculite", tile=0.07)
 SEED = mat("fleet_seed", (0.70, 0.55, 0.32, 1), specular=0.05, shininess=0.1)
 BRISTLE = mat("fleet_bristle", (0.99, 0.84, 0.22, 1), specular=0.05, shininess=0.05, roughness=0.95)
+SPROUT_S = mat("fleet_sprout_stem", (0.82, 0.92, 0.66, 1), specular=0.2, shininess=0.3, roughness=0.6)
+SPROUT_L = mat("fleet_sprout_leaf", (0.34, 0.76, 0.24, 1), specular=0.3, shininess=0.4, roughness=0.5)
 DROPLET = mat("fleet_droplet", (0.93, 0.98, 1.0, 0.9), emission=0.6, specular=0.6, shininess=0.8)
 MIST = mat("fleet_mist", (0.78, 0.92, 1.0, 0.16), specular=0.0, shininess=0.0)
 GLOW = mat("fleet_glow", (0.35, 0.95, 0.85, 1), emission=0.95, specular=0.0)
@@ -1291,6 +1293,12 @@ def boom(K: Kit) -> None:
     K.box(GLOW, (x, 0, -0.0405), (0.04, 0.02, 0.001))
 
   # ---- mist cones ---------------------------------------------------------------------------------------------------
+  # seedling parts (sprouts.py): stem with its base at the origin; one seed leaf lying along +x from the origin
+  K.group = "sprout_stem"
+  K.can(SPROUT_S, (0, 0, 0), "z", 0.0019, 0.0285, 6, r1=0.0014)
+  K.group = "sprout_leaf"
+  with K.at((0.0110, 0, 0), None, (0.0105, 0.0060, 0.0011)):
+    K.ball(SPROUT_L, (0, 0, 0), 1.0, n=10, k=4)
   # fine mist: small clusters of droplets (mist.py moves them from the nozzles down onto the plants)
   drng = np.random.default_rng(5)
   for q in range(4):

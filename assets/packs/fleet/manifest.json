@@ -415,6 +415,30 @@
    "shininess": 0.05,
    "roughness": 0.95
   },
+  "cp_fleet_sprout_stem": {
+   "rgba": [
+    0.82,
+    0.92,
+    0.66,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.2,
+   "shininess": 0.3,
+   "roughness": 0.6
+  },
+  "cp_fleet_sprout_leaf": {
+   "rgba": [
+    0.34,
+    0.76,
+    0.24,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.4,
+   "roughness": 0.5
+  },
   "cp_fleet_droplet": {
    "rgba": [
     0.93,
@@ -3340,6 +3364,22 @@
    "group": "sl_tray",
    "verts": 960,
    "faces": 960
+  },
+  {
+   "name": "sprout_leaf__cp_fleet_sprout_leaf",
+   "obj": "sprout_leaf__cp_fleet_sprout_leaf.obj",
+   "material": "cp_fleet_sprout_leaf",
+   "group": "sprout_leaf",
+   "verts": 60,
+   "faces": 96
+  },
+  {
+   "name": "sprout_stem__cp_fleet_sprout_stem",
+   "obj": "sprout_stem__cp_fleet_sprout_stem.obj",
+   "material": "cp_fleet_sprout_stem",
+   "group": "sprout_stem",
+   "verts": 36,
+   "faces": 20
   },
   {
    "name": "tug_beacon__cp_fleet_dark",

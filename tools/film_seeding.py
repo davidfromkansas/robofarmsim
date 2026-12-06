@@ -64,13 +64,17 @@ def handoff_segments():
   import handoff as H
   c0 = tuple(to_world(CART_VIEW[0])), tuple(to_world(CART_VIEW[1]))
   nx, ny, _ = H.nursery_park()
-  return [
-      (221.3, 238.8, 9.2, "TO THE NURSERY", "A self-driving robot carries the cart of seeded trays",
-       c0, (_pz(-5.9, -4.9, 1.9), (nx, ny, 0.8)), 48),      # stays near the line end and watches the cart drive off to the benches
-      (241.0, 279.0, 10.56, "SET OUT", "The loader lays the trays on the bench",
-       (_pz(-4.25, -2.2, 1.80), _pz(-2.8, -2.75, 0.95)), (_pz(-4.2, -2.1, 1.72), _pz(-2.8, -2.45, 0.93)), 50),
-      (281.0, 292.0, 4.78, "GROW ON", "Mist keeps the seedlings moist until they are ready for the towers",
-       (_pz(-4.2, -2.1, 1.72), _pz(-2.8, -2.45, 0.93)), (_pz(-4.05, 1.1, 1.62), _pz(-2.4, 2.1, 1.0)), 50),
+  close0 = (_pz(-3.95, -2.39, 1.55), _pz(-2.8, -2.39, 0.9))
+  close1 = (_pz(-3.5, -2.6, 1.25), _pz(-2.8, -2.39, 0.9))
+  return [   # last element: caption step number
+      (221.3, 238.8, 11.7, "TO THE NURSERY", "A self-driving robot carries the cart of seeded trays",
+       c0, (_pz(-5.9, -4.9, 1.9), (nx, ny, 0.8)), 48, 7),      # stays near the line end and watches the cart drive off to the benches
+      (241.0, 278.5, 14.4, "SET OUT", "The loader lays the trays on the bench",
+       (_pz(-4.25, -2.2, 1.80), _pz(-2.8, -2.75, 0.95)), (_pz(-4.2, -2.1, 1.72), _pz(-2.8, -2.45, 0.93)), 50, 8),
+      (279.0, 290.3, 4.52, "MIST + SPROUT", "The boom mists the new trays and the seeds sprout (time-lapse)",
+       close0, close1, 40, 9),
+      (290.3, 295.0, 3.9, "GROW ON", "Older seedlings further along the bench are ready for the towers",
+       close1, (_pz(-4.05, 1.1, 1.62), _pz(-2.4, 2.1, 1.0)), 46, 9),
   ]
 
 
@@ -177,7 +181,8 @@ def main() -> None:
     im = post.grade(ren.render())
     dur = (seg[1] - seg[0]) / seg[2]
     fade = (1.0 if a.total > 0 else min(1.0, u * dur / 0.35, (1 - u) * dur / 0.25)) if a.mode == "render" and si < len(SEGMENTS) - 1 else min(1.0, u * dur / 0.35 + (a.mode != "render"))
-    im = post.caption(im, str(STEP0 + si + 1), seg[3], seg[4], max(0.0, fade), step=STEP0 + si + 1, nsteps=NSTEPS)
+    num = seg[8] if len(seg) > 8 else STEP0 + si + 1
+    im = post.caption(im, str(num), seg[3], seg[4], max(0.0, fade), step=num, nsteps=NSTEPS)
     if seg[2] != 1.0:
       im = speed_tag(im, round(seg[2], 1))
     if enc:

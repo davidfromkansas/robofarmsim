@@ -457,6 +457,11 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   puffs = [f"{groups[f'mist_puff{q}'][0]['name']}_mesh" for q in range(mist.N_VARIANTS) if groups.get(f"mist_puff{q}")]
   mat("fl_droplet", [0.90, 0.97, 1.0, 0.85], emission=0.45)
   mat("fl_haze", [0.90, 0.96, 1.0, 0.04], emission=0.7, specular=0.0, shininess=0.0)
+  import sprouts
+  gm = lambda g: (f"{groups[g][0]['name']}_mesh", groups[g][0]["material"]) if groups.get(g) else (None, None)
+  (stem_mesh, stem_mat), (leaf_mesh, leaf_mat) = gm("sprout_stem"), gm("sprout_leaf")
+  mat("fl_sprout_stem", [0.80, 0.90, 0.62, 1]); mat("fl_sprout_leaf", [0.36, 0.75, 0.25, 1])
+  sprouts.add_sprouts(spec, world, stem_mesh, leaf_mesh, stem_mat or "fl_sprout_stem", leaf_mat or "fl_sprout_leaf")
   mist.add_mist(spec, world, puffs, groups["mist_puff0"][0]["material"] if puffs else "fl_droplet", "fl_haze")
 
   # ---- UV-C robot circling the Reset pond ----------------------------------
@@ -737,7 +742,7 @@ class FleetController:
     self._write(data.ctrl, self._t_now)
     self.seedline.pre_step(data)
     self.handoff.pre_step(data)
-    self.mist.pre_step(data)
+    self.mist.pre_step(data, self.handoff.wants_spray())
     if self.enable_vision:
       if self.vision is None:
         try:
@@ -862,7 +867,9 @@ class FleetController:
     S(ctrl, "hall_turntable", 0.3)
 
     # Misting boom sweeps the nursery
-    S(ctrl, "boom_v", L.NURSERY_V0 + (L.NURSERY_V1 - L.NURSERY_V0) * _tri(t, 28.0))
+    bv = L.NURSERY_V0 + (L.NURSERY_V1 - L.NURSERY_V0) * _tri(t, 28.0)
+    tv, tw = self.handoff.boom_override()          # while the new trays are being misted the boom parks over them
+    S(ctrl, "boom_v", (1.0 - tw) * bv + tw * tv)
 
     # Forklift: pick at the cold room, raise, drive to the truck dock, lower, return
     cyc_f = 44.0

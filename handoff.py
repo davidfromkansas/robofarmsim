@@ -208,7 +208,18 @@ class HandoffController:
     x, y, yaw = cart_path(0.0)
     self.cmd: dict[str, float] = {"amr_x": x, "amr_y": y, "amr_yaw": yaw, "amr_lift": 0.0, "nu_v": SLOT_V[1], "nu_z": 0.0}
     self.stage = "wait"
+    self._data = None
+    from sprouts import Sprouts, TOTAL_T
+    self.sprouts = Sprouts(model)
+    self.sprouts.total = TOTAL_T
     self._gen = self._script()
+
+  # where the misting boom should be while it tends the new trays: (target v, blend weight 0..1), and whether it must spray
+  def boom_override(self) -> tuple[float, float]:
+    return SLOT_V[1], float(self.cmd.get("_boom_w", 0.0)) if self.ok else 0.0
+
+  def wants_spray(self) -> bool:
+    return self.ok and self.cmd.get("_spray", 0.0) > 0.5
 
   def _wait(self, sec: float):
     for _ in range(max(1, int(sec / self.dt))):
@@ -263,6 +274,21 @@ class HandoffController:
       yield from self._wait(0.3)
       yield from self._move(1.0, nu_z=0.0)
     yield from self._move(1.5, nu_v=SLOT_V[0] + 0.25)
+    # the mist boom parks over the new trays and sprays; the seeds sprout (time-lapse), then the boom goes back to its sweep
+    self.stage = "mist"
+    self.cmd["_spray"] = 1.0
+    yield from self._move(2.5, _boom_w=1.0)
+    yield from self._wait(2.5)
+    self.stage = "sprout"
+    t0 = float(self._data.time)
+    while float(self._data.time) - t0 < self.sprouts.total:
+      self.sprouts.update(self._data, float(self._data.time) - t0)
+      if float(self._data.time) - t0 > 4.5:
+        self.cmd["_spray"] = 0.0
+      yield
+    self.sprouts.update(self._data, 1e3)
+    self.cmd["_spray"] = 0.0
+    yield from self._move(3.0, _boom_w=0.0)
     self.stage = "done"
     while True:
       yield
@@ -270,6 +296,7 @@ class HandoffController:
   def pre_step(self, data: mujoco.MjData) -> None:
     if not self.ok:
       return
+    self._data = data
     next(self._gen)
     for n, v in self.cmd.items():
       i = self.a.get(n)

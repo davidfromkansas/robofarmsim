@@ -34,7 +34,7 @@ def nozzle_u(k: int) -> float:
 
 def active_nozzles() -> list[int]:
   """Nozzles that hang over a bench; the ones over the aisles stay shut."""
-  return [k for k in range(N_NOZZLES) if any(abs(nozzle_u(k) - bu) < L.NURSERY_BENCH_W / 2 - 0.05 for bu in L.NURSERY_BENCH_U)]
+  return [k for k in range(N_NOZZLES) if any(abs(nozzle_u(k) - bu) < L.NURSERY_BENCH_W / 2 for bu in L.NURSERY_BENCH_U)]
 
 
 def boom_v(t):
@@ -105,21 +105,31 @@ class MistFX:
     cx, cy, yaw = L.zone_frame("propagate")
     self.c, self.s, self.cx, self.cy = math.cos(yaw), math.sin(yaw), cx, cy
     self.z0 = L.NURSERY_BOOM_Z - NOZZLE_DROP
+    self.dt = model.opt.timestep
+    self.nh = int(LIFE / self.dt) + 3
+    self.hv = np.full(self.nh, L.NURSERY_V0)        # where the boom was (its own position reading) over the last LIFE seconds
+    self.hon = np.zeros(self.nh, bool)              # and whether it was spraying
+    self.head = 0
+    j = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "boom_v")
+    self.qadr = int(model.jnt_qposadr[j]) if j >= 0 else -1
 
-  def pre_step(self, data: mujoco.MjData) -> None:
+  def pre_step(self, data: mujoco.MjData, extra_spray: bool = False) -> None:
     if not self.ok:
       return
     t = float(data.time)
+    self.head = (self.head + 1) % self.nh
+    self.hv[self.head] = data.qpos[self.qadr] if self.qadr >= 0 else boom_v(t)
+    self.hon[self.head] = bool(spraying(t)) or extra_spray
     age = self.t0 + (t + self.phase) % self.span          # time since this bit of mist left the nozzle
-    born = t - age
-    on = spraying(born) & (born >= 0.0)
+    idx = (self.head - np.minimum((age / self.dt).astype(int), self.nh - 1)) % self.nh
+    on = self.hon[idx]
     f = age / LIFE
     s = FALL * (1.0 - np.exp(-2.4 * f)) / (1.0 - math.exp(-2.4))      # fast out of the nozzle, slowing to a drift
     r = CONE * s * self.rad
     du = r * np.cos(self.ang) + 0.015 * np.sin(5.0 * t + self.wob) * f
     dv = r * np.sin(self.ang) + 0.015 * np.cos(4.3 * t + self.wob) * f
     u = self.u + du
-    v = boom_v(born) + dv
+    v = self.hv[idx] + dv
     pos = data.mocap_pos
     pos[self.ids, 0] = np.where(on, self.cx + self.c * u - self.s * v, 0.0)
     pos[self.ids, 1] = np.where(on, self.cy + self.s * u + self.c * v, 0.0)
