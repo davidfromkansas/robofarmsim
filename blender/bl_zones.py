@@ -550,6 +550,7 @@ def grow_rack(B: Builder, f: Frame, rng, crop0: int = 0, aisle: int = 1, label: 
       for su in (-0.21, 0.21):
         pu, pv = su + rng.uniform(-0.012, 0.012), sv + rng.uniform(-0.02, 0.02)
         B.disk(TRAY, (pu, pv), 0.045, z + 0.0135, n=6, frame=f)
+        PL.LOD = 1 if (t in (1, 2) and sv < -Ln / 2 + 0.45 * Ln) else 0   # detailed heads at eye level near the Loop end
         lettuce(acc, (pu, pv, z + 0.016), rad * rng.uniform(0.9, 1.1), rng, kind, stage)
     acc.flush(B, f)
     PL.LOD = 1
@@ -717,7 +718,9 @@ def vine_row(B: Builder, f: Frame, rng, crop: str, row_no: int) -> None:
   for v in np.arange(v0 + 0.25, v1 - 0.1, 0.46):
     cbox(B, ROCKWOOL, (0, v, zg + 0.125), (0.10, 0.10, 0.095), frame=f, bev=0.008)
     B.tube(BLACK, f.pt(0.105, v + 0.05, zg + 0.04), f.pt(0.03, v + 0.02, zg + 0.175), 0.003, n=3, caps=False)
+    PL.LOD = 1 if v < v0 + 0.36 * (v1 - v0) else 0     # detailed vines at the Loop end, lighter ones deep in the row
     vine_plant(B, acc, f, float(v), rng, crop, zg + 0.17, zw)
+  PL.LOD = 1
   acc.flush(B, f)
   # row marker hanging at the Loop end
   fs = f.sub(0, v0 - 0.32)
@@ -1278,7 +1281,9 @@ def build_zone_harvest(B: Builder) -> None:
     for sv in np.arange(-ln / 2 + 0.15, ln / 2 - 0.1, 0.27):
       pu = rng.uniform(-0.03, 0.03)
       B.disk(SOIL, (pu, float(sv)), 0.05, zg + 0.0712, n=8, frame=f)
+      PL.LOD = 1 if sv < -ln / 2 + 0.36 * ln else 0    # detailed crowns at the Loop end of each gutter
       strawberry_plant(acc, (pu, float(sv), zg + 0.072), rng, reach=0.235)
+    PL.LOD = 1
     acc.flush(B, f)
     sign_plate(B, f.sub(0, -ln / 2 - 0.02), f"ROW {ri + 1}", zg - 0.34, 0.30, 0.11, 0.06, accent=glow, t=0.012)
   # tote staging rack at the Loop side (clear of the porter's lane and the zone totem)
