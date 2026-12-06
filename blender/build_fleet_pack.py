@@ -885,14 +885,14 @@ def seeder(K: Kit) -> None:
     y = sg * hy
     K.extr(ALU, (-hx, y, rz), (hx, y, rz), 0.06)
     K.rbox(STEEL, (0, y, rz + 0.036), (2 * hx - 0.16, 0.020, 0.012), r=0.002)
-    for ex in (-1, 0, 1):
+    for ex in (-1, 1):                      # clear span: no middle posts in front of the work
       x = ex * 2.05
       K.extr(ALU, (x, y, floor + 0.012), (x, y, rz - 0.03), 0.06, caps=None)
       K.rbox(STEEL, (x, y, floor + 0.006), (0.16, 0.16, 0.012), r=0.003)
       for dx in (-0.055, 0.055):
         for dy in (-0.055, 0.055):
           K.bolt((x + dx, y + dy, floor + 0.012), "z", 0.006, 0.004)
-      if ex:
+      if True:
         K.tri_plate(GRAPH, (x - ex * 0.03, y, rz - 0.15), (x - ex * 0.03, y, rz - 0.03), (x - ex * 0.16, y, rz - 0.03), 0.008)
         K.rbox(RUBBER, (ex * (hx - 0.08), y, rz + 0.05), (0.03, 0.03, 0.03), r=0.006)
     K.box(RUBBER, (0, y + sg * 0.0312, rz + 0.015), (2 * hx - 0.3, 0.002, 0.016))

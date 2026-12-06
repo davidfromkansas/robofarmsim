@@ -2546,8 +2546,8 @@
    "obj": "sl_gantry_frame__cp_fleet_alu.obj",
    "material": "cp_fleet_alu",
    "group": "sl_gantry_frame",
-   "verts": 960,
-   "faces": 480
+   "verts": 768,
+   "faces": 384
   },
   {
    "name": "sl_gantry_frame__cp_fleet_dark",
@@ -2642,8 +2642,8 @@
    "obj": "sl_gantry_frame__cp_fleet_steel.obj",
    "material": "cp_fleet_steel",
    "group": "sl_gantry_frame",
-   "verts": 1616,
-   "faces": 1334
+   "verts": 1184,
+   "faces": 990
   },
   {
    "name": "sl_gantry_frame__cp_fleet_yellow",
