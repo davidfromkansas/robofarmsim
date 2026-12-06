@@ -47,12 +47,12 @@ def record(out: str, seed: int, duration: float) -> None:
   ctrl = FarmController(model, data, meta, enable_vision=True, conveyor_speed=0.18)
   print(f"built in {time.time() - t0:.0f}s", flush=True)
   n = int(duration / model.opt.timestep)
-  T, Q, MP, MQ = [], [], [], []
+  T, Q, MP, MQ, C = [], [], [], [], []
   t0 = time.time()
   for step in range(n):
     if step % REC_EVERY == 0:
       T.append(data.time); Q.append(data.qpos.copy())
-      MP.append(data.mocap_pos.copy()); MQ.append(data.mocap_quat.copy())
+      MP.append(data.mocap_pos.copy()); MQ.append(data.mocap_quat.copy()); C.append(data.ctrl.astype(np.float32))
     ctrl.pre_step(data)
     mujoco.mj_step(model, data)
     ctrl.post_step(data)
@@ -65,7 +65,7 @@ def record(out: str, seed: int, duration: float) -> None:
   os.makedirs(out, exist_ok=True)
   mujoco.mj_saveModel(model, os.path.join(out, "episode.mjb"))
   np.savez_compressed(os.path.join(out, "episode.npz"), t=np.array(T), qpos=np.array(Q, np.float32).astype(np.float64),
-                      mocap_pos=np.array(MP), mocap_quat=np.array(MQ), nan=bool(np.isnan(data.qpos).any()))
+                      mocap_pos=np.array(MP), mocap_quat=np.array(MQ), ctrl=np.array(C), nan=bool(np.isnan(data.qpos).any()))
   print(f"recorded {len(T)} states, {duration:.0f}s sim in {time.time() - t0:.0f}s wall, nan={bool(np.isnan(data.qpos).any())}")
 
 
@@ -195,28 +195,36 @@ class Post:
     f *= self.vig
     return (np.clip(f, 0, 1) * 255.0 + 0.5).astype(np.uint8)
 
-  def caption(self, im: np.ndarray, num: str, title: str, sub: str, a: float) -> np.ndarray:
+  def caption(self, im: np.ndarray, num: str, title: str, sub: str, a: float, step: int = 0, nsteps: int = 8) -> np.ndarray:
     """Lower-left step caption; a in [0,1] is the fade/slide amount."""
     if a <= 0:
       return im
     s = self.h / 1080.0
     layer = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
     dr = ImageDraw.Draw(layer)
-    x0 = int((70 - 40 * (1 - a)) * s); y0 = int(self.h - 235 * s)
+    x0 = int((70 - 40 * (1 - a)) * s); y0 = int(self.h - 285 * s)
     al = int(255 * a)
     # soft corner gradient (fades up and to the right) so text reads on any shot
-    gh, gw = int(320 * s), int(self.w * 0.7)
+    gh, gw = int(430 * s), int(self.w)
     gy = (np.arange(gh) / gh)[:, None] ** 1.4
-    gx = np.clip(1.0 - np.arange(gw) / gw, 0, 1)[None, :] ** 1.2
+    gx = np.clip(1.15 - np.arange(gw) / gw, 0, 1)[None, :] ** 0.8
     shade = np.zeros((gh, gw, 4), np.uint8)
-    shade[..., 3] = (150 * a * gy * gx).astype(np.uint8)
+    shade[..., 3] = (200 * a * gy * gx).astype(np.uint8)
     layer.paste(Image.fromarray(shade, "RGBA"), (0, self.h - gh))
-    fn, ft, fs = _font(FONT_BOLD, int(150 * s)), _font(FONT_BOLD, int(84 * s)), _font(FONT_MED, int(34 * s))
+    fn, ft, fs = _font(FONT_BOLD, int(150 * s)), _font(FONT_BOLD, int(84 * s)), _font(FONT_MED, int(50 * s))
     dr.text((x0, y0 - int(20 * s)), num, font=fn, fill=(120, 255, 170, al))
     nx = x0 + int(dr.textlength(num, font=fn) + 26 * s)
     dr.rectangle([nx, y0 + int(18 * s), nx + int(6 * s), y0 + int(140 * s)], fill=(255, 255, 255, al))
     dr.text((nx + int(28 * s), y0 + int(6 * s)), title, font=ft, fill=(255, 255, 255, al))
-    dr.text((nx + int(30 * s), y0 + int(104 * s)), sub, font=fs, fill=(225, 235, 230, al))
+    dr.text((nx + int(30 * s), y0 + int(104 * s)), sub, font=fs, fill=(240, 246, 242, al), stroke_width=max(1, int(2 * s)), stroke_fill=(0, 0, 0, int(al * 0.6)))
+    if step:
+      # lifecycle progress bar: 8 segments, the current step lit
+      bx0, bx1, by = int(70 * s), int(self.w - 70 * s), int(self.h - 62 * s)
+      seg = (bx1 - bx0) / nsteps
+      for i in range(nsteps):
+        col = (120, 255, 170, al) if i + 1 == step else ((235, 240, 238, int(al * 0.75)) if i + 1 < step else (255, 255, 255, int(al * 0.25)))
+        dr.rounded_rectangle([bx0 + i * seg + 5 * s, by, bx0 + (i + 1) * seg - 5 * s, by + int((14 if i + 1 == step else 8) * s)],
+                             radius=int(4 * s), fill=col)
     return np.asarray(Image.alpha_composite(Image.fromarray(im).convert("RGBA"), layer).convert("RGB"))
 
   def card(self, im: np.ndarray, big: str, small: str, a: float, dim: float = 0.45, tag: str = "") -> np.ndarray:
@@ -322,14 +330,20 @@ def events(out: str) -> None:
 #    ep is already posed at the shot's sim time, so cameras can track bodies with ep.body(name).
 # ----------------------------------------------------------------------------------------------
 STEPS = {
-    1: ("01", "SEED", "gantry seeder fills the plug trays"),
-    2: ("02", "PROPAGATE", "vision-guided arms cull and load seedlings"),
-    3: ("03", "GROW", "hydroponic transplant, vertical racks, tower carousels"),
-    4: ("04", "CARE", "pruning, pollination and crop scouting"),
-    5: ("05", "HARVEST", "ripe fruit picked off the vine"),
-    6: ("06", "GRADE + PACK", "sorted on the line, sealed in clamshells"),
-    7: ("07", "STORE + SHIP", "humanoid runs crates to the cold dock"),
-    8: ("08", "HARVEST HALL", "grown, picked and served under one dome"),
+    1: ("01", "SEED", "A gantry robot plants seeds, tray by tray"),
+    2: ("02", "PROPAGATE", "Robot arms sort seedlings and send the tray on"),
+    3: ("03", "GROW", "Young plants move into the hydroponic channels"),
+    4: ("04", "CARE", "Robots prune bad leaves and pollinate flowers"),
+    5: ("05", "HARVEST", "A robot picks the ripe tomato off the vine"),
+    6: ("06", "GRADE + PACK", "Fruit rides the line and the pack is sealed"),
+    7: ("07", "STORE + SHIP", "A humanoid carries the crate to cold storage"),
+    8: ("08", "HARVEST HALL", "Fresh crates roll in, ready to eat"),
+}
+# optional per-shot caption line (overrides the step's line)
+SHOT_LINES = {
+    "growzone": "Towers and racks grow them under LED light",
+    "drone": "A drone finds a blossom and hovers to pollinate it",
+    "express": "Crates ride the Harvest Express conveyor",
 }
 
 
@@ -348,85 +362,79 @@ def shot_open(ep, u):
 
 def shot_seed(ep, u):
   h = ep.body("seeder_head")
+  c = np.array([-11.2, 5.1, 1.2])          # middle of the seeding table
+  tgt = lerp(c, h, 0.9) + [0, 0, -0.3]
   e = ease(u)
-  pos = polar(h, lerp(3.1, 2.3, e), lerp(192, 162, e), lerp(2.1, 1.75, e))
-  return pos, h + [0, 0, -0.3], 52, False
+  pos = tgt + polar([0, 0, 0], lerp(2.0, 1.75, e), lerp(197, 204, e), lerp(0.62, 0.55, e))
+  return pos, tgt, 50, False
 
 
 def shot_s1(ep, u):
   c = np.array([-3.8, 1.70, 0.86])
   e = ease(u)
-  pos = polar(c, lerp(1.45, 1.1, e), lerp(-28, 2, e), lerp(1.5, 1.32, e))
+  pos = polar(c, lerp(1.55, 1.3, e), lerp(-82, -62, e), lerp(1.6, 1.48, e))
   return pos, c, 52, False
 
 
 def shot_s2(ep, u):
   c = np.array([-1.35, 1.70, 0.86])
   e = ease(u)
-  pos = polar(c, lerp(1.5, 1.15, e), lerp(5, 48, e), lerp(1.55, 1.35, e))
+  pos = polar(c, lerp(1.45, 1.2, e), lerp(14, 40, e), lerp(1.55, 1.4, e))
   return pos, c, 52, False
 
 
 def shot_growzone(ep, u):
   c = ep.body("carousel0")
   e = ease(u)
-  pos = polar(c, lerp(6.2, 4.6, e), lerp(34, 62, e), lerp(1.5, 2.5, e))
-  return pos, c + [0, 0, lerp(1.6, 1.1, e)], 60, False
+  pos = polar(c, lerp(6.0, 4.6, e), lerp(36, 60, e), lerp(1.5, 2.4, e))
+  return pos, c + [0, 0, lerp(1.6, 1.15, e)], 60, False
 
 
 def shot_s3(ep, u):
-  c = np.array([0.78, 1.86, 1.12])
-  pos = np.array([lerp(1.75, 0.2, ease(u)), lerp(0.55, 0.75, ease(u)), lerp(1.25, 1.4, ease(u))])
-  return pos, c, 46, False
+  c = np.array([0.78, 1.86, 1.08])
+  e = ease(u)
+  pos = np.array([lerp(1.6, 0.55, e), lerp(0.55, 0.7, e), lerp(1.25, 1.38, e)])
+  return pos, c, 48, False
 
 
-def shot_carezone(ep, u):
+def shot_drone(ep, u):
   d = ep.body("drone0")
-  cart = ep.body("care_cart")
-  pos = d + lerp([-0.7, -2.2, 0.5], [0.1, -2.3, 0.3], ease(u))
-  return pos, lerp(d, cart + [0, 0, 1.3], 0.35), 58, False
+  b = ep.body("care_flower0_1")            # the blossom truss this drone visit ends at
+  e = ease(u)
+  pos = b + lerp([-0.95, -1.0, -0.35], [-0.6, -0.7, -0.28], e)
+  return pos, lerp(b + [0, 0, 0.12], d, 0.4), 56, False
 
 
 def shot_s4(ep, u):
   f = ep.body("vine_tomato_2")
   c = np.array([2.96, -1.83, 1.12])
-  tgt = lerp(c, f, 0.55)
-  pos = np.array([lerp(3.75, 2.6, ease(u)), lerp(-0.75, -0.9, ease(u)), lerp(1.2, 1.32, ease(u))])
+  tgt = lerp(c, f, 0.6)
+  e = ease(u)
+  pos = np.array([lerp(3.7, 2.7, e), lerp(-0.75, -0.9, e), lerp(1.22, 1.32, e)])
   return pos, tgt, 42, False
 
 
-def shot_g2(ep, u):
-  b = ep.body("g2_base")
-  e = ease(u)
-  pos = polar(b, lerp(3.6, 2.7, e), lerp(142, 116, e), lerp(1.3, 1.6, e))
-  return pos, b + [0, 0, 1.0], 55, False
-
-
 def shot_s5(ep, u):
-  c = ep.body("clamshell_0") + [0, 0.0, 0.05]
+  c = ep.body("clamshell_0") + [0, 0.12, 0.06]
   e = ease(u)
-  pos = polar(c, lerp(1.25, 0.9, e), lerp(52, 100, e), lerp(1.3, 1.16, e))
+  pos = polar(c, lerp(1.35, 1.0, e), lerp(58, 96, e), lerp(1.34, 1.2, e))
   return pos, c, 50, False
 
 
 def shot_s6(ep, u):
   p = ep.body("g1_dispatch_pelvis")
+  cr = ep.body("shipping_crate_0")
   e = ease(u)
-  pos = np.array([p[0] - lerp(1.5, 1.1, e), p[1] + lerp(1.0, 0.75, e), lerp(0.7, 1.05, e)])
-  return pos, p + [0.0, -0.1, 0.12], 54, False
+  pos = lerp([-3.0, 1.2, 1.45], [-3.4, 0.9, 1.5], e)
+  return pos, lerp(p + [0.0, -0.3, 0.1], cr, 0.4), lerp(50, 44, e), False
 
 
 def shot_express(ep, u):
   c = ep.body("express_crate1")
-  pos = c + lerp([1.9, -1.3, 0.25], [-1.2, -1.9, 0.55], ease(u))
-  return pos, c + [0, 0, 0.08], 58, False
-
-
-def shot_forklift(ep, u):
-  f = ep.body("forklift")
+  deck = np.array([-11.35, -4.62, 0.78])
   e = ease(u)
-  pos = polar(f, lerp(4.6, 4.0, e), lerp(238, 264, e), lerp(1.9, 2.2, e))
-  return pos, f + [0, 0, 0.9], 52, False
+  pos = deck + lerp([1.3, -1.9, 1.15], [0.5, -1.55, 1.0], e)
+  return pos, lerp(c, deck + [0.5, 0.2, 0.0], 0.6) + [0, 0, -0.38], 56, False
 
 
 def shot_hall(ep, u):
@@ -438,31 +446,28 @@ def shot_hall(ep, u):
 
 def shot_close(ep, u):
   e = ease(u)
-  c = ep.body("hall_turntable")
   pos = lerp([-9.5, -14.5, 7.4], [-46.0, -29.0, 26.0], e ** 1.5)
   tgt = lerp([-5.0, -3.0, 1.0], [0.0, 0.0, 5.0], e)
   return pos, tgt, lerp(60, 40, e), True, "wide"
 
 
 SHOTS = [
-    # name        sec   time keys (u, sim_t)                         step  camera
-    ("open",      2.4, [(0, 2.0), (1, 6.0)],                         None, shot_open),
-    ("seed",      1.8, [(0, 4.0), (1, 9.0)],                         1,    shot_seed),
-    ("s1",        2.1, [(0, 4.0), (0.25, 4.5), (0.8, 5.5), (1, 6.4)], 2,    shot_s1),
-    ("s2",        1.9, [(0, 1.2), (1, 3.0)],                         3,    shot_s2),
-    ("growzone",  1.9, [(0, 12.0), (1, 18.0)],                       3,    shot_growzone),
-    ("s3",        2.0, [(0, 4.9), (1, 7.4)],                         4,    shot_s3),
-    ("carezone",  1.7, [(0, 19.7), (1, 22.2)],                       4,    shot_carezone),
-    ("s4",        2.3, [(0, 4.9), (0.3, 5.8), (0.75, 7.0), (1, 8.4)], 5,    shot_s4),
-    ("g2",        1.5, [(0, 20.0), (1, 25.0)],                       5,    shot_g2),
-    ("s5",        2.3, [(0, 14.0), (0.35, 15.7), (0.8, 16.4), (1, 17.3)], 6, shot_s5),
-    ("s6",        2.4, [(0, 24.6), (1, 30.6)],                       7,    shot_s6),
-    ("express",   1.7, [(0, 28.0), (1, 34.0)],                       7,    shot_express),
-    ("forklift",  1.2, [(0, 12.0), (1, 16.5)],                       7,    shot_forklift),
-    ("hall",      1.9, [(0, 30.0), (1, 35.0)],                       8,    shot_hall),
-    ("close",     2.6, [(0, 35.0), (1, 41.0)],                       None, shot_close),
+    # name        sec   time keys (u, sim_t)                               step  camera
+    ("open",      3.0, [(0, 0.0), (1, 4.0)],                               None, shot_open),
+    ("seed",      4.2, [(0, 2.4), (1, 7.4)],                               1,    shot_seed),
+    ("s1",        4.6, [(0, 3.3), (1, 6.7)],                               2,    shot_s1),
+    ("s2",        4.0, [(0, 0.8), (1, 3.5)],                               3,    shot_s2),
+    ("growzone",  3.4, [(0, 12.0), (1, 18.0)],                             3,    shot_growzone),
+    ("s3",        4.4, [(0, 3.9), (1, 7.0)],                               4,    shot_s3),
+    ("drone",     4.0, [(0, 6.9), (1, 11.6)],                              4,    shot_drone),
+    ("s4",        5.2, [(0, 4.6), (0.3, 6.0), (0.6, 7.0), (1, 9.4)],       5,    shot_s4),
+    ("s5",        5.2, [(0, 12.4), (0.55, 15.9), (0.8, 16.5), (1, 17.6)],  6,    shot_s5),
+    ("s6",        6.4, [(0, 22.8), (1, 33.8)],                             7,    shot_s6),
+    ("express",   3.8, [(0, 42.0), (1, 47.6)],                             7,    shot_express),
+    ("hall",      3.2, [(0, 48.0), (1, 53.0)],                             8,    shot_hall),
+    ("close",     4.2, [(0, 53.0), (1, 60.0)],                             None, shot_close),
 ]
-TITLE = ("ROBOFARM ONE", "the indoor farm of the future")
+TITLE = ("ROBOFARM ONE", "from seed to harvest, run by robots")
 END = ("EVERY ROBOT IS\nREAL PHYSICS", "simulated in MuJoCo", "RoboFarmSim · open source")
 
 
@@ -494,7 +499,8 @@ def draw_frame(ep: Episode, post: Post, si: int, u: float, k: int, n: int, overl
     last = si == len(SHOTS) - 1 or SHOTS[si + 1][3] != step
     if last:
       a = min(a, ease((n - 1 - k) / 4.0 + 0.4))
-    im = post.caption(im, *STEPS[step], a)
+    num, title, sub = STEPS[step]
+    im = post.caption(im, num, title, SHOT_LINES.get(name, sub), a, step)
   if name == "open":
     im = post.card(im, TITLE[0], TITLE[1], min(ease(k / 5.0 + 0.3), ease((n - 1 - k) / 12.0)), dim=0.25)
   if name == "close":
@@ -516,7 +522,7 @@ def stills(out: str, size, only=None, at=(0.5,)) -> None:
       im = draw_frame(ep, post, si, uu, int(uu * (n - 1)), n)
       Image.fromarray(im).save(os.path.join(out, f"still_{sh[0]}_{int(uu * 100):03d}.png"))
       ims.append(Image.fromarray(im).resize((480, 270), Image.LANCZOS))
-  cols = 4
+  cols = len(at) if len(at) > 1 else 4
   rows = (len(ims) + cols - 1) // cols
   sheet = Image.new("RGB", (cols * 480, rows * 270), (10, 10, 10))
   for i, im in enumerate(ims):
@@ -570,7 +576,7 @@ def render(out: str, size, name: str, only=None) -> str:
 if __name__ == "__main__":
   ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
   ap.add_argument("cmd", nargs="?", default="all", choices=["all", "record", "events", "render", "stills"])
-  ap.add_argument("--out", default="/tmp/video")
+  ap.add_argument("--out", default=os.environ.get("ROBOFARM_FILM_DIR", "/tmp/video"))
   ap.add_argument("--name", default="robofarm_demo.mp4")
   ap.add_argument("--seed", type=int, default=42)
   ap.add_argument("--duration", type=float, default=48.0)
