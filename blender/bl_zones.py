@@ -925,7 +925,7 @@ def build_zone_seed(B: Builder) -> None:
     B.box(GALV, (sg * (sl / 2 - 0.05), 0, sz - 0.075), (0.03, sw - 0.13, 0.07), frame=ft)
     B.box(STAINLESS, (0, sg * 0.17, sz + 0.009), (sl - 0.24, 0.012, 0.018), frame=ft)
     B.box(GALV, (0, sg * (sw / 2 - 0.08), 0.22), (sl - 0.2, 0.03, 0.03), frame=ft)
-  B.box(RUBBER, (0, 0, sz + 0.001), (sl - 0.3, 0.30, 0.002), frame=ft)
+  B.box(RUBBER, (-0.195, 0, sz + 0.001), (3.51, 0.30, 0.002), frame=ft)      # mat under the conveyor only (ends at the end stop)
   B.box(STAINLESS, (0, 0, 0.245), (sl - 0.24, sw - 0.16, 0.012), frame=ft)
   for sx in (-sl / 2 + 0.1, -sl / 6, sl / 6, sl / 2 - 0.1):
     for sy in (-sw / 2 + 0.08, sw / 2 - 0.08):
