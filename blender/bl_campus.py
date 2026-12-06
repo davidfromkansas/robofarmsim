@@ -1,7 +1,8 @@
 """Dome, floors, wayfinding and landscape of RoboFarm One (Blender side).
 
 The campus shell: geodesic glass dome on a concrete ring wall, the suspended light halo, The Loop
-promenade and zone floors, wayfinding, and the grounds outside (lawn, service road, delivery truck).
+promenade and zone floors, wayfinding, and the Martian grounds outside (see bl_mars.py: terrain, solar farms,
+cargo rover, entry airlock).
 Layout comes from campus_layout.py; textures from tex_common.py (shared) and tex_shell.py (shell_*).
 """
 from __future__ import annotations
@@ -865,7 +866,7 @@ def _planting_bed(B: Builder, rng, spots, z: float, frame=None) -> None:
 
 
 def build_landscape(B: Builder) -> None:
-  """Perimeter planter inside the dome, lawn + service road + delivery truck outside."""
+  """Perimeter planter inside the dome; Mars outside (terrain, solar farms, rover dock, airlock: bl_mars.py)."""
   B.group = "landscape"
   a = L.DOME_BASE_R
   P = L.PLANTER_R_IN
@@ -895,51 +896,28 @@ def build_landscape(B: Builder) -> None:
         spots.append((x, y, layer))
       ang += 2.45
     _planting_bed(B, rng, spots, 0.50)
-  # --- outside: gravel margin, lawn, field ring, shelter belt --------------------------------------------
-  B.sector(GRAVEL, a + 0.43, a + 1.25, 0, 360, 0.0, 0.006, seg_deg=4)
+  # --- outside: Mars. Printed-regolith apron ring, terrain, rocks, solar farms, comms mast -----------------
+  import bl_mars as M
+  B.sector(M.PAD, a + 0.43, a + 1.25, 0, 360, 0.0, 0.006, seg_deg=4)
   B.sector(S_GALV, a + 1.25, a + 1.28, 0, 360, 0.0, 0.03, seg_deg=4)
-  B.sector(GRASS, a + 1.28, 50.0, 0, 360, 0.0, 0.006, seg_deg=6)
-  B.sector(FIELD, 50.0, 62.0, 0, 360, 0.0, 0.006, seg_deg=6)
-  # clipped hedge + evergreen shelter belt closing the view (kept inside r = 62 so the model extent is unchanged),
-  # with a gap where the service road leaves the site
-  road_ang = store + 90.0 - math.degrees(math.atan2(34.0, a + 0.36 + 15.0))
-  prof = [(52.3, 0.0), (52.6, 1.1), (53.2, 1.55), (53.8, 1.1), (54.1, 0.0)]
-  n = 84
-  vs, fs = [], []
-  for k in range(n + 1):
-    t = math.radians(road_ang + 5.0 + (350.0) * k / n)
-    vs += [(r * math.cos(t), r * math.sin(t), z) for r, z in prof]
-  m = len(prof)
-  for k in range(n):
-    fs += [(k * m + j, (k + 1) * m + j, (k + 1) * m + j + 1, k * m + j + 1) for j in range(m - 1)]
-  # (own collection: a ring-symmetric mesh keeps MuJoCo's bounding sphere, and so the model extent, inside the lawn's)
-  B.group = "landscape_belt"
-  B.add(FOL[1], vs, fs)
-  for k in range(56):
-    ang = k * 360 / 56 + rng.uniform(-1.2, 1.2)
-    if abs((ang - road_ang + 180) % 360 - 180) < 6.5:
-      continue
-    x, y = L.polar(55.6 + rng.uniform(-0.7, 0.7), ang)
-    conifer(B, (x, y, 0.0), rng.uniform(6.0, 9.0), rng)
+  M.build_terrain(B)
+  M.build_rocks(B, np.random.default_rng(1971))
+  M.build_solar(B, np.random.default_rng(1976))
+  M.build_mast(B)
   B.group = "landscape"
-  # --- service yard: asphalt apron + road, kerbs, markings, bollards, lighting, truck ---------------------
-  fx, fy = L.polar(a + 0.36, store)
-  fr = Frame(fx, fy, math.radians(store) - math.pi / 2)    # +v = outward
-  B.box(ASPHALT, (0, 9.0, 0.008), (9.0, 18.0, 0.016), frame=fr)
-  B.box(ASPHALT, (14.0, 15.0, 0.008), (40.0, 6.0, 0.016), frame=fr)
+  # --- service yard: printed pad + graded haul road, kerbs, markings, bollards, lighting, cargo rover -----
+  fr = M.yard_frame()
+  B.box(M.PAD, (0, 9.0, 0.008), (9.0, 18.0, 0.016), frame=fr)
+  B.box(M.TRACK, (27.0, 15.0, 0.008), (66.0, 6.0, 0.016), frame=fr)
   kz = 0.07
-  for cu, cv, su, sv in ((-4.58, 9.45, 0.16, 17.1), (4.58, 6.45, 0.16, 11.1), (14.7, 18.08, 38.7, 0.16), (19.3, 11.92, 29.6, 0.16),
-                         (34.08, 15.0, 0.16, 6.3)):
+  for cu, cv, su, sv in ((-4.58, 9.45, 0.16, 17.1), (4.58, 6.45, 0.16, 11.1)):
     bbox(B, S_CONC, (cu, cv, kz), (su, sv, 0.14), 0.02, frame=fr)                                             # kerbs
   for k in range(6):
     floor_rect(B, P_YELLOW, (-3.0 + k * 1.2, 2.2), (0.12, 3.6), 0.018, frame=fr)
   for cv in (0.4, 4.0):
     floor_rect(B, P_YELLOW, (0, cv), (6.12, 0.12), 0.018, frame=fr)
-  for su in (-1, 1):                                                                                          # truck bay guides
-    floor_rect(B, P_WHITE, (su * 1.75, 10.6), (0.12, 9.6), 0.018, frame=fr)
-    floor_rect(B, P_WHITE, (14.5 + 0.0, 15.0 + su * 2.7), (38.0, 0.12), 0.018, frame=fr)                      # road edge lines
-  for k in range(9):
-    floor_rect(B, P_WHITE, (7.0 + k * 3.0, 15.0), (1.6, 0.12), 0.018, frame=fr)                               # centre dashes
+  for su in (-1, 1):                                                                                          # rover bay guides
+    floor_rect(B, P_WHITE, (su * 2.4, 10.6), (0.12, 9.6), 0.018, frame=fr)
   B.text(P_WHITE, "DOCK 01", fr.sub(0, 4.55), 0.62, upright=False, depth=0.004, z=0.017)
   floor_rect(B, S_GRATE, (-3.9, 8.0), (0.45, 2.6), 0.0175, frame=fr)                                          # yard drain
   floor_rect(B, S_GRATE, (3.9, 8.0), (0.45, 2.6), 0.0175, frame=fr)
@@ -956,35 +934,28 @@ def build_landscape(B: Builder) -> None:
          0.02, frame=fr)
     B.box(LED_WARM, (cu + arm[0] * 1.15, cv + arm[1] * 1.15, 6.258), (0.24 + abs(arm[0]) * 0.3, 0.24 + abs(arm[1]) * 0.3, 0.02),
           frame=fr)
-  truck(B, fr.sub(0.0, 6.4, 0.0))
-  # --- West entrance: paved forecourt with planting beds, lights, bollards and a monument sign ------------
-  ex, ey = L.polar(a + 0.36, 180.0)
-  fe = Frame(ex, ey, math.pi / 2)
-  B.box(PAVER, (0, 6.0, 0.008), (5.0, 12.0, 0.016), frame=fe)
+  M.rover_yard_marks(B, fr)
+  M.rover(B, fr.sub(0.0, 3.2, 0.0))
+  M.docking_tunnel(B, fr, 0.35, 3.2, M.ROVER_HATCH_Z)
+  B.group = "landscape"
+  # --- West entrance: printed-pad forecourt under a glass entry tunnel, airlock, rock gardens, monument sign --
+  fe = M.entry_frame()
+  B.box(M.PAD, (0, 6.0, 0.008), (5.0, 12.0, 0.016), frame=fe)
   for su in (-1, 1):
     floor_rect(B, PAVER_D, (su * 2.36, 6.0), (0.28, 12.0), 0.018, frame=fe)
-  floor_rect(B, PAVER_D, (0, 11.86), (4.44, 0.28), 0.018, frame=fe)
   floor_rect(B, S_TACT_Y, (0, 0.5), (4.3, 0.4), 0.0185, frame=fe)
   floor_rect(B, S_GRATE, (0, 0.14), (4.44, 0.16), 0.0185, frame=fe)                                           # threshold drain
   for su in (-1, 1):
     cu = su * 3.5
-    B.box(MULCH, (cu, 6.2, 0.06), (1.8, 9.4, 0.12), frame=fe)
+    B.box(M.SAND, (cu, 6.2, 0.06), (1.8, 9.4, 0.12), frame=fe)
     for (bu, bv, sx, sy) in ((cu - 0.95, 6.2, 0.12, 9.64), (cu + 0.95, 6.2, 0.12, 9.64), (cu, 1.44, 2.02, 0.12), (cu, 10.96, 2.02, 0.12)):
       bbox(B, S_CONC, (bu, bv, 0.09), (sx, sy, 0.18), 0.02, frame=fe)
-    spots = []
-    for v in np.arange(1.9, 10.7, 0.62):
-      spots.append((cu - su * 0.55 + rng.uniform(-0.1, 0.1), v + rng.uniform(-0.15, 0.15), 0))
-      spots.append((cu + su * 0.05 + rng.uniform(-0.12, 0.12), v + 0.3 + rng.uniform(-0.15, 0.15), 1))
-      if int(v * 10) % 2 == 0:
-        spots.append((cu + su * 0.55 + rng.uniform(-0.1, 0.1), v + rng.uniform(-0.2, 0.2), 2))
-    _planting_bed(B, rng, spots, 0.12, frame=fe)
-    for v in (2.2, 4.6, 7.0, 9.4):
-      path_light(B, (su * 2.72, v), frame=fe)
-    for v, hgt in ((3.6, 5.2), (8.6, 6.0)):
-      px, py, _ = fe.pt(cu + su * 0.2, v)
-      tree(B, (px, py, 0.1), hgt, rng, kind=2 if v < 5 else 0)
-  for u in (-1.5, 0.0, 1.5):
-    bollard(B, (u, 12.5), frame=fe)
+    for v in np.arange(2.0, 10.6, 1.1):                                                                       # rock garden
+      px, py, _ = fe.pt(cu + rng.uniform(-0.5, 0.5), v + rng.uniform(-0.3, 0.3))
+      M.rock(B, px, py, rng.uniform(0.18, 0.42), rng, sub=2, z=0.12)
+    B.group = "landscape"
+  M.entry_tunnel(B, fe)
+  B.group = "landscape"
   fm = fe.sub(4.6, 13.2)                                                                                      # monument sign
   bbox(B, S_CONC_D, (0, 0, 0.06), (3.3, 0.62, 0.12), 0.015, frame=fm)
   bbox(B, S_CONC, (0, 0, 0.62), (3.1, 0.36, 1.0), 0.02, frame=fm)
@@ -992,134 +963,3 @@ def build_landscape(B: Builder) -> None:
   B.box(S_STEEL, (0, 0.183, 0.66), (2.9, 0.006, 0.70), frame=fm)
   B.text(S_DARK, "ROBOFARM ONE", fm.sub(0, 0.188, math.pi), 0.26, z=0.66)
   B.text(S_DARK, "THE INDOOR FARM OF THE FUTURE", fm.sub(0, 0.188, math.pi), 0.085, z=0.47)
-  # --- parkland trees on the lawn ---------------------------------------------------------------------------
-  for k in range(26):
-    ang = k * 360 / 26 + rng.uniform(-4, 4)
-    if abs(((ang - store + 180) % 360) - 180) < 22 or abs(((ang - 180 + 180) % 360) - 180) < 12:
-      continue
-    x, y = L.polar(a + 5 + rng.uniform(0, 14), ang)
-    tree(B, (x, y, 0.0), 4.2 + 3.2 * rng.random(), rng, kind=k)
-  for k in range(40):                                                                                         # shrub drifts
-    ang = rng.uniform(0, 360)
-    if abs(((ang - store + 180) % 360) - 180) < 24 or abs(((ang - 180 + 180) % 360) - 180) < 14:
-      continue
-    x, y = L.polar(a + rng.uniform(2.4, 22.0), ang)
-    for j in range(int(rng.integers(2, 5))):
-      s = rng.uniform(0.35, 0.8)
-      blob(B, FOL[int(rng.integers(0, 4))], (x + rng.uniform(-0.9, 0.9), y + rng.uniform(-0.9, 0.9), s * 0.45),
-           (s * 1.2, s * 1.2, s * 0.8), rng, flat_base=True)
-
-
-def _wheel(B: Builder, f: Frame, u: float, v: float, side: int, r: float = 0.5) -> None:
-  ax = (side, 0, 0)
-  c = (u, v, r)
-  k = r / 0.5
-  olathe(B, TYRE, c, ax, [(0.29 * k, -0.13), (0.43 * k, -0.15), (0.485 * k, -0.12), (0.50 * k, -0.06), (0.50 * k, 0.06),
-                          (0.485 * k, 0.12), (0.43 * k, 0.15), (0.29 * k, 0.13)], n=20, frame=f)
-  olathe(B, S_GALV, c, ax, [(0.30 * k, 0.125), (0.27 * k, 0.10), (0.25 * k, 0.03), (0.12 * k, 0.02), (0.10 * k, 0.075),
-                            (0.0, 0.085)], n=20, frame=f)
-  for i in range(6):
-    t = i * math.pi / 3
-    bolt(B, (u + side * 0.022, v + 0.175 * k * math.cos(t), r + 0.175 * k * math.sin(t)), ax, 0.018, 0.02, S_STEEL, frame=f)
-
-
-def truck(B: Builder, f: Frame) -> None:
-  """Electric reefer box truck backed up to the dock (rear faces local -v)."""
-  body = mat("truck_box", (0.96, 0.97, 0.98, 1), specular=0.4, shininess=0.5, roughness=0.4, tex="plastic_grain", tile=1.5)
-  cab = mat("truck_cab", (0.13, 0.62, 0.42, 1), specular=0.5, shininess=0.7, roughness=0.35, tex="plastic_grain", tile=1.5)
-  glass = mat("truck_glass", (0.12, 0.16, 0.2, 1), specular=0.9, shininess=0.9)
-  # chassis: ladder frame, battery pack, under-run guards
-  for su in (-1, 1):
-    B.box(DARK, (su * 0.43, 3.9, 0.62), (0.12, 7.5, 0.20), frame=f)
-    bbox(B, DARK, (su * 1.16, 7.4, 1.06), (0.36, 1.30, 0.08), 0.02, frame=f)                # front wing
-    bbox(B, DARK, (su * 1.16, 1.2, 0.98), (0.20, 1.30, 0.05), 0.012, frame=f)               # rear wheel guard
-    bbox(B, TYRE, (su * 1.14, 0.55, 0.50), (0.34, 0.02, 0.42), 0.004, frame=f, segs=1)      # mud flap
-    B.tube(S_GALV, (su * 1.22, 2.2, 0.48), (su * 1.22, 4.5, 0.48), 0.03, n=6, frame=f)      # side under-run rail
-    B.tube(S_GALV, (su * 1.22, 2.2, 0.66), (su * 1.22, 4.5, 0.66), 0.03, n=6, frame=f)
-    bbox(B, S_GALV, (su * 1.15, 7.72, 0.40), (0.22, 0.62, 0.04), 0.008, frame=f, segs=1)    # cab step
-  bbox(B, S_DARK, (-0.86, 3.35, 0.47), (0.56, 1.7, 0.40), 0.03, frame=f)                    # battery pack
-  bbox(B, S_DARK, (0.86, 3.35, 0.47), (0.56, 1.7, 0.40), 0.03, frame=f)
-  B.box(zone_mat(L.ZONE_BY_KEY["grow"], "glow"), (-1.143, 3.35, 0.56), (0.006, 0.5, 0.03), frame=f)   # charge status
-  for v in (1.2, 5.2, 7.4):
-    B.tube(DARK, (-1.0, v, 0.5), (1.0, v, 0.5), 0.07, n=8, frame=f, caps=False)             # axles
-    for su in (-1, 1):
-      _wheel(B, f, su * 1.14, v, su)
-  # insulated box body: bevelled shell, aluminium rails, panel seams, livery
-  bbox(B, body, (0, 3.2, 2.05), (2.5, 6.2, 2.7), 0.045, frame=f)
-  B.box(S_GALV, (0, 3.2, 0.73), (2.53, 6.23, 0.09), frame=f)
-  B.box(S_GALV, (0, 3.2, 3.385), (2.53, 6.23, 0.045), frame=f)
-  B.box(cab, (0, 3.2, 3.42), (2.3, 6.0, 0.03), frame=f)
-  for su in (-1, 1):
-    for k in range(1, 5):
-      B.box(JOINT, (su * 1.2515, 0.1 + k * 1.24, 2.05), (0.004, 0.014, 2.5), frame=f)
-      for bz in (0.95, 1.5, 2.05, 2.6, 3.15):
-        stud(B, (su * 1.2515, 0.1 + k * 1.24 + 0.05, bz), (su, 0, 0), 0.014, 0.004, S_GALV, frame=f)
-    B.box(cab, (su * 1.2515, 3.2, 1.06), (0.004, 6.0, 0.30), frame=f)
-    B.box(zone_mat(L.ZONE_BY_KEY["propagate"]), (su * 1.2515, 3.2, 1.26), (0.004, 6.0, 0.05), frame=f)
-    fs = f.sub(su * 1.2565, 3.2, su * math.pi / 2)
-    B.text(cab, "ROBOFARM ONE", fs, 0.42, z=2.3)
-    B.text(DARK, "HARVESTED TODAY", fs, 0.2, z=1.85)
-    for k in range(4):
-      B.box(LED_AMBER, (su * 1.255, 0.9 + k * 1.55, 0.73), (0.012, 0.10, 0.035), frame=f)   # side markers
-  # rear: twin doors, lock rods, hinges, lights, plate, under-run bar
-  for su in (-1, 1):
-    bbox(B, body, (su * 0.605, 0.085, 2.05), (1.17, 0.05, 2.52), 0.012, frame=f, segs=1)
-    for uu in (0.22, 0.95):
-      B.tube(S_STEEL, (su * uu, 0.048, 0.82), (su * uu, 0.048, 3.30), 0.016, n=6, frame=f)
-      B.box(S_DARK, (su * uu, 0.04, 1.55), (0.05, 0.03, 0.22), frame=f)
-      for bz in (0.86, 3.26):
-        B.box(S_GALV, (su * uu, 0.05, bz), (0.07, 0.03, 0.05), frame=f)
-    for bz in (1.0, 1.7, 2.4, 3.1):
-      B.box(S_GALV, (su * 1.215, 0.07, bz), (0.07, 0.05, 0.12), frame=f)                    # hinges
-    B.box(LED_RED, (su * 0.98, 0.055, 0.60), (0.34, 0.03, 0.11), frame=f)
-    B.box(LED_AMBER, (su * 0.74, 0.055, 0.60), (0.12, 0.03, 0.11), frame=f)
-    B.box(LED_RED, (su * 0.9, 0.07, 3.385), (0.16, 0.03, 0.035), frame=f)
-    B.tube(S_DARK, (su * 0.7, 0.16, 0.56), (su * 0.7, 0.10, 0.40), 0.03, n=6, frame=f)
-  B.box(S_GALV, (0, 0.085, 0.715), (2.5, 0.06, 0.07), frame=f)
-  bbox(B, DARK, (0, 0.12, 0.60), (2.44, 0.10, 0.17), 0.012, frame=f, segs=1)
-  B.box(P_WHITE, (0, 0.066, 0.60), (0.52, 0.006, 0.12), frame=f)
-  B.text(DARK, "RF1 FARM", f.sub(0, 0.062), 0.07, z=0.572)
-  B.tube(S_DARK, (-1.2, 0.10, 0.40), (1.2, 0.10, 0.40), 0.045, n=8, frame=f)
-  # roof condenser of the refrigeration unit
-  bbox(B, S_GALV, (0, 5.35, 3.52), (1.7, 1.1, 0.20), 0.03, frame=f)
-  for u in (-0.42, 0.42):
-    B.cyl(DARK, (u, 5.35, 3.62), 0.30, 0.012, n=16, frame=f)
-    B.cyl(S_GALV, (u, 5.35, 3.632), 0.07, 0.01, n=8, frame=f)
-  for k in range(5):
-    B.box(LED_AMBER, (-0.9 + k * 0.45, 6.295, 3.36), (0.09, 0.03, 0.03), frame=f)
-  # cab: one bevelled shell from a side profile, then glazing, doors, lamps, mirrors
-  bprism(B, cab, [(6.40, 0.55), (8.30, 0.55), (8.36, 0.75), (8.36, 1.42), (8.10, 2.42), (7.92, 2.58), (6.40, 2.58)],
-         -1.2, 1.2, 0.05, frame=f)
-  bprism(B, cab, [(6.46, 2.57), (7.86, 2.57), (6.95, 3.30), (6.46, 3.38)], -1.12, 1.12, 0.04, frame=f)       # roof fairing
-  d = np.array([-0.26, 1.0]); d /= np.linalg.norm(d)
-  nn = np.array([d[1], -d[0]])
-  ln = math.hypot(0.26, 1.0)
-
-  def ws(u, t, lift=0.014):
-    p = np.array([8.36, 1.42]) + d * (t * ln) + nn * lift
-    return (u, p[0], p[1])
-
-  B.quad(glass, ws(-1.06, 0.08), ws(1.06, 0.08), ws(1.0, 0.93), ws(-1.0, 0.93), frame=f, double=True)
-  for su in (-1, 1):
-    B.tube(DARK, ws(su * 0.15, 0.10, 0.03), ws(su * 0.75, 0.52, 0.03), 0.012, n=4, frame=f)   # wipers
-    uu = su * 1.204
-    B.add(glass, [(uu, 7.30, 1.50), (uu, 8.24, 1.50), (uu, 8.03, 2.36), (uu, 7.30, 2.36)], [(0, 1, 2, 3)], frame=f, double=True)
-    B.add(glass, [(uu, 6.62, 1.62), (uu, 7.14, 1.62), (uu, 7.14, 2.30), (uu, 6.62, 2.30)], [(0, 1, 2, 3)], frame=f, double=True)
-    for vv in (7.22, 8.30):
-      B.box(JOINT, (su * 1.2015, vv, 1.50), (0.004, 0.012, 1.80), frame=f)                  # door shut lines
-    B.box(JOINT, (su * 1.2015, 7.76, 0.62), (0.004, 1.08, 0.012), frame=f)
-    bbox(B, S_DARK, (su * 1.215, 7.36, 1.36), (0.03, 0.16, 0.04), 0.008, frame=f, segs=1)   # handle
-    B.tube(S_DARK, (su * 1.18, 8.16, 2.02), (su * 1.50, 8.30, 2.02), 0.016, n=5, frame=f)   # mirror arms
-    B.tube(S_DARK, (su * 1.18, 8.16, 1.62), (su * 1.50, 8.30, 1.62), 0.016, n=5, frame=f)
-    bbox(B, S_DARK, (su * 1.52, 8.31, 1.82), (0.09, 0.15, 0.50), 0.03, frame=f)
-    B.box(glass, (su * 1.52, 8.232, 1.82), (0.07, 0.006, 0.42), frame=f)
-    bbox(B, LED_W, (su * 0.90, 8.365, 1.00), (0.40, 0.04, 0.15), 0.012, frame=f, segs=1)    # headlamps
-    B.box(LED_AMBER, (su * 0.90, 8.37, 0.885), (0.40, 0.03, 0.04), frame=f)
-    B.box(LED_W, (su * 0.82, 8.475, 0.56), (0.16, 0.012, 0.06), frame=f)                    # fog lamps
-    B.box(LED_AMBER, (su * 0.55, 7.2, 2.60), (0.08, 0.05, 0.03), frame=f)
-  bbox(B, S_DARK, (0, 8.37, 0.56), (2.44, 0.20, 0.26), 0.04, frame=f)                       # bumper
-  B.box(S_DARK, (0, 8.365, 1.02), (1.30, 0.02, 0.40), frame=f)                              # grille
-  for k in range(4):
-    B.box(S_GALV, (0, 8.378, 0.88 + k * 0.095), (1.22, 0.012, 0.028), frame=f)
-  B.box(P_WHITE, (0, 8.474, 0.56), (0.52, 0.006, 0.12), frame=f)
-  B.text(cab, "RF1", f.sub(0, 8.39, math.pi), 0.13, z=1.26)
