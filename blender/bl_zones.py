@@ -568,7 +568,7 @@ def build_zone_grow(B: Builder) -> None:
   Ln, D, H = L.RACK_LEN, L.RACK_DEPTH, L.RACK_HEIGHT
   for i, (u, v) in enumerate(L.GROW_RACKS):
     ua = min(L.GROW_SHUTTLE_AISLES, key=lambda a: abs(a - u))
-    grow_rack(B, fz.sub(u, v), rng, crop0=i, aisle=1 if ua > u else -1, label="ABCD"[i], empty=((2, 1), (2, 2)) if i == 0 else ())
+    grow_rack(B, fz.sub(u, v), rng, crop0=i, aisle=1 if ua > u else -1, label="ABCD"[i], empty=(((2, 1), (2, 2)), (), ((1, 1), (1, 2)), ((3, 5), (3, 6)))[i])      # shelf slots the shuttles put real trays on (growline.py)
   vm = 1.2
   for ua in L.GROW_SHUTTLE_AISLES:
     # shuttle rails: flanged steel rail on sole plates, buffer stops, hazard bands at both ends

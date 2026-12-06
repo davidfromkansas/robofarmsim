@@ -38,7 +38,16 @@ HOME_V = L.GROW_RACKS[0][1]                   # shuttle run = 0 here
 STATION_V = -1.90                             # cart stop in front of rack A (tray centre at RACK_U)
 TIER = 2
 SLOT_DV = -1.63                               # shelf slot along the rack, relative to HOME_V (lettuce rows 1, 2 are left out there)
-SHELF_Z = L.RACK_BASE_Z + TIER * L.RACK_PITCH + 0.021    # top of the flood-tray ribs the tray sits on
+
+
+def shelf_z(tier: int) -> float:
+  """Top of the flood-tray ribs a tray sits on."""
+  return L.RACK_BASE_Z + tier * L.RACK_PITCH + 0.021
+
+
+SHELF_Z = shelf_z(TIER)
+# shuttle 1 (the other aisle) keeps moving a real tray between these two shelf slots: (rack u, tier, v relative to HOME_V)
+S1_SLOTS = ((L.GROW_RACKS[2][0], 1, -1.63), (L.GROW_RACKS[3][0], 3, -0.27))
 REACH = RACK_U - AISLE_U                      # total telescopic reach to the rack / station centre line
 CAR_Z0 = 0.45                                 # shuttle car origin height with lift = 0 (fleet.py)
 FORK_Z = 0.26                                 # gripper head origin above the car origin
@@ -85,7 +94,59 @@ def _qz(yaw: float) -> list[float]:
   return [math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)]
 
 
-def add_growline(spec: mujoco.MjSpec, world, car, pack=None, leaf_meshes=()) -> dict[str, Any]:
+def _add_tray(world, name: str, pos, yaw: float, P) -> None:
+  """Free-body tray of grown seedlings: the seed-tray shell (rim lips for the hooks) with a visual fill."""
+  tb = world.add_body(name=name, pos=list(pos), quat=_qz(yaw))
+  tb.add_freejoint(name=f"{name}_free")
+  th = 0.004
+  shell = dict(material="sl_tray", contype=1, conaffinity=3, friction=[1.1, 0.01, 0.002], condim=4)
+  mesh_t = P(tb, "sl_tray", f"{name}_v")
+  P(tb, "gt_fill", f"{name}_fill")
+  grp = 3 if mesh_t else 0
+  tb.add_geom(name=f"{name}_bot", type=BOX, pos=[0, 0, th / 2], size=[TL / 2, TW / 2, th / 2], mass=0.45, solref=[0.015, 1.0], group=grp, **shell)
+  for nm, p, sz in (("n", [0, TW / 2 - th / 2, TH / 2], [TL / 2, th / 2, TH / 2]), ("s", [0, -TW / 2 + th / 2, TH / 2], [TL / 2, th / 2, TH / 2]),
+                    ("e", [TL / 2 - th / 2, 0, TH / 2], [th / 2, TW / 2, TH / 2]), ("w", [-TL / 2 + th / 2, 0, TH / 2], [th / 2, TW / 2, TH / 2])):
+    tb.add_geom(name=f"{name}_{nm}", type=BOX, pos=p, size=sz, mass=0.03, group=grp, **shell)
+  for sg in (-1, 1):
+    tb.add_geom(name=f"{name}_lip{sg}", type=BOX, pos=[0, sg * (TW / 2 + 0.0075), TH - 0.002], size=[TL / 2, 0.0075, 0.002], mass=0.01, group=grp, **shell)
+  tb.add_geom(name=f"{name}_flange", type=BOX, pos=[-TL / 2 - FLANGE / 2, 0, TH - 0.002], size=[FLANGE / 2, TW / 2, 0.002], mass=0.01, group=grp, **shell)
+
+
+def _add_gripper(spec, car, s: int, P) -> None:
+  """Two-stage telescopic tray gripper with hook fingers on the lift car of shuttle `s` (frame: car, x = reach)."""
+  vis = dict(contype=0, conaffinity=0, group=2, mass=0.0)
+  col = dict(contype=1, conaffinity=1)
+  n = f"shuttle{s}"
+  if not P(car, "gs_bridge", f"{n}_bridge"):
+    for sg in (-1, 1):
+      car.add_geom(name=f"{n}_cheek{sg}", type=BOX, pos=[0, sg * 0.235, 0.16], size=[0.18, 0.006, 0.15], material="sl_white", **vis)
+    car.add_geom(name=f"{n}_top", type=BOX, pos=[0, 0, 0.31], size=[0.25, 0.241, 0.012], material="sl_white", **vis)
+  mid = car.add_body(name=f"{n}_mid", pos=[0, 0, FORK_Z])
+  mid.add_joint(name=f"{n}_reach", type=SLIDE, axis=[1, 0, 0], range=[-0.62, 0.62], damping=60.0)
+  S._inertial(mid, 2.0, (0.7, 0.3, 0.03)); mid.gravcomp = 1.0
+  S._pos(spec, f"{n}_reach", f"{n}_reach", 1500.0, -0.62, 0.62)
+  if not P(mid, "gs_mid", f"{n}_mid_v"):
+    mid.add_geom(name=f"{n}_mid_g", type=BOX, pos=[0, 0, 0.026], size=[0.35, 0.13, 0.008], material="sl_steel", **vis)
+  hd = mid.add_body(name=f"{n}_fork", pos=[0, 0, 0])
+  hd.add_joint(name=f"{n}_reach2", type=SLIDE, axis=[1, 0, 0], range=[-0.62, 0.62], damping=60.0)
+  S._inertial(hd, 2.0, (0.4, 0.4, 0.05)); hd.gravcomp = 1.0
+  S._pos(spec, f"{n}_reach2", f"{n}_reach2", 1500.0, -0.62, 0.62)
+  if not P(hd, "gs_head", f"{n}_head_v"):
+    hd.add_geom(name=f"{n}_head_g", type=BOX, pos=[0, 0, 0.0], size=[0.21, 0.20, 0.010], material="sl_white", **vis)
+  for sg, nm in ((1, "l"), (-1, "r")):
+    fb = hd.add_body(name=f"{n}_hook_{nm}", pos=[0, sg * (TW / 2 + 0.035 + 0.004), 0])
+    fb.add_joint(name=f"{n}_hook_{nm}", type=SLIDE, axis=[0, -sg, 0], range=[0.0, 0.020], damping=20.0)
+    S._inertial(fb, 0.2, (0.2, 0.02, 0.1)); fb.gravcomp = 1.0
+    fb.add_geom(name=f"{n}_hook_{nm}_plate", type=BOX, pos=[0, 0, HOOK_DROP + 0.012], size=[0.11, 0.004, 0.022], material="sl_steel",
+                friction=[0.6, 0.005, 0.001], **col)
+    for ex in (-1, 1):
+      fb.add_geom(name=f"{n}_hook_{nm}_arm{ex}", type=BOX, pos=[ex * 0.085, 0, HOOK_DROP / 2 + 0.012], size=[0.012, 0.004, -HOOK_DROP / 2 - 0.012], material="sl_steel", **vis)
+    fb.add_geom(name=f"{n}_hook_{nm}_ledge", type=BOX, pos=[0, -sg * 0.010, HOOK_DROP - 0.003], size=[0.11, 0.006, 0.003], material="sl_rubber",
+                friction=[1.5, 0.01, 0.001], **col)
+    S._pos(spec, f"{n}_hook_{nm}", f"{n}_hook_{nm}", 1500.0, 0.0, 0.020, force=25.0)
+
+
+def add_growline(spec: mujoco.MjSpec, world, car, pack=None, leaf_meshes=(), car1=None) -> dict[str, Any]:
   """Adds the tray of grown seedlings, the landing pads and the tray gripper on shuttle 0's lift car (`car`)."""
   S._materials(spec)
   P = pack or (lambda *a, **k: False)
@@ -96,20 +157,7 @@ def add_growline(spec: mujoco.MjSpec, world, car, pack=None, leaf_meshes=()) -> 
 
   # ---- tray of grown seedlings on the nursery bench (free body, same shell as the seed trays) -------------
   x, y = L.zone_point("propagate", H.LANE_U, MAT_V)
-  tb = world.add_body(name="gt_tray", pos=[x, y, H.BENCH_Z + 0.001], quat=_qz(pyaw))
-  tb.add_freejoint(name="gt_tray_free")
-  th = 0.004
-  shell = dict(material="sl_tray", contype=1, conaffinity=3, friction=[1.1, 0.01, 0.002], condim=4)
-  mesh_t = P(tb, "sl_tray", "gt_tray_v")
-  P(tb, "gt_fill", "gt_tray_fill")
-  grp = 3 if mesh_t else 0
-  tb.add_geom(name="gt_tray_bot", type=BOX, pos=[0, 0, th / 2], size=[TL / 2, TW / 2, th / 2], mass=0.45, solref=[0.015, 1.0], group=grp, **shell)
-  for nm, p, sz in (("n", [0, TW / 2 - th / 2, TH / 2], [TL / 2, th / 2, TH / 2]), ("s", [0, -TW / 2 + th / 2, TH / 2], [TL / 2, th / 2, TH / 2]),
-                    ("e", [TL / 2 - th / 2, 0, TH / 2], [th / 2, TW / 2, TH / 2]), ("w", [-TL / 2 + th / 2, 0, TH / 2], [th / 2, TW / 2, TH / 2])):
-    tb.add_geom(name=f"gt_tray_{nm}", type=BOX, pos=p, size=sz, mass=0.03, group=grp, **shell)
-  for sg in (-1, 1):
-    tb.add_geom(name=f"gt_tray_lip{sg}", type=BOX, pos=[0, sg * (TW / 2 + 0.0075), TH - 0.002], size=[TL / 2, 0.0075, 0.002], mass=0.01, group=grp, **shell)
-  tb.add_geom(name="gt_tray_flange", type=BOX, pos=[-TL / 2 - FLANGE / 2, 0, TH - 0.002], size=[FLANGE / 2, TW / 2, 0.002], mass=0.01, group=grp, **shell)
+  _add_tray(world, "gt_tray", [x, y, H.BENCH_Z + 0.001], pyaw, P)
   # a second tray of the same batch stays on the bench (visual only)
   x2, y2 = L.zone_point("propagate", H.LANE_U, MAT_V + 0.37)
   if P(world, "sl_tray", "cp_gt_tray_b", pos=(x2, y2, H.BENCH_Z), quat=_qz(pyaw)):
@@ -122,34 +170,17 @@ def add_growline(spec: mujoco.MjSpec, world, car, pack=None, leaf_meshes=()) -> 
   world.add_geom(name="gl_shelfpad", type=BOX, pos=[sx, sy, SHELF_Z - 0.008], quat=_qz(gyaw), size=[TL / 2 + 0.07, TW / 2 + 0.07, 0.008],
                  friction=[1.0, 0.01, 0.001], solref=[0.015, 1.0], **hid, **col)
 
-  # ---- telescopic tray gripper on shuttle 0 (frame: car, x = reach towards +u, y = along the aisle) --------
-  if not P(car, "gs_bridge", "shuttle0_bridge"):
-    for sg in (-1, 1):
-      car.add_geom(name=f"shuttle0_cheek{sg}", type=BOX, pos=[0, sg * 0.235, 0.16], size=[0.18, 0.006, 0.15], material="sl_white", **vis)
-    car.add_geom(name="shuttle0_top", type=BOX, pos=[0, 0, 0.31], size=[0.25, 0.241, 0.012], material="sl_white", **vis)
-  mid = car.add_body(name="shuttle0_mid", pos=[0, 0, FORK_Z])
-  mid.add_joint(name="shuttle0_reach", type=SLIDE, axis=[1, 0, 0], range=[-0.62, 0.62], damping=60.0)
-  S._inertial(mid, 2.0, (0.7, 0.3, 0.03)); mid.gravcomp = 1.0
-  S._pos(spec, "shuttle0_reach", "shuttle0_reach", 1500.0, -0.62, 0.62)
-  if not P(mid, "gs_mid", "shuttle0_mid_v"):
-    mid.add_geom(name="shuttle0_mid_g", type=BOX, pos=[0, 0, 0.026], size=[0.35, 0.13, 0.008], material="sl_steel", **vis)
-  hd = mid.add_body(name="shuttle0_fork", pos=[0, 0, 0])
-  hd.add_joint(name="shuttle0_reach2", type=SLIDE, axis=[1, 0, 0], range=[-0.62, 0.62], damping=60.0)
-  S._inertial(hd, 2.0, (0.4, 0.4, 0.05)); hd.gravcomp = 1.0
-  S._pos(spec, "shuttle0_reach2", "shuttle0_reach2", 1500.0, -0.62, 0.62)
-  if not P(hd, "gs_head", "shuttle0_head_v"):
-    hd.add_geom(name="shuttle0_head_g", type=BOX, pos=[0, 0, 0.0], size=[0.21, 0.20, 0.010], material="sl_white", **vis)
-  for sg, nm in ((1, "l"), (-1, "r")):
-    fb = hd.add_body(name=f"shuttle0_hook_{nm}", pos=[0, sg * (TW / 2 + 0.035 + 0.004), 0])
-    fb.add_joint(name=f"shuttle0_hook_{nm}", type=SLIDE, axis=[0, -sg, 0], range=[0.0, 0.020], damping=20.0)
-    S._inertial(fb, 0.2, (0.2, 0.02, 0.1)); fb.gravcomp = 1.0
-    fb.add_geom(name=f"shuttle0_hook_{nm}_plate", type=BOX, pos=[0, 0, HOOK_DROP + 0.012], size=[0.11, 0.004, 0.022], material="sl_steel",
-                friction=[0.6, 0.005, 0.001], **col)
-    for ex in (-1, 1):
-      fb.add_geom(name=f"shuttle0_hook_{nm}_arm{ex}", type=BOX, pos=[ex * 0.085, 0, HOOK_DROP / 2 + 0.012], size=[0.012, 0.004, -HOOK_DROP / 2 - 0.012], material="sl_steel", **vis)
-    fb.add_geom(name=f"shuttle0_hook_{nm}_ledge", type=BOX, pos=[0, -sg * 0.010, HOOK_DROP - 0.003], size=[0.11, 0.006, 0.003], material="sl_rubber",
-                friction=[1.5, 0.01, 0.001], **col)
-    S._pos(spec, f"shuttle0_hook_{nm}", f"shuttle0_hook_{nm}", 1500.0, 0.0, 0.020, force=25.0)
+  # ---- telescopic tray grippers on both shuttles; shuttle 1 keeps moving a real tray between two shelves ----
+  _add_gripper(spec, car, 0, P)
+  if car1 is not None:
+    _add_gripper(spec, car1, 1, P)
+    for k, (ru, tier, dv) in enumerate(S1_SLOTS):
+      px, py = L.zone_point("grow", ru, HOME_V + dv)
+      z = shelf_z(tier)
+      world.add_geom(name=f"gl_shelfpad_b{k}", type=BOX, pos=[px, py, z - 0.008], quat=_qz(gyaw), size=[TL / 2 + 0.07, TW / 2 + 0.07, 0.008],
+                     friction=[1.0, 0.01, 0.001], solref=[0.015, 1.0], **hid, **col)
+      if k == 0:
+        _add_tray(world, "gt_tray_s1", [px, py, z + 0.001], gyaw, P)
   # ---- leaves that grow out of the shelved tray (visual only: mocap bodies in group 1, see GrowthFX) --------
   kw = dict(mass=0.0, contype=0, conaffinity=0, group=1)
   for n in range(S.NX * S.NY * N_LEAF):
@@ -241,7 +272,8 @@ class GrowController:
   def _move(self, sec: float, **targets: float):
     if "reach" in targets:                       # both telescopic stages share the travel
       r = targets.pop("reach")
-      targets["shuttle0_reach"] = targets["shuttle0_reach2"] = r / 2
+      pre = "shuttle1" if "shuttle1_run" in self.cmd and "amr_x" not in self.cmd else "shuttle0"
+      targets[f"{pre}_reach"] = targets[f"{pre}_reach2"] = r / 2
     start = {k: self.cmd.get(k, 0.0) for k in targets}
     n = max(1, int(sec / self.dt))
     for i in range(1, n + 1):
@@ -373,3 +405,60 @@ class GrowController:
         data.ctrl[i] = self.cmd[n]
     if self._tau is not None:
       self.fx.update(data, self._tau)
+
+
+class ShuttleLoop:
+  """Shuttle 1: moves a real tray back and forth between two shelf slots, forever (timed, actuator only)."""
+
+  def __init__(self, model: mujoco.MjModel) -> None:
+    names = ("shuttle1_run", "shuttle1_lift", "shuttle1_reach", "shuttle1_reach2", "shuttle1_hook_l", "shuttle1_hook_r")
+    self.a = {n: mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, n) for n in names}
+    self.ok = min(self.a.values()) >= 0
+    self.m = model
+    self.dt = model.opt.timestep
+    aisle = L.GROW_SHUTTLE_AISLES[1]
+    self.slots = [(ru - aisle, shelf_z(tier) + TH - 0.004, dv) for ru, tier, dv in S1_SLOTS]      # reach, lip height, run
+    r, lip, dv = self.slots[0]
+    self.cmd = {n: 0.0 for n in names}
+    self.cmd.update(shuttle1_run=dv, shuttle1_lift=GrowController._lift(lip + 0.07))
+    self._gen = self._script()
+
+  _wait = GrowController._wait
+  _move = GrowController._move
+
+  def _script(self):
+    L_ = GrowController._lift
+    k = 0
+    yield from self._wait(3.0)
+    while True:
+      (r0, lip0, dv0), (r1, lip1, dv1) = self.slots[k], self.slots[1 - k]
+      yield from self._move(3.0, reach=r0)
+      yield from self._move(1.2, shuttle1_lift=L_(lip0 - 0.004))
+      yield from self._move(0.5, shuttle1_hook_l=0.019, shuttle1_hook_r=0.019)
+      yield from self._wait(0.2)
+      yield from self._move(1.0, shuttle1_lift=L_(lip0 + 0.05))
+      yield from self._move(3.0, reach=0.0)
+      yield from self._move(5.0, shuttle1_run=dv1, shuttle1_lift=L_(lip1 + 0.05))
+      yield from self._wait(0.4)
+      yield from self._move(3.0, reach=r1)
+      yield from self._move(1.2, shuttle1_lift=L_(lip1 - 0.003))
+      yield from self._move(0.5, shuttle1_hook_l=0.0, shuttle1_hook_r=0.0)
+      yield from self._wait(0.3)
+      yield from self._move(1.0, shuttle1_lift=L_(lip1 + 0.07))
+      yield from self._move(3.0, reach=0.0)
+      yield from self._wait(5.0)
+      k = 1 - k
+
+  def pre_step(self, data: mujoco.MjData) -> None:
+    if not self.ok:
+      return
+    next(self._gen)
+    for n, i in self.a.items():
+      data.ctrl[i] = self.cmd[n]
+
+  def initialize_pose(self, data: mujoco.MjData) -> None:
+    if not self.ok:
+      return
+    for n in ("shuttle1_run", "shuttle1_lift"):
+      data.qpos[self.m.joint(n).qposadr[0]] = self.cmd[n]
+      data.ctrl[self.a[n]] = self.cmd[n]

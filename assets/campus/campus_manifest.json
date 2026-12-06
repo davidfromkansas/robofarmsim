@@ -4424,16 +4424,16 @@
    "obj": "zone_grow__cp_pl_lettuce.obj",
    "material": "cp_pl_lettuce",
    "group": "zone_grow",
-   "verts": 63738,
-   "faces": 72668
+   "verts": 63090,
+   "faces": 71720
   },
   {
    "name": "zone_grow__cp_pl_lettuce_red",
    "obj": "zone_grow__cp_pl_lettuce_red.obj",
    "material": "cp_pl_lettuce_red",
    "group": "zone_grow",
-   "verts": 16560,
-   "faces": 18400
+   "verts": 16332,
+   "faces": 18172
   },
   {
    "name": "zone_grow__cp_sign_panel",
@@ -4560,8 +4560,8 @@
    "obj": "zone_grow__cp_z_tray_white.obj",
    "material": "cp_z_tray_white",
    "group": "zone_grow",
-   "verts": 8904,
-   "faces": 5072
+   "verts": 8856,
+   "faces": 5040
   },
   {
    "name": "zone_grow__cp_z_valve_red",
