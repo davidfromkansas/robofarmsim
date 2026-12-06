@@ -24,7 +24,7 @@
    "specular": 0.45,
    "shininess": 0.6,
    "roughness": 0.4,
-   "tex": "plastic_grain",
+   "tex": "wear_plastic",
    "tile": 1.2
   },
   "cp_led_white": {
@@ -49,7 +49,7 @@
    "specular": 0.1,
    "shininess": 0.12,
    "roughness": 0.75,
-   "tex": "concrete",
+   "tex": "wear_concrete",
    "tile": 2.6
   },
   "cp_shell_concrete_dark": {
@@ -63,7 +63,7 @@
    "specular": 0.08,
    "shininess": 0.1,
    "roughness": 0.85,
-   "tex": "concrete",
+   "tex": "wear_concrete",
    "tile": 2.6
   },
   "cp_shell_dark_paint": {
@@ -77,7 +77,7 @@
    "specular": 0.4,
    "shininess": 0.6,
    "roughness": 0.45,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 1.4
   },
   "cp_shell_galv": {
@@ -128,7 +128,7 @@
    "specular": 0.1,
    "shininess": 0.2,
    "roughness": 0.6,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_shell_steel": {
@@ -143,7 +143,7 @@
    "shininess": 0.8,
    "roughness": 0.3,
    "metallic": 1.0,
-   "tex": "steel_brushed",
+   "tex": "wear_stainless",
    "tile": 0.8
   },
   "cp_shell_tyre": {
@@ -157,7 +157,7 @@
    "specular": 0.1,
    "shininess": 0.15,
    "roughness": 0.85,
-   "tex": "rubber_tread",
+   "tex": "wear_rubber",
    "tile": 0.35
   },
   "cp_sign_face": {
@@ -213,7 +213,10 @@
    ],
    "emission": 0.0,
    "specular": 0.9,
-   "shininess": 0.95
+   "shininess": 0.95,
+   "roughness": 0.08,
+   "tex": "wear_glass",
+   "tile": 3.1
   },
   "cp_dome_glass_b": {
    "rgba": [
@@ -224,7 +227,10 @@
    ],
    "emission": 0.0,
    "specular": 0.9,
-   "shininess": 0.95
+   "shininess": 0.95,
+   "roughness": 0.08,
+   "tex": "wear_glass",
+   "tile": 2.7
   },
   "cp_dome_glass_c": {
    "rgba": [
@@ -235,7 +241,10 @@
    ],
    "emission": 0.0,
    "specular": 0.9,
-   "shininess": 0.95
+   "shininess": 0.95,
+   "roughness": 0.08,
+   "tex": "wear_glass",
+   "tile": 3.7
   },
   "cp_dome_glass_frit": {
    "rgba": [
@@ -314,7 +323,7 @@
    "specular": 0.22,
    "shininess": 0.45,
    "roughness": 0.35,
-   "tex": "concrete",
+   "tex": "wear_concrete",
    "tile": 3.2
   },
   "cp_shell_brass": {
@@ -329,7 +338,7 @@
    "shininess": 0.8,
    "roughness": 0.3,
    "metallic": 1.0,
-   "tex": "steel_brushed",
+   "tex": "wear_stainless",
    "tile": 0.8
   },
   "cp_shell_grate": {
@@ -344,7 +353,7 @@
    "shininess": 0.6,
    "roughness": 0.5,
    "metallic": 0.9,
-   "tex": "rubber_tread",
+   "tex": "wear_rubber",
    "tile": 0.5
   },
   "cp_shell_joint": {
@@ -370,7 +379,7 @@
    "specular": 0.1,
    "shininess": 0.2,
    "roughness": 0.6,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_shell_resin_dark": {
@@ -384,7 +393,7 @@
    "specular": 0.3,
    "shininess": 0.6,
    "roughness": 0.3,
-   "tex": "shell_resin",
+   "tex": "wear_resin",
    "tile": 3.0
   },
   "cp_shell_tactile": {
@@ -434,7 +443,7 @@
    "specular": 0.3,
    "shininess": 0.6,
    "roughness": 0.3,
-   "tex": "shell_resin",
+   "tex": "wear_resin",
    "tile": 3.0
   },
   "cp_zone_care_paint": {
@@ -448,7 +457,7 @@
    "specular": 0.12,
    "shininess": 0.25,
    "roughness": 0.6,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_zone_entrance": {
@@ -473,7 +482,7 @@
    "specular": 0.3,
    "shininess": 0.6,
    "roughness": 0.3,
-   "tex": "shell_resin",
+   "tex": "wear_resin",
    "tile": 3.0
   },
   "cp_zone_entrance_paint": {
@@ -487,7 +496,7 @@
    "specular": 0.12,
    "shininess": 0.25,
    "roughness": 0.6,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_zone_grow": {
@@ -512,7 +521,7 @@
    "specular": 0.3,
    "shininess": 0.6,
    "roughness": 0.3,
-   "tex": "shell_resin",
+   "tex": "wear_resin",
    "tile": 3.0
   },
   "cp_zone_grow_paint": {
@@ -526,7 +535,7 @@
    "specular": 0.12,
    "shininess": 0.25,
    "roughness": 0.6,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_zone_hall": {
@@ -551,7 +560,7 @@
    "specular": 0.3,
    "shininess": 0.6,
    "roughness": 0.3,
-   "tex": "shell_resin",
+   "tex": "wear_resin",
    "tile": 3.0
   },
   "cp_zone_hall_paint": {
@@ -565,7 +574,7 @@
    "specular": 0.12,
    "shininess": 0.25,
    "roughness": 0.6,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_zone_harvest": {
@@ -590,7 +599,7 @@
    "specular": 0.3,
    "shininess": 0.6,
    "roughness": 0.3,
-   "tex": "shell_resin",
+   "tex": "wear_resin",
    "tile": 3.0
   },
   "cp_zone_harvest_paint": {
@@ -604,7 +613,7 @@
    "specular": 0.12,
    "shininess": 0.25,
    "roughness": 0.6,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_zone_pack": {
@@ -629,7 +638,7 @@
    "specular": 0.3,
    "shininess": 0.6,
    "roughness": 0.3,
-   "tex": "shell_resin",
+   "tex": "wear_resin",
    "tile": 3.0
   },
   "cp_zone_pack_paint": {
@@ -643,7 +652,7 @@
    "specular": 0.12,
    "shininess": 0.25,
    "roughness": 0.6,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_zone_propagate": {
@@ -668,7 +677,7 @@
    "specular": 0.3,
    "shininess": 0.6,
    "roughness": 0.3,
-   "tex": "shell_resin",
+   "tex": "wear_resin",
    "tile": 3.0
   },
   "cp_zone_propagate_paint": {
@@ -682,7 +691,7 @@
    "specular": 0.12,
    "shininess": 0.25,
    "roughness": 0.6,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_zone_reset": {
@@ -707,7 +716,7 @@
    "specular": 0.3,
    "shininess": 0.6,
    "roughness": 0.3,
-   "tex": "shell_resin",
+   "tex": "wear_resin",
    "tile": 3.0
   },
   "cp_zone_reset_paint": {
@@ -721,7 +730,7 @@
    "specular": 0.12,
    "shininess": 0.25,
    "roughness": 0.6,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_zone_seed": {
@@ -746,7 +755,7 @@
    "specular": 0.3,
    "shininess": 0.6,
    "roughness": 0.3,
-   "tex": "shell_resin",
+   "tex": "wear_resin",
    "tile": 3.0
   },
   "cp_zone_seed_paint": {
@@ -760,7 +769,7 @@
    "specular": 0.12,
    "shininess": 0.25,
    "roughness": 0.6,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_zone_store": {
@@ -785,7 +794,7 @@
    "specular": 0.3,
    "shininess": 0.6,
    "roughness": 0.3,
-   "tex": "shell_resin",
+   "tex": "wear_resin",
    "tile": 3.0
   },
   "cp_zone_store_paint": {
@@ -799,7 +808,7 @@
    "specular": 0.12,
    "shininess": 0.25,
    "roughness": 0.6,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_leaf": {
@@ -846,7 +855,7 @@
    "specular": 0.45,
    "shininess": 0.6,
    "roughness": 0.4,
-   "tex": "plastic_grain",
+   "tex": "wear_plastic",
    "tile": 1.2
   },
   "cp_soil": {
@@ -1224,7 +1233,7 @@
    "specular": 0.4,
    "shininess": 0.5,
    "roughness": 0.4,
-   "tex": "plastic_grain",
+   "tex": "wear_plastic",
    "tile": 1.5
   },
   "cp_truck_cab": {
@@ -1238,7 +1247,7 @@
    "specular": 0.5,
    "shininess": 0.7,
    "roughness": 0.35,
-   "tex": "plastic_grain",
+   "tex": "wear_plastic",
    "tile": 1.5
   },
   "cp_truck_glass": {
@@ -1252,6 +1261,285 @@
    "specular": 0.9,
    "shininess": 0.9
   },
+  "cp_wear_black_rubber": {
+   "rgba": [
+    0.07,
+    0.07,
+    0.08,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.1,
+   "shininess": 0.2,
+   "roughness": 0.8,
+   "tex": "wear_rubber",
+   "tile": 0.3
+  },
+  "cp_wear_bristle": {
+   "rgba": [
+    0.72,
+    0.58,
+    0.3,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.05,
+   "shininess": 0.05,
+   "roughness": 0.9
+  },
+  "cp_wear_carton": {
+   "rgba": [
+    0.78,
+    0.62,
+    0.44,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.05,
+   "shininess": 0.08,
+   "roughness": 0.85,
+   "tex": "zones_kraft",
+   "tile": 0.8
+  },
+  "cp_wear_conduit": {
+   "rgba": [
+    0.74,
+    0.77,
+    0.8,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.5,
+   "shininess": 0.6,
+   "roughness": 0.45,
+   "metallic": 0.9,
+   "tex": "galvanized",
+   "tile": 0.5
+  },
+  "cp_wear_fire_red": {
+   "rgba": [
+    0.8,
+    0.08,
+    0.06,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.5,
+   "shininess": 0.7,
+   "roughness": 0.35,
+   "tex": "wear_paint",
+   "tile": 0.5
+  },
+  "cp_wear_grate": {
+   "rgba": [
+    0.26,
+    0.28,
+    0.3,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.5,
+   "shininess": 0.6,
+   "roughness": 0.5,
+   "metallic": 0.9,
+   "tex": "wear_rubber",
+   "tile": 0.25
+  },
+  "cp_wear_hivis_yellow": {
+   "rgba": [
+    0.98,
+    0.8,
+    0.1,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.4,
+   "roughness": 0.5,
+   "tex": "wear_plastic",
+   "tile": 0.5
+  },
+  "cp_wear_hose_blue": {
+   "rgba": [
+    0.1,
+    0.34,
+    0.72,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.5,
+   "roughness": 0.45,
+   "tex": "wear_plastic",
+   "tile": 0.4
+  },
+  "cp_wear_jbox": {
+   "rgba": [
+    0.62,
+    0.65,
+    0.67,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.3,
+   "shininess": 0.4,
+   "roughness": 0.5,
+   "tex": "wear_plastic",
+   "tile": 0.5
+  },
+  "cp_wear_label": {
+   "rgba": [
+    0.97,
+    0.97,
+    0.94,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.1,
+   "shininess": 0.2,
+   "roughness": 0.6
+  },
+  "cp_wear_label_ink": {
+   "rgba": [
+    0.05,
+    0.05,
+    0.06,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.1,
+   "shininess": 0.2,
+   "roughness": 0.6
+  },
+  "cp_wear_pallet_timber": {
+   "rgba": [
+    0.8,
+    0.66,
+    0.46,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.06,
+   "shininess": 0.1,
+   "roughness": 0.8,
+   "tex": "zones_wood",
+   "tile": 0.8
+  },
+  "cp_wear_shrink_wrap": {
+   "rgba": [
+    0.92,
+    0.95,
+    0.97,
+    0.26
+   ],
+   "emission": 0.0,
+   "specular": 0.95,
+   "shininess": 0.9,
+   "roughness": 0.12
+  },
+  "cp_wear_sign_green": {
+   "rgba": [
+    0.05,
+    0.5,
+    0.26,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.2,
+   "shininess": 0.3,
+   "roughness": 0.5,
+   "tex": "wear_paint",
+   "tile": 0.6
+  },
+  "cp_wear_sign_white": {
+   "rgba": [
+    0.95,
+    0.95,
+    0.92,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.2,
+   "shininess": 0.3,
+   "roughness": 0.5,
+   "tex": "wear_paint",
+   "tile": 0.6
+  },
+  "cp_wear_steel": {
+   "rgba": [
+    0.78,
+    0.8,
+    0.82,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.7,
+   "shininess": 0.8,
+   "roughness": 0.3,
+   "metallic": 1.0,
+   "tex": "wear_stainless",
+   "tile": 0.6
+  },
+  "cp_wear_dust": {
+   "rgba": [
+    0.8,
+    0.75,
+    0.66,
+    0.22
+   ],
+   "emission": 0.0,
+   "specular": 0.02,
+   "shininess": 0.02,
+   "roughness": 0.95
+  },
+  "cp_wear_stain": {
+   "rgba": [
+    0.33,
+    0.27,
+    0.2,
+    0.2
+   ],
+   "emission": 0.0,
+   "specular": 0.05,
+   "shininess": 0.05,
+   "roughness": 0.8
+  },
+  "cp_wear_tyre_mark": {
+   "rgba": [
+    0.07,
+    0.07,
+    0.08,
+    0.34
+   ],
+   "emission": 0.0,
+   "specular": 0.05,
+   "shininess": 0.05,
+   "roughness": 0.9
+  },
+  "cp_wear_tyre_mark_light": {
+   "rgba": [
+    0.09,
+    0.09,
+    0.1,
+    0.17
+   ],
+   "emission": 0.0,
+   "specular": 0.05,
+   "shininess": 0.05,
+   "roughness": 0.9
+  },
+  "cp_wear_wet": {
+   "rgba": [
+    0.08,
+    0.12,
+    0.15,
+    0.3
+   ],
+   "emission": 0.0,
+   "specular": 0.95,
+   "shininess": 0.95,
+   "roughness": 0.04
+  },
   "cp_z_alu": {
    "rgba": [
     0.84,
@@ -1264,7 +1552,7 @@
    "shininess": 0.8,
    "roughness": 0.35,
    "metallic": 1.0,
-   "tex": "steel_brushed",
+   "tex": "wear_stainless",
    "tile": 0.5
   },
   "cp_z_black": {
@@ -1410,7 +1698,7 @@
    "shininess": 0.6,
    "roughness": 0.5,
    "metallic": 1.0,
-   "tex": "steel_brushed",
+   "tex": "wear_stainless",
    "tile": 0.7
   },
   "cp_z_leaf_vine": {
@@ -1452,7 +1740,7 @@
    "specular": 0.4,
    "shininess": 0.6,
    "roughness": 0.5,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 1.2
   },
   "cp_z_powder_white": {
@@ -1466,7 +1754,7 @@
    "specular": 0.45,
    "shininess": 0.6,
    "roughness": 0.45,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 1.2
   },
   "cp_z_pvc_grey": {
@@ -1480,7 +1768,7 @@
    "specular": 0.35,
    "shininess": 0.5,
    "roughness": 0.45,
-   "tex": "plastic_grain",
+   "tex": "wear_plastic",
    "tile": 0.5
   },
   "cp_z_rockwool": {
@@ -1508,7 +1796,7 @@
    "specular": 0.35,
    "shininess": 0.5,
    "roughness": 0.5,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 0.9
   },
   "cp_z_slab_wrap": {
@@ -1535,7 +1823,7 @@
    "shininess": 0.9,
    "roughness": 0.3,
    "metallic": 1.0,
-   "tex": "steel_brushed",
+   "tex": "wear_stainless",
    "tile": 0.8
   },
   "cp_z_stem": {
@@ -1571,7 +1859,7 @@
    "specular": 0.25,
    "shininess": 0.4,
    "roughness": 0.7,
-   "tex": "concrete",
+   "tex": "wear_concrete",
    "tile": 1.0
   },
   "cp_you_are_here": {
@@ -1596,7 +1884,7 @@
    "specular": 0.1,
    "shininess": 0.1,
    "roughness": 0.8,
-   "tex": "concrete",
+   "tex": "wear_concrete",
    "tile": 2.0
   },
   "cp_z_powder_grey": {
@@ -1610,7 +1898,7 @@
    "specular": 0.45,
    "shininess": 0.6,
    "roughness": 0.45,
-   "tex": "metal_painted",
+   "tex": "wear_paint",
    "tile": 1.2
   },
   "cp_z_rubber": {
@@ -1624,7 +1912,7 @@
    "specular": 0.1,
    "shininess": 0.1,
    "roughness": 0.9,
-   "tex": "rubber_tread",
+   "tex": "wear_rubber",
    "tile": 0.4
   },
   "cp_z_screen": {
@@ -1817,7 +2105,7 @@
    "specular": 0.4,
    "shininess": 0.6,
    "roughness": 0.4,
-   "tex": "plastic_grain",
+   "tex": "wear_plastic",
    "tile": 0.5
   },
   "cp_z_tray_black": {
@@ -1831,8 +2119,8 @@
    "specular": 0.2,
    "shininess": 0.3,
    "roughness": 0.6,
-   "tex": "plastic_grain",
-   "tile": 0.6
+   "tex": "wear_crate",
+   "tile": 0.9
   },
   "cp_z_tray_white": {
    "rgba": [
@@ -1845,8 +2133,8 @@
    "specular": 0.3,
    "shininess": 0.4,
    "roughness": 0.55,
-   "tex": "plastic_grain",
-   "tile": 0.6
+   "tex": "wear_crate",
+   "tile": 0.9
   },
   "cp_z_valve_red": {
    "rgba": [
@@ -1973,8 +2261,8 @@
    "specular": 0.25,
    "shininess": 0.4,
    "roughness": 0.55,
-   "tex": "plastic_grain",
-   "tile": 0.5
+   "tex": "wear_crate",
+   "tile": 0.7
   },
   "cp_z_fruit_strawberry": {
    "rgba": [
@@ -2035,7 +2323,7 @@
    "specular": 0.5,
    "shininess": 0.7,
    "roughness": 0.5,
-   "tex": "rubber_tread",
+   "tex": "wear_rubber",
    "tile": 0.5
   },
   "cp_dose_0": {
@@ -2049,7 +2337,7 @@
    "specular": 0.5,
    "shininess": 0.6,
    "roughness": 0.4,
-   "tex": "plastic_grain",
+   "tex": "wear_plastic",
    "tile": 0.5
   },
   "cp_dose_1": {
@@ -2063,7 +2351,7 @@
    "specular": 0.5,
    "shininess": 0.6,
    "roughness": 0.4,
-   "tex": "plastic_grain",
+   "tex": "wear_plastic",
    "tile": 0.5
   },
   "cp_dose_2": {
@@ -2077,7 +2365,7 @@
    "specular": 0.5,
    "shininess": 0.6,
    "roughness": 0.4,
-   "tex": "plastic_grain",
+   "tex": "wear_plastic",
    "tile": 0.5
   },
   "cp_dose_3": {
@@ -2091,7 +2379,7 @@
    "specular": 0.5,
    "shininess": 0.6,
    "roughness": 0.4,
-   "tex": "plastic_grain",
+   "tex": "wear_plastic",
    "tile": 0.5
   },
   "cp_z_cattail": {
@@ -2163,7 +2451,7 @@
    "specular": 0.5,
    "shininess": 0.6,
    "roughness": 0.35,
-   "tex": "concrete",
+   "tex": "wear_concrete",
    "tile": 2.0
   },
   "cp_cold_glass": {
@@ -3437,6 +3725,174 @@
    "group": "signage",
    "verts": 482,
    "faces": 366
+  },
+  {
+   "name": "wear_clutter__cp_wear_black_rubber",
+   "obj": "wear_clutter__cp_wear_black_rubber.obj",
+   "material": "cp_wear_black_rubber",
+   "group": "wear_clutter",
+   "verts": 4168,
+   "faces": 2528
+  },
+  {
+   "name": "wear_clutter__cp_wear_bristle",
+   "obj": "wear_clutter__cp_wear_bristle.obj",
+   "material": "cp_wear_bristle",
+   "group": "wear_clutter",
+   "verts": 96,
+   "faces": 48
+  },
+  {
+   "name": "wear_clutter__cp_wear_carton",
+   "obj": "wear_clutter__cp_wear_carton.obj",
+   "material": "cp_wear_carton",
+   "group": "wear_clutter",
+   "verts": 2160,
+   "faces": 1080
+  },
+  {
+   "name": "wear_clutter__cp_wear_conduit",
+   "obj": "wear_clutter__cp_wear_conduit.obj",
+   "material": "cp_wear_conduit",
+   "group": "wear_clutter",
+   "verts": 9936,
+   "faces": 5448
+  },
+  {
+   "name": "wear_clutter__cp_wear_fire_red",
+   "obj": "wear_clutter__cp_wear_fire_red.obj",
+   "material": "cp_wear_fire_red",
+   "group": "wear_clutter",
+   "verts": 3360,
+   "faces": 2480
+  },
+  {
+   "name": "wear_clutter__cp_wear_grate",
+   "obj": "wear_clutter__cp_wear_grate.obj",
+   "material": "cp_wear_grate",
+   "group": "wear_clutter",
+   "verts": 144,
+   "faces": 72
+  },
+  {
+   "name": "wear_clutter__cp_wear_hivis_yellow",
+   "obj": "wear_clutter__cp_wear_hivis_yellow.obj",
+   "material": "cp_wear_hivis_yellow",
+   "group": "wear_clutter",
+   "verts": 1688,
+   "faces": 992
+  },
+  {
+   "name": "wear_clutter__cp_wear_hose_blue",
+   "obj": "wear_clutter__cp_wear_hose_blue.obj",
+   "material": "cp_wear_hose_blue",
+   "group": "wear_clutter",
+   "verts": 2904,
+   "faces": 1776
+  },
+  {
+   "name": "wear_clutter__cp_wear_jbox",
+   "obj": "wear_clutter__cp_wear_jbox.obj",
+   "material": "cp_wear_jbox",
+   "group": "wear_clutter",
+   "verts": 576,
+   "faces": 408
+  },
+  {
+   "name": "wear_clutter__cp_wear_label",
+   "obj": "wear_clutter__cp_wear_label.obj",
+   "material": "cp_wear_label",
+   "group": "wear_clutter",
+   "verts": 3408,
+   "faces": 1704
+  },
+  {
+   "name": "wear_clutter__cp_wear_label_ink",
+   "obj": "wear_clutter__cp_wear_label_ink.obj",
+   "material": "cp_wear_label_ink",
+   "group": "wear_clutter",
+   "verts": 14534,
+   "faces": 8336
+  },
+  {
+   "name": "wear_clutter__cp_wear_pallet_timber",
+   "obj": "wear_clutter__cp_wear_pallet_timber.obj",
+   "material": "cp_wear_pallet_timber",
+   "group": "wear_clutter",
+   "verts": 1776,
+   "faces": 904
+  },
+  {
+   "name": "wear_clutter__cp_wear_shrink_wrap",
+   "obj": "wear_clutter__cp_wear_shrink_wrap.obj",
+   "material": "cp_wear_shrink_wrap",
+   "group": "wear_clutter",
+   "verts": 384,
+   "faces": 192
+  },
+  {
+   "name": "wear_clutter__cp_wear_sign_green",
+   "obj": "wear_clutter__cp_wear_sign_green.obj",
+   "material": "cp_wear_sign_green",
+   "group": "wear_clutter",
+   "verts": 144,
+   "faces": 72
+  },
+  {
+   "name": "wear_clutter__cp_wear_sign_white",
+   "obj": "wear_clutter__cp_wear_sign_white.obj",
+   "material": "cp_wear_sign_white",
+   "group": "wear_clutter",
+   "verts": 1864,
+   "faces": 1112
+  },
+  {
+   "name": "wear_clutter__cp_wear_steel",
+   "obj": "wear_clutter__cp_wear_steel.obj",
+   "material": "cp_wear_steel",
+   "group": "wear_clutter",
+   "verts": 2064,
+   "faces": 1088
+  },
+  {
+   "name": "wear_decals__cp_wear_dust",
+   "obj": "wear_decals__cp_wear_dust.obj",
+   "material": "cp_wear_dust",
+   "group": "wear_decals",
+   "verts": 1452,
+   "faces": 720
+  },
+  {
+   "name": "wear_decals__cp_wear_stain",
+   "obj": "wear_decals__cp_wear_stain.obj",
+   "material": "cp_wear_stain",
+   "group": "wear_decals",
+   "verts": 2576,
+   "faces": 1104
+  },
+  {
+   "name": "wear_decals__cp_wear_tyre_mark",
+   "obj": "wear_decals__cp_wear_tyre_mark.obj",
+   "material": "cp_wear_tyre_mark",
+   "group": "wear_decals",
+   "verts": 976,
+   "faces": 432
+  },
+  {
+   "name": "wear_decals__cp_wear_tyre_mark_light",
+   "obj": "wear_decals__cp_wear_tyre_mark_light.obj",
+   "material": "cp_wear_tyre_mark_light",
+   "group": "wear_decals",
+   "verts": 5060,
+   "faces": 2432
+  },
+  {
+   "name": "wear_decals__cp_wear_wet",
+   "obj": "wear_decals__cp_wear_wet.obj",
+   "material": "cp_wear_wet",
+   "group": "wear_decals",
+   "verts": 784,
+   "faces": 336
   },
   {
    "name": "zone_care__cp_led_white",
