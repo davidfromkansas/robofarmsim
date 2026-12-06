@@ -66,7 +66,7 @@ def handoff_segments():
   nx, ny, _ = H.nursery_park()
   return [
       (221.3, 238.8, 9.2, "TO THE NURSERY", "A self-driving robot carries the cart of seeded trays",
-       c0, (_pz(-3.3, -6.6, 1.55), (nx, ny, 0.75)), 48),
+       c0, (_pz(-5.9, -4.9, 1.9), (nx, ny, 0.8)), 48),      # stays near the line end and watches the cart drive off to the benches
       (241.0, 279.0, 25.3, "SET OUT", "The loader lays the trays on the bench",
        (_pz(-4.25, -2.2, 1.80), _pz(-2.8, -2.75, 0.95)), (_pz(-4.2, -2.1, 1.72), _pz(-2.8, -2.45, 0.93)), 50),
       (281.0, 292.0, 4.6, "GROW ON", "Mist keeps the seedlings moist until they are ready for the towers",
