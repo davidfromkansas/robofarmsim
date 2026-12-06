@@ -46,6 +46,8 @@ RAIL_Z = 1.52
 HEAD_Z0 = 1.45                               # unloader head origin height with nu_z = 0
 HOOK_LEDGE = S.HOOK_LEDGE
 DRIVE_T = 16.0                               # seconds for the cart run
+MAT_V = 1.90                                 # the tray of grown seedlings waiting at the far end of the lane (growline.py)
+RAIL_V0, RAIL_V1 = PARK_V - 0.42, MAT_V + 0.50   # ends of the unloader rail
 
 
 def seed_park() -> tuple[float, float, float]:
@@ -158,7 +160,7 @@ def add_handoff(spec: mujoco.MjSpec, world, pack=None) -> dict[str, Any]:
   # ---- nursery unloader (frame: lane centre on the floor, x = zone u, y = zone v) --------------------
   ux, uy = L.zone_point("propagate", LANE_U, 0.0)
   root = world.add_body(name="nu_root", pos=[ux, uy, 0.0], quat=_qz(L.zone_yaw("propagate")))
-  v0, v1 = PARK_V - 0.42, SLOT_V[0] + 0.40
+  v0, v1 = RAIL_V0, RAIL_V1
   if not P(root, "nu_frame", "cp_nu_frame"):
     root.add_geom(name="nu_rail", type=BOX, pos=[RAIL_DU, (v0 + v1) / 2, RAIL_Z], size=[0.035, (v1 - v0) / 2 + 0.04, 0.04], material="sl_steel", **vis)
     for k, vv in enumerate((v0, v1)):

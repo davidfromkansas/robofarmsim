@@ -710,19 +710,19 @@ def care(K: Kit) -> None:
 def shuttle(K: Kit) -> None:
   # ---- static floor track (placed in the world at each shuttle's home) --------------------------
   K.group = "shuttle_rail"
-  ln = 5.7
+  ln, yc = 6.35, -0.325            # runs further towards the Loop: the tray pick-up station is in front of the rack (growline.py)
   for sx in (-1, 1):
-    K.rbox(STEEL, (sx * 0.17, 0, 0.011), (0.034, ln, 0.022), r=0.004, edges="top")
+    K.rbox(STEEL, (sx * 0.17, yc, 0.011), (0.034, ln, 0.022), r=0.004, edges="top")
     for y in np.arange(-ln / 2 + 0.15, ln / 2, 0.9):
-      K.box(GRAPH, (sx * 0.17, float(y), 0.004), (0.10, 0.06, 0.008))
+      K.box(GRAPH, (sx * 0.17, yc + float(y), 0.004), (0.10, 0.06, 0.008))
       for dx in (-0.036, 0.036):
-        K.bolt((sx * 0.17 + dx, float(y), 0.008), "z", 0.006, 0.003, flat=True)
+        K.bolt((sx * 0.17 + dx, yc + float(y), 0.008), "z", 0.006, 0.003, flat=True)
   for sy in (-1, 1):
-    K.rbox(HAZARD, (0, sy * (ln / 2 + 0.02), 0.07), (0.46, 0.04, 0.14), r=0.005)
+    K.rbox(HAZARD, (0, yc + sy * (ln / 2 + 0.02), 0.07), (0.46, 0.04, 0.14), r=0.005)
     for sx in (-1, 1):
-      K.can(RUBBER, (sx * 0.17, sy * (ln / 2), 0.09), "-y" if sy > 0 else "y", 0.03, 0.03, 12, bv=0.008)
-  K.box(GALV, (0, 0, 0.004), (0.07, ln - 0.2, 0.003))
-  K.chain([0, -ln / 2 + 0.2, 0.014], 1, ln - 0.4, (0.05, 0.018), pitch=0.075)
+      K.can(RUBBER, (sx * 0.17, yc + sy * (ln / 2), 0.09), "-y" if sy > 0 else "y", 0.03, 0.03, 12, bv=0.008)
+  K.box(GALV, (0, yc, 0.004), (0.07, ln - 0.2, 0.003))
+  K.chain([0, yc - ln / 2 + 0.2, 0.014], 1, ln - 0.4, (0.05, 0.018), pitch=0.075)
 
   # ---- travelling mast ------------------------------------------------------------------------------
   K.group = "shuttle_mast"
@@ -1146,11 +1146,11 @@ def handoff_meshes(K: Kit) -> None:
   # ---- nursery unloader frame (origin: lane centre on the floor, x = zone u, y = zone v) -------------
   K.group = "nu_frame"
   rx, rz = H.RAIL_DU, H.RAIL_Z
-  v0, v1 = H.PARK_V - 0.42, H.SLOT_V[0] + 0.40
+  v0, v1 = H.RAIL_V0, H.RAIL_V1
   K.extr(ALU, (rx, v0 - 0.06, rz), (rx, v1 + 0.06, rz), 0.07, 0.09)
   K.rbox(STEEL, (rx + 0.039, (v0 + v1) / 2, rz), (0.008, v1 - v0 - 0.1, 0.02), r=0.002)       # linear guide
   K.box(RUBBER, (rx - 0.0362, (v0 + v1) / 2, rz), (0.002, v1 - v0 - 0.2, 0.03))
-  for vv in (v0, v1):
+  for vv in (v0, (v0 + v1) / 2 + 0.6, v1):
     K.extr(ALU, (rx, vv, 0.012), (rx, vv, rz - 0.045), 0.07, caps=None)
     K.rbox(STEEL, (rx, vv, 0.006), (0.20, 0.20, 0.012), r=0.003)
     for dx in (-0.07, 0.07):
@@ -1162,7 +1162,7 @@ def handoff_meshes(K: Kit) -> None:
   K.box(GALV, (rx - 0.06, (v0 + v1) / 2, rz + 0.045), (0.07, v1 - v0 - 0.3, 0.003))
   K.estop((rx - 0.036, v0, 1.0), "-x")
   K.stack_light((rx, v0, rz + 0.045), r=0.02, seg=0.035, pole=0.10)
-  K.plate_label(["NURSERY LOADER NL-1"], (rx - 0.0355, (v0 + v1) / 2, rz), "-x", 0.50, 0.044, bg=GRAPH, fg=INK_W, size=0.024)
+  K.plate_label(["NURSERY LOADER NL-1"], (rx - 0.0355, v0 + 1.3, rz), "-x", 0.50, 0.044, bg=GRAPH, fg=INK_W, size=0.024)
 
   # ---- unloader carriage with its cantilever arm (origin: rail centre) -------------------------------
   K.group = "nu_carriage"
@@ -1189,6 +1189,78 @@ def handoff_meshes(K: Kit) -> None:
     for sy in (-1, 1):
       K.bolt((sx * 0.18, sy * 0.17, -0.139), "z", 0.006, 0.004)
   K.txt(INK_K, "TRAY LIFT", (0, -0.2008, -0.15), "-y", 0.012)
+
+
+LEAF_G = mat("fleet_seedling_leaf", (0.30, 0.68, 0.22, 1), specular=0.3, shininess=0.4, roughness=0.5)
+LEAF_GL = mat("fleet_seedling_leaf_light", (0.52, 0.82, 0.30, 1), specular=0.3, shininess=0.4, roughness=0.5)
+
+
+def growline_meshes(K: Kit) -> None:
+  """Visual meshes for the Propagate -> Grow hand-off (growline.py): the fill of the tray of grown seedlings and the
+  telescopic tray gripper on rack shuttle 0. Frames match the bodies there."""
+  import growline as G
+  import seedline as S
+  TL, TW, TH = S.TL, S.TW, S.TH
+  rng = np.random.default_rng(23)
+  # ---- growing mix + 15 grown seedlings (origin: tray body = underside centre) -------------------------------
+  K.group = "gt_fill"
+  K.box(SOIL, (0, 0, S.CAP_TOP - 0.003), (TL - 0.010, TW - 0.010, 0.006))
+  for i in range(S.NX):
+    for j in range(S.NY):
+      cx, cy = S.cell_xy(i, j)
+      cx += float(rng.uniform(-0.006, 0.006)); cy += float(rng.uniform(-0.006, 0.006))
+      z0 = S.CAP_TOP
+      hgt = float(rng.uniform(0.05, 0.075))
+      K.can(SPROUT_S, (cx, cy, z0), "z", 0.0028, hgt * 0.55, 5, r1=0.002)
+      nl = int(rng.integers(6, 9))
+      a0 = float(rng.uniform(0, 6.28))
+      for k in range(nl):
+        a = a0 + k * 2.4 + float(rng.uniform(-0.25, 0.25))          # golden-angle rosette
+        young = k >= nl - 2
+        ln = float(rng.uniform(0.055, 0.078)) * (0.6 if young else 1.0)
+        wd = ln * float(rng.uniform(0.50, 0.62))
+        up = math.radians(float(rng.uniform(55, 70)) if young else float(rng.uniform(18, 42)))
+        ca, sa, cu, su = math.cos(a), math.sin(a), math.cos(up), math.sin(up)
+        base = np.array([cx, cy, z0 + hgt * (0.45 + 0.1 * k / nl)])
+        d = np.array([ca * cu, sa * cu, su]); w = np.array([-sa, ca, 0.0]); nrm = np.cross(d, w)
+        prof = [(0.0, 0.0, 0.0), (0.30, 0.5, 0.05), (0.62, 0.5, 0.07), (1.0, 0.0, -0.02), (0.62, -0.5, 0.07), (0.30, -0.5, 0.05), (0.5, 0.0, 0.0)]
+        vs = [tuple(base + ln * t * d + wd * q * w + ln * c * nrm) for (t, q, c) in prof]
+        K.add(LEAF_GL if young else LEAF_G, vs, [(0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 5, 6), (5, 0, 6)], double=True)
+
+  # ---- shuttle 0: bridge on the lift car that carries the telescopic gripper (origin: car) -------------------
+  fz = G.FORK_Z
+  K.group = "gs_bridge"
+  for sy in (-1, 1):
+    K.rbox(WHITE, (0, sy * 0.236, fz / 2 + 0.035), (0.36, 0.012, fz + 0.03), r=0.004)
+    K.rbox(GREEN, (0, sy * 0.2425, fz - 0.02), (0.30, 0.002, 0.05), r=0.001)
+    K.led_bar((0, sy * 0.2432, fz + 0.03), (0.26, 0.0016, 0.008), GLOW, axis_out=sy)
+    for sx in (-1, 1):
+      K.bolt((sx * 0.15, sy * 0.2425, 0.05), "y" if sy > 0 else "-y", 0.006, 0.004)
+  K.rbox(GRAPH, (0, 0, fz + 0.062), (0.50, 0.484, 0.024), r=0.006, seg=3)                       # fixed stage housing
+  for sy in (-1, 1):
+    K.rbox(STEEL, (0, sy * 0.10, fz + 0.046), (0.50, 0.03, 0.010), r=0.002)                    # guide rails under it
+  K.motor((0.0, 0.0, fz + 0.074), "x", 0.028, 0.12, body=GRAPH, fins=4, cap=GREEN)
+  K.txt(INK_W, "TRAY GRIPPER", (0.0, -0.2422, fz + 0.062), "-y", 0.014)
+  # ---- middle telescopic stage (origin: car + FORK_Z, slides along x) -----------------------------------------
+  K.group = "gs_mid"
+  K.rbox(ALU, (0, 0, 0.032), (0.72, 0.26, 0.012), r=0.003)
+  for sy in (-1, 1):
+    K.rbox(STEEL, (0, sy * 0.10, 0.041), (0.72, 0.024, 0.008), r=0.002)
+    K.rbox(STEEL, (0, sy * 0.115, 0.022), (0.70, 0.02, 0.008), r=0.002)
+  K.box(RUBBER, (0, 0, 0.0255), (0.68, 0.016, 0.002))                                            # drive belt
+  for sx in (-1, 1):
+    K.rbox(YELLOW, (sx * 0.356, 0, 0.032), (0.010, 0.26, 0.020), r=0.003)
+  # ---- gripper head (origin: head body; hook fingers are MuJoCo boxes) ----------------------------------------
+  K.group = "gs_head"
+  K.rbox(WHITE, (0, 0, 0.004), (0.44, 0.42, 0.022), r=0.008, seg=3)
+  K.rbox(GREEN, (0, 0, 0.0155), (0.30, 0.20, 0.002), r=0.003)
+  for sy in (-1, 1):
+    K.rbox(GRAPH, (0, sy * 0.19, -0.016), (0.26, 0.05, 0.02), r=0.004)                         # finger actuators
+    K.rbox(STEEL, (0, sy * 0.115, 0.018), (0.40, 0.03, 0.008), r=0.002)
+    K.led_bar((0, sy * 0.2108, 0.004), (0.20, 0.0016, 0.006), GLOW, axis_out=sy)
+  for sx in (-1, 1):
+    K.led_bar((sx * 0.2208, 0, 0.004), (0.0016, 0.20, 0.006), LED_G, axis_out=sx)
+    K.rbox(DARK, (sx * 0.20, 0.0, -0.014), (0.02, 0.04, 0.016), r=0.003)                         # tray sensor
 
 
 def boom(K: Kit) -> None:
@@ -1492,6 +1564,7 @@ def build() -> dict:
   carousel(K)
   seeder(K)
   handoff_meshes(K)
+  growline_meshes(K)
   boom(K)
   turntable(K)
   express(K)

@@ -4424,16 +4424,16 @@
    "obj": "zone_grow__cp_pl_lettuce.obj",
    "material": "cp_pl_lettuce",
    "group": "zone_grow",
-   "verts": 64092,
-   "faces": 73052
+   "verts": 63738,
+   "faces": 72668
   },
   {
    "name": "zone_grow__cp_pl_lettuce_red",
    "obj": "zone_grow__cp_pl_lettuce_red.obj",
    "material": "cp_pl_lettuce_red",
    "group": "zone_grow",
-   "verts": 18198,
-   "faces": 20588
+   "verts": 16560,
+   "faces": 18400
   },
   {
    "name": "zone_grow__cp_sign_panel",
@@ -4480,8 +4480,8 @@
    "obj": "zone_grow__cp_z_galv.obj",
    "material": "cp_z_galv",
    "group": "zone_grow",
-   "verts": 10592,
-   "faces": 5680
+   "verts": 10688,
+   "faces": 5728
   },
   {
    "name": "zone_grow__cp_z_led_status",
@@ -4496,8 +4496,8 @@
    "obj": "zone_grow__cp_z_powder_dark.obj",
    "material": "cp_z_powder_dark",
    "group": "zone_grow",
-   "verts": 5688,
-   "faces": 3024
+   "verts": 5976,
+   "faces": 3184
   },
   {
    "name": "zone_grow__cp_z_powder_grey",
@@ -4560,8 +4560,8 @@
    "obj": "zone_grow__cp_z_tray_white.obj",
    "material": "cp_z_tray_white",
    "group": "zone_grow",
-   "verts": 8928,
-   "faces": 5088
+   "verts": 8904,
+   "faces": 5072
   },
   {
    "name": "zone_grow__cp_z_valve_red",
@@ -5240,16 +5240,16 @@
    "obj": "zone_propagate__cp_z_tray_black.obj",
    "material": "cp_z_tray_black",
    "group": "zone_propagate",
-   "verts": 6000,
-   "faces": 4224
+   "verts": 5808,
+   "faces": 4080
   },
   {
    "name": "zone_propagate__cp_z_tray_white",
    "obj": "zone_propagate__cp_z_tray_white.obj",
    "material": "cp_z_tray_white",
    "group": "zone_propagate",
-   "verts": 998,
-   "faces": 768
+   "verts": 984,
+   "faces": 760
   },
   {
    "name": "zone_propagate__cp_z_valve_red",

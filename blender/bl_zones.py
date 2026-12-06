@@ -476,7 +476,7 @@ def seedling(acc: Acc, base, s: float, rng, material: str = LF_L, n: int = 2) ->
 # ----------------------------------------------------------------------------
 # 3 GROW: vertical racks, shuttle aisles, carousel plinths
 # ----------------------------------------------------------------------------
-def grow_rack(B: Builder, f: Frame, rng, crop0: int = 0, aisle: int = 1, label: str = "A") -> None:
+def grow_rack(B: Builder, f: Frame, rng, crop0: int = 0, aisle: int = 1, label: str = "A", empty: tuple = ()) -> None:
   """Six-tier flood-tray rack. Local u = depth, v = length. `aisle` = sign of the u side the shuttle serves."""
   Ln, D, T, P, Z0 = L.RACK_LEN, L.RACK_DEPTH, L.RACK_TIERS, L.RACK_PITCH, L.RACK_BASE_Z
   H = L.RACK_HEIGHT
@@ -546,9 +546,11 @@ def grow_rack(B: Builder, f: Frame, rng, crop0: int = 0, aisle: int = 1, label: 
     rad = 0.085 + 0.03 * stage
     acc = Acc()
     PL.LOD = 1 if t in (1, 2) else 0          # eye-level tiers get the detailed heads
-    for sv in np.arange(-Ln / 2 + 0.26, Ln / 2 - 0.2, 0.34):
+    for row, sv in enumerate(np.arange(-Ln / 2 + 0.26, Ln / 2 - 0.2, 0.34)):
       for su in (-0.21, 0.21):
         pu, pv = su + rng.uniform(-0.012, 0.012), sv + rng.uniform(-0.02, 0.02)
+        if (t, row) in empty:      # slot kept free for a tray from the nursery (growline.py)
+          continue
         B.disk(TRAY, (pu, pv), 0.045, z + 0.0135, n=6, frame=f)
         PL.LOD = 1 if (t in (1, 2) and sv < -Ln / 2 + 0.45 * Ln) else 0   # detailed heads at eye level near the Loop end
         lettuce(acc, (pu, pv, z + 0.016), rad * rng.uniform(0.9, 1.1), rng, kind, stage)
@@ -566,11 +568,11 @@ def build_zone_grow(B: Builder) -> None:
   Ln, D, H = L.RACK_LEN, L.RACK_DEPTH, L.RACK_HEIGHT
   for i, (u, v) in enumerate(L.GROW_RACKS):
     ua = min(L.GROW_SHUTTLE_AISLES, key=lambda a: abs(a - u))
-    grow_rack(B, fz.sub(u, v), rng, crop0=i, aisle=1 if ua > u else -1, label="ABCD"[i])
+    grow_rack(B, fz.sub(u, v), rng, crop0=i, aisle=1 if ua > u else -1, label="ABCD"[i], empty=((2, 1), (2, 2)) if i == 0 else ())
   vm = 1.2
   for ua in L.GROW_SHUTTLE_AISLES:
     # shuttle rails: flanged steel rail on sole plates, buffer stops, hazard bands at both ends
-    rl = Ln + 1.6
+    rl, vm = Ln + 1.9, 1.2 - 0.15            # reaches the tray pick-up station at the Loop end (growline.py)
     for du in (-0.28, 0.28):
       B.box(DARK, (ua + du, vm, 0.006), (0.10, rl, 0.012), frame=fz)
       B.box(STAINLESS, (ua + du, vm, 0.034), (0.036, rl, 0.046), frame=fz)
@@ -583,6 +585,7 @@ def build_zone_grow(B: Builder) -> None:
         B.box(RUBBER, (ua + du, vm + sg * (rl / 2 - 0.008), 0.09), (0.06, 0.016, 0.06), frame=fz)
     for sg in (-1, 1):
       hazard(B, fz, (ua - 0.62, vm + sg * (rl / 2 + 0.22)), (ua + 0.62, vm + sg * (rl / 2 + 0.22)), 0.14)
+    vm = 1.2
     # overhead tie beams joining the rack pair (clear of the shuttle mast cap)
     for sv in (-Ln / 2, 0, Ln / 2):
       B.box(ALU, (ua, vm + sv, H + 0.085), (2.1 + D + 0.06, 0.06, 0.07), frame=fz)
@@ -1025,7 +1028,7 @@ def build_zone_propagate(B: Builder) -> None:
       plug_tray(B, acc, f, (0, -ln / 2 + 0.36 + t * 0.62, tz + 0.003), 0.34, 0.54, 4, 5, rng, age)
     for r, pv in enumerate(np.arange(-ln / 2 + 0.3, ln / 2 - 0.2, 0.62)):
       for sg in (-1, 1):
-        if bi == 0 and sg < 0 and r < 3:      # kept clear: the seeded trays from the Seed zone are set out here (handoff.py)
+        if bi == 0 and sg < 0 and (r < 3 or r >= 7):      # kept clear: seeded trays are set out at the Loop end (handoff.py), grown ones wait at the far end (growline.py)
           continue
         B.lathe(TRAY_K, f.pt(sg * 0.38, float(pv), tz + 0.003), [(0.0, 0.004), (0.14, 0.004), (0.16, 0.02), (0.15, 0.0)], n=12)
         if (r + (sg > 0) + bi) % 2 == 0 and pv + 0.31 < ln / 2 - 0.15:

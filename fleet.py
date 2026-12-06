@@ -371,8 +371,8 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     px, py = L.zone_point("grow", ua, 1.2)
     mast = world.add_body(name=f"shuttle{s}", pos=[px, py, 0.0], quat=quat_z(gyaw))
     _inertial(mast, 80.0, (0.5, 0.6, 4.0), (0, 0, 2.0))
-    mast.add_joint(name=f"shuttle{s}_run", type=SLIDE, axis=[0, 1, 0], range=[-2.3, 2.3], damping=400.0)
-    _pos_act(spec, f"shuttle{s}_run", f"shuttle{s}_run", 4000.0, -2.3, 2.3)
+    mast.add_joint(name=f"shuttle{s}_run", type=SLIDE, axis=[0, 1, 0], range=[-3.3, 2.3], damping=400.0)
+    _pos_act(spec, f"shuttle{s}_run", f"shuttle{s}_run", 4000.0, -3.3, 2.3)
     P(world, "shuttle_rail", f"cp_fl_shuttle{s}_rail", pos=(px, py, 0.0), quat=quat_z(gyaw))
     smesh = P(mast, "shuttle_mast", f"shuttle{s}_mast")
     if not smesh:
@@ -384,9 +384,12 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     car = mast.add_body(name=f"shuttle{s}_car", pos=[0, 0, 0.45])
     _inertial(car, 12.0, (0.6, 0.6, 0.2))
     car.add_joint(name=f"shuttle{s}_lift", type=SLIDE, axis=[0, 0, 1], range=[0.0, 3.5], damping=120.0)
-    _pos_act(spec, f"shuttle{s}_lift", f"shuttle{s}_lift", 1500.0, 0.0, 3.5)
+    _pos_act(spec, f"shuttle{s}_lift", f"shuttle{s}_lift", 6000.0, 0.0, 3.5)
     if not P(car, "shuttle_car", f"shuttle{s}_car"):
       car.add_geom(name=f"shuttle{s}_plate", type=BOX, pos=[0, 0, 0.0], size=[0.20, 0.27, 0.02], material="fl_steel", mass=0.0, **_VIS)
+    if s == 0:      # shuttle 0 carries the real tray gripper (growline.py) instead of the show fork
+      shuttle0_car = car
+      continue
     fork = car.add_body(name=f"shuttle{s}_fork", pos=[0, 0, 0.03])
     _inertial(fork, 3.0, (0.6, 0.5, 0.05))
     fork.add_joint(name=f"shuttle{s}_reach", type=SLIDE, axis=[1, 0, 0], range=[-0.75, 0.75], damping=40.0)
@@ -431,6 +434,9 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   # ---- Seed -> Propagate hand-off: germination cart on an AMR, nursery unloader ----
   import handoff
   handoff.add_handoff(spec, world, pack=P)
+  # ---- Propagate -> Grow: tray of grown seedlings, cart run to rack A, shuttle 0 shelves it ----
+  import growline
+  growline.add_growline(spec, world, shuttle0_car, pack=P)
 
   # ---- Misting boom over the nursery benches --------------------------------
   px, py = L.zone_point("propagate", 0.0, 0.0)
@@ -693,6 +699,8 @@ class FleetController:
     self.mist = MistFX(model)
     from handoff import HandoffController
     self.handoff = HandoffController(model, ready=lambda: self.seedline.stage == "done")
+    from growline import GrowController
+    self.grow = GrowController(model, self.handoff)
 
   def has(self, name: str) -> bool:
     return name in self._a
@@ -742,6 +750,7 @@ class FleetController:
     self._write(data.ctrl, self._t_now)
     self.seedline.pre_step(data)
     self.handoff.pre_step(data)
+    self.grow.pre_step(data)
     self.mist.pre_step(data, self.handoff.wants_spray())
     if self.enable_vision:
       if self.vision is None:
@@ -857,8 +866,13 @@ class FleetController:
       run = (-1.8, 0.2, 1.9, -0.6, 1.1)[ks % 5]
       tier = (1, 4, 2, 5, 3)[ks % 5]
       S(ctrl, f"shuttle{s}_run", run)
-      S(ctrl, f"shuttle{s}_lift", tier * L.RACK_PITCH if fs > 0.2 else 0.3)
       rsg = 1.0 if (ks % 2 == 0) else -1.0
+      if s == 0:      # empty tray gripper checking shelves until the grow hand-off takes it over (growline.py)
+        S(ctrl, "shuttle0_lift", tier * L.RACK_PITCH + 0.2 if fs > 0.2 else 0.5)
+        for jn in ("shuttle0_reach", "shuttle0_reach2"):
+          S(ctrl, jn, rsg * 0.3 if 0.5 < fs < 0.8 else 0.0)
+        continue
+      S(ctrl, f"shuttle{s}_lift", tier * L.RACK_PITCH if fs > 0.2 else 0.3)
       S(ctrl, f"shuttle{s}_reach", rsg * 0.7 if 0.5 < fs < 0.8 else 0.0)
 
     # Carousels + turntable + fan-like constant spins

@@ -188,11 +188,11 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
   for bi, bu in enumerate(L.NURSERY_BENCH_U):
     for r, v in enumerate(np.arange(L.NURSERY_V0 + 0.3, L.NURSERY_V1 - 0.2, 0.62)):
       for c, du in enumerate((-0.38, 0.38)):
-        if pots and not (bi == 0 and c == 0 and r < 3):   # bench 1, left lane, Loop end: the seeded trays land here (handoff.py)
+        if pots and not (bi == 0 and c == 0 and (r < 3 or r >= 7)):   # bench 1, left lane, Loop end: the seeded trays land here (handoff.py)
           P("propagate", pots[(bi + r + c) % len(pots)], bu + du, float(v), L.NURSERY_TOP_Z, float(rng.uniform(0, 6.28)))
   P("propagate", "humidifier_a01", -4.0, -1.2)
-  P("propagate", "humidifier_a01", 3.9, -3.3)
-  P("propagate", "trolley_cleaning_a01", 1.2, -4.2, 0, 0.1)
+  P("propagate", "humidifier_a01", 4.3, 0.6)                           # clear of the cart run to the grow racks (growline.py)
+  P("propagate", "trolley_cleaning_a01", 1.2, -4.62, 0, 0.1)
   P("propagate", "digitalSystem_infoKiosk_vertical_a01", -1.2, -4.3, 0, H)
 
   # ---- 3 GROW ---------------------------------------------------------------
