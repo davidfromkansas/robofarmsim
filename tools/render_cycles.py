@@ -155,7 +155,8 @@ def make_material(m: mujoco.MjModel, mid: int, rgba, has_uv: bool, cache: str, l
   alpha = rgba[3]
 
   # -- thin glass / film: transparent + sharp reflection, lets sun and shadows through cheaply
-  if alpha < 0.62 and emission < 0.05:
+  decal = any(w in name for w in ("wear_dust", "wear_stain", "wear_tyre", "wear_wet", "decal"))
+  if alpha < 0.62 and emission < 0.05 and not decal:
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     k = 0.30 * alpha
     tr.inputs["Color"].default_value = (1 - k * (1 - rgba[0]), 1 - k * (1 - rgba[1]), 1 - k * (1 - rgba[2]), 1.0)
@@ -174,7 +175,15 @@ def make_material(m: mujoco.MjModel, mid: int, rgba, has_uv: bool, cache: str, l
       nt.links.new(fac.outputs[0], mix.inputs[0])
       gl = dif
     else:
-      nt.links.new(fr.outputs[0], mix.inputs[0])
+      # Schlick reflectance from |N.V| so panes seen from their back face do not turn into mirrors
+      lw = nt.nodes.new("ShaderNodeLayerWeight")
+      lw.inputs["Blend"].default_value = 0.5
+      pw = nt.nodes.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 5.0
+      ma = nt.nodes.new("ShaderNodeMath"); ma.operation = "MULTIPLY_ADD"
+      ma.inputs[1].default_value = 0.96; ma.inputs[2].default_value = 0.04
+      nt.links.new(lw.outputs["Facing"], pw.inputs[0])
+      nt.links.new(pw.outputs[0], ma.inputs[0])
+      nt.links.new(ma.outputs[0], mix.inputs[0])
     nt.links.new(tr.outputs[0], mix.inputs[1])
     nt.links.new(gl.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
@@ -238,7 +247,11 @@ def make_material(m: mujoco.MjModel, mid: int, rgba, has_uv: bool, cache: str, l
     else:
       p.inputs["Emission Color"].default_value = (rgba[0], rgba[1], rgba[2], 1.0)
     p.inputs["Emission Strength"].default_value = strength
-  if alpha < 0.999:
+  if decal:
+    p.inputs["Alpha"].default_value = alpha
+    p.inputs["Roughness"].default_value = 0.25 if "wet" in name else 0.85
+    mat["film_glass"] = 1  # floor marks never cast shadows
+  elif alpha < 0.999:
     if "water" in name:
       p.inputs["Transmission Weight"].default_value = 0.9
       p.inputs["Roughness"].default_value = 0.03
@@ -298,6 +311,24 @@ def mj_mesh(m: mujoco.MjModel, mid: int):
   if m.mesh_texcoordadr[mid] >= 0 and m.mesh_texcoordnum[mid] > 0:
     ta = int(m.mesh_texcoordadr[mid])
     uv = m.mesh_texcoord[ta: ta + int(m.mesh_texcoordnum[mid])][m.mesh_facetexcoord[fa: fa + fn].ravel()]
+  mname = m.mesh(mid).name
+  robot_like = uv is None and "__" not in mname and not mname.startswith(("cp_", "sr_", "baked_"))
+  if robot_like:
+    # Web-optimised robot shells arrive split at every smoothing seam, some with flipped faces. A ray tracer
+    # shows those as cracks and dark patches, so weld them, make the winding consistent and re-derive normals.
+    me = _mesh_from_arrays(name, verts, faces, None, None)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=3e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(me)
+    bm.free()
+    me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
+    try:
+      me.set_sharp_from_angle(angle=math.radians(38))
+    except Exception:
+      pass
+    return me, False
   return _mesh_from_arrays(name, verts, faces, normals, uv), uv is not None
 
 
@@ -461,8 +492,8 @@ def setup_world(look: dict) -> None:
       break
   elev, rot = math.radians(look["sun_elev"]), math.radians(look["sun_rot"])
   for attr, val in (("sun_elevation", elev), ("sun_rotation", rot), ("sun_size", math.radians(1.6)),
-                    ("sun_intensity", 1.0), ("air_density", 1.0), ("dust_density", 1.6),
-                    ("aerosol_density", 1.6), ("ozone_density", 1.0), ("sun_disc", True)):
+                    ("sun_intensity", 1.0), ("air_density", 1.0), ("dust_density", 1.0),
+                    ("aerosol_density", 1.0), ("ozone_density", 1.0), ("sun_disc", True)):
     if hasattr(sky, attr):
       try:
         setattr(sky, attr, val)
@@ -745,7 +776,7 @@ def prepare(a):
   pb = Playback(a.ep)
   mjb = os.path.join(a.ep, "episode.mjb")
   st = os.stat(mjb)
-  tag = hashlib.md5(f"{st.st_size}_{int(st.st_mtime)}_{a.led}_{a.glow}_v10".encode()).hexdigest()[:10]
+  tag = hashlib.md5(f"{st.st_size}_{int(st.st_mtime)}_{a.led}_{a.glow}_v12".encode()).hexdigest()[:10]
   cache = os.path.join(a.out, "cache")
   os.makedirs(os.path.join(cache, "tex"), exist_ok=True)
   base = os.path.join(cache, f"scene_{tag}.blend")

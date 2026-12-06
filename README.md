@@ -127,6 +127,43 @@ bar along the bottom shows which of the eight lifecycle steps is on screen. Shot
 and hides the dome glass for interior shots; the sim itself is untouched.
 Needs `ffmpeg` on the PATH and an offscreen GL (`MUJOCO_GL=egl`, set automatically).
 
+## Film-Quality Rendering (ray traced)
+
+`tools/render_cycles.py` keeps MuJoCo for the physics and draws the same recorded episode with Blender Cycles:
+physical sun and sky through the glass dome, soft ray-traced shadows, reflections, grow lights that really light
+the plants, subtle depth of field and motion blur. It replays the cache written by `tools/film_demo.py record`
+and reuses that file's `SHOTS`, cameras, speed ramps and captions, so the ray-traced reel is shot for shot the
+same film. Needs `pip install bpy` (Blender as a Python module, 4.2 or newer; tested with 5.3) and `ffmpeg`.
+
+```bash
+python tools/film_demo.py record --out /tmp/film/ep --duration 64          # simulate once
+python tools/render_cycles.py still --ep /tmp/film/ep --still s4:0.45,s6:0.5   # stills at shot:u
+python tools/render_cycles.py shot  --ep /tmp/film/ep --shots s4 --frames 40:100   # frames + mp4, resumable
+python tools/render_cycles.py reel  --ep /tmp/film/ep                      # every shot + joined reel
+python tools/render_cycles.py blend --ep /tmp/film/ep --out /tmp/film      # self-contained .blend of the whole reel
+python tools/render_cycles.py finish --raw /tmp/film/raw                   # lens, captions, mp4 for frames of that .blend
+```
+
+Useful options: `--size 1920x1080`, `--samples 48 --noise 0.06` (quality), `--draft` (16 samples, fewer bounces,
+no motion blur), `--no-mblur`, `--no-dof`, `--no-overlays`, `--exposure`, `--sun-elev`, `--device auto|cpu|gpu`.
+The first run converts the MuJoCo model to a Blender scene and caches it under `<out>/cache`.
+
+**Speed.** Cycles uses a GPU when it finds one (Metal, OptiX, CUDA, HIP, oneAPI) and the CPU otherwise. On a
+4-core CPU with no GPU, one 1920x1080 frame at 48 samples takes about 5 minutes, and a 960x540 draft frame about
+half a minute, so the 56 s reel (1,680 frames) is not practical there. Render the reel on a machine with a GPU:
+
+```bash
+# on the Mac, in the repo, with the episode cache copied over (episode.mjb + episode.npz):
+python tools/render_cycles.py reel --ep ~/robofarm_ep --out ~/robofarm_film --samples 64
+# or open/render the baked .blend with stock Blender and finish the frames:
+blender -b robofarm_reel.blend -a -- --cycles-device METAL
+python tools/render_cycles.py finish --raw ./raw --out ~/robofarm_film
+```
+
+Limits: the look is only as good as the assets (low-poly trees and some decimated robot shells still show); the
+`.blend` timeline has motion blur off because blur would smear across cuts (the `reel` command bakes each shot
+with pad frames and keeps it); MuJoCo decals and flat signage stay flat; no volumetric haze.
+
 ## Repository Structure
 
 ```text
