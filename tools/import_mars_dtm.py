@@ -117,6 +117,11 @@ def main() -> None:
     rgb = np.stack([np.interp(t, pos, cols[:, k]) for k in range(3)], -1)
     # saved as a texture set (bl_core.mat(tex="mars_ortho")): albedo + flat normal + constant roughness
     tex = os.path.join(ROOT, "assets", "textures")
+    os.makedirs(tex, exist_ok=True)
+    ref = os.path.join(tex, "mars_regolith_albedo.png")              # match the near-ground texture so the seam hides
+    if os.path.isfile(ref):
+      target = np.asarray(Image.open(ref).convert("RGB"), dtype=np.float64).reshape(-1, 3).mean(0) / 255.0
+      rgb = np.clip(rgb * (target / rgb.reshape(-1, 3).mean(0)), 0, 1)
     Image.fromarray((rgb * 255 + 0.5).astype(np.uint8)).save(os.path.join(tex, "mars_ortho_albedo.png"), optimize=True)
     Image.new("RGB", (64, 64), (128, 128, 255)).save(os.path.join(tex, "mars_ortho_normal.png"))
     Image.new("RGB", (64, 64), (235, 235, 235)).save(os.path.join(tex, "mars_ortho_rough.png"))

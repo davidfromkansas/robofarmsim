@@ -41,6 +41,7 @@ LED_CYAN = mat("mars_led_cyan", (0.35, 0.90, 1.0, 1), emission=1.0, specular=0.0
 A = L.DOME_BASE_R
 STORE = L.ZONE_BY_KEY["store"].theta
 SUN_AZ = math.degrees(math.atan2(-0.58, 0.42))     # matches the sky's sun (blender/tex_shell.py) and sun_key light
+R_OUT_DTM = 150.0                                  # inner terrain edge when a real HiRISE DTM is loaded
 R_OUT = 62.0                                       # inner terrain edge; a coarse far skirt runs on to R_FAR
 R_FAR = 420.0                                      # (facility_spec pins stat.extent, so the skirt does not move the clip planes)
 FAR = mat("mars_far", (1.0, 1.0, 1.0, 1), specular=0.02, shininess=0.03, roughness=0.95, tex="mars_regolith", tile=16.0)
@@ -186,8 +187,8 @@ _DTM = None
 
 
 def dtm():
-  """(heights, metres per pixel, lift) or None. Heights are detrended (the site is levelled) and lifted so the
-  visible ground stays above the z = 0 floor plane."""
+  """(heights, metres per pixel, lift, source) or None. Heights are detrended (the site is levelled) and shifted so
+  the ground around the dome meets the pads."""
   global _DTM
   if _DTM is None:
     if not os.path.isfile(_DTM_PATH) or os.environ.get("ROBOFARM_MARS_DTM", "1") in ("0", "off"):
@@ -209,7 +210,7 @@ def dtm():
       k = float(np.clip(14.0 / max(span, 1e-3), 0.35, 1.0))
       H = H * k
       near = near * k
-      lift = float(np.clip(-np.percentile(near, 4), 0.0, 3.0))
+      lift = -float(np.median(H[np.hypot(X, Y) < 45.0])) + 0.25   # the graded pads sit level with the real ground around them
       print(f"[mars] HiRISE DTM {z['source']}: relief x{k:.2f}, lift {lift:.2f} m")
       _DTM = (H, mpp, lift, str(z["source"]))
   return _DTM or None
@@ -231,7 +232,10 @@ def terrain_height(x, y):
   r = np.hypot(x, y)
   if dtm() is not None:
     h = _dtm_sample(x, y)
-    h = 0.5 * (h + 0.06 + np.sqrt((h - 0.06) ** 2 + 0.04))
+    # soft floor only near the dome, where the (finite, 24.5 m) z = 0 floor plane is; further out real hollows stay
+    soft = 0.5 * (h + 0.06 + np.sqrt((h - 0.06) ** 2 + 0.04))
+    w = _ss(35.0, 42.0, r)
+    h = soft * (1.0 - w) + h * w
     return 0.004 + h * (1.0 - flat_mask(x, y))
   rough = 0.30 * (_noise(x, y) + 1.0) * _ss(A + 4, A + 16, r)
   h = rough + dune_mask(x, y) * _dunes(x, y) + _craters(x, y) + _hills(x, y)
@@ -246,9 +250,10 @@ def terrain_height(x, y):
 def build_terrain(B: Builder) -> None:
   r0 = A + 1.28
   rings = [r0]
-  while rings[-1] < R_OUT:
+  r_out = R_OUT_DTM if dtm() is not None else R_OUT            # real ground: crisp regolith runs further out
+  while rings[-1] < r_out:
     rr = rings[-1]
-    rings.append(min(R_OUT, rr + (0.55 if rr < 34 else 0.8 if rr < 48 else 1.1)))
+    rings.append(min(r_out, rr + (0.55 if rr < 34 else 0.8 if rr < 48 else 1.1 if rr < 62 else 1.7)))
   rings = np.array(rings)
   na = 400
   th = np.linspace(0, 2 * math.pi, na, endpoint=False)
@@ -267,9 +272,10 @@ def build_terrain(B: Builder) -> None:
       sand = (D[i, j] + D[i + 1, j] + D[i, j2] + D[i + 1, j2]) > 1.4
       faces[SAND if sand else REGOLITH].append(q)
   for m, fs in faces.items():
-    B.add(m, verts, fs, group="mars_terrain")
+    if fs:                                                        # a face-less mesh would render as its convex hull
+      B.add(m, verts, fs, group="mars_terrain")
   # far skirt (separate collection, coarse): rim back slope, plains, distant highlands
-  fr_ = [R_OUT]
+  fr_ = [r_out]
   while fr_[-1] < R_FAR:
     fr_.append(min(R_FAR, fr_[-1] * 1.07 + 0.5))
   fr_ = np.array(fr_)

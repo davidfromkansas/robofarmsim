@@ -2624,7 +2624,7 @@ def build_farm_spec(
   world.add_geom(
       name="floor",
       type=mujoco.mjtGeom.mjGEOM_PLANE,
-      size=[0, 0, 0.05],
+      size=[24.5, 24.5, 0.05],
       material="conservatory_floor_mat",
       friction=[0.95, 0.02, 0.004],
       condim=4,

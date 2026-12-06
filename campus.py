@@ -383,7 +383,7 @@ def build_preview_spec() -> mujoco.MjSpec:
               castshadow=False, type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL)
   w.add_light(name="fill", pos=[-3.5, 3.5, 30], dir=[0.14, -0.22, -0.96], diffuse=[0.3, 0.33, 0.38],
               castshadow=False, type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL)
-  w.add_geom(name="floor", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[0, 0, 0.05], rgba=[0.80, 0.78, 0.72, 1])
+  w.add_geom(name="floor", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[24.5, 24.5, 0.05], rgba=[0.80, 0.78, 0.72, 1])
   man = register_campus_assets(spec)
   add_campus_statics(w, man)
   add_scan_props(spec, w)

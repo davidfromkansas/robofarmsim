@@ -1248,7 +1248,7 @@
    "shininess": 0.95,
    "roughness": 0.05
   },
-  "cp_mars_far": {
+  "cp_mars_ortho": {
    "rgba": [
     1.0,
     1.0,
@@ -1259,8 +1259,9 @@
    "specular": 0.02,
    "shininess": 0.03,
    "roughness": 0.95,
-   "tex": "mars_regolith",
-   "tile": 16.0
+   "tex": "mars_ortho",
+   "tile": 1.0,
+   "uv": "mesh"
   },
   "cp_shell_led_red": {
    "rgba": [
@@ -3654,12 +3655,12 @@
    "faces": 134
   },
   {
-   "name": "mars_far__cp_mars_far",
-   "obj": "mars_far__cp_mars_far.obj",
-   "material": "cp_mars_far",
+   "name": "mars_far__cp_mars_ortho",
+   "obj": "mars_far__cp_mars_ortho.obj",
+   "material": "cp_mars_ortho",
    "group": "mars_far",
-   "verts": 11214,
-   "faces": 21600
+   "verts": 6400,
+   "faces": 12000
   },
   {
    "name": "mars_mast__cp_mars_pad",
@@ -3706,8 +3707,8 @@
    "obj": "mars_rocks__cp_mars_rock.obj",
    "material": "cp_mars_rock",
    "group": "mars_rocks",
-   "verts": 27997,
-   "faces": 21660
+   "verts": 27416,
+   "faces": 21140
   },
   {
    "name": "mars_rover__cp_dark_steel",
@@ -3986,16 +3987,8 @@
    "obj": "mars_terrain__cp_mars_regolith.obj",
    "material": "cp_mars_regolith",
    "group": "mars_terrain",
-   "verts": 20000,
-   "faces": 35488
-  },
-  {
-   "name": "mars_terrain__cp_mars_sand",
-   "obj": "mars_terrain__cp_mars_sand.obj",
-   "material": "cp_mars_sand",
-   "group": "mars_terrain",
-   "verts": 20086,
-   "faces": 3712
+   "verts": 40800,
+   "faces": 80800
   },
   {
    "name": "signage__cp_shell_dark_paint",
