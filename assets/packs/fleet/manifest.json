@@ -310,33 +310,84 @@
    "shininess": 0.95,
    "roughness": 0.1
   },
+  "cp_fleet_tray": {
+   "rgba": [
+    0.7,
+    0.76,
+    0.85,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.35,
+   "shininess": 0.5,
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "tex": "wear_plastic",
+   "tile": 0.25
+  },
   "cp_fleet_soil": {
    "rgba": [
-    0.3,
-    0.2,
-    0.13,
+    1.0,
+    1.0,
+    1.0,
     1.0
    ],
    "emission": 0.0,
    "specular": 0.03,
    "shininess": 0.05,
    "roughness": 0.95,
-   "tex": "zones_substrate",
-   "tile": 0.12
+   "tex": "zones_potting_mix",
+   "tile": 0.07
   },
   "cp_fleet_soil_dark": {
    "rgba": [
-    0.17,
-    0.11,
-    0.07,
+    0.72,
+    0.7,
+    0.68,
     1.0
    ],
    "emission": 0.0,
    "specular": 0.03,
    "shininess": 0.05,
    "roughness": 0.95,
-   "tex": "zones_substrate",
-   "tile": 0.12
+   "tex": "zones_potting_mix",
+   "tile": 0.07
+  },
+  "cp_fleet_perlite": {
+   "rgba": [
+    0.93,
+    0.92,
+    0.88,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.1,
+   "shininess": 0.1,
+   "roughness": 0.9
+  },
+  "cp_fleet_bark": {
+   "rgba": [
+    0.2,
+    0.13,
+    0.08,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.03,
+   "shininess": 0.05,
+   "roughness": 0.95
+  },
+  "cp_fleet_crumb": {
+   "rgba": [
+    0.66,
+    0.55,
+    0.42,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.03,
+   "shininess": 0.05,
+   "roughness": 0.95
   },
   "cp_fleet_vermiculite": {
    "rgba": [
@@ -351,17 +402,6 @@
    "roughness": 0.9,
    "tex": "zones_substrate",
    "tile": 0.05
-  },
-  "cp_fleet_seed": {
-   "rgba": [
-    0.7,
-    0.55,
-    0.32,
-    1.0
-   ],
-   "emission": 0.0,
-   "specular": 0.05,
-   "shininess": 0.1
   },
   "cp_fleet_bristle": {
    "rgba": [
@@ -2438,9 +2478,9 @@
    "faces": 95
   },
   {
-   "name": "sl_fill__cp_fleet_seed",
-   "obj": "sl_fill__cp_fleet_seed.obj",
-   "material": "cp_fleet_seed",
+   "name": "sl_fill__cp_fleet_soil",
+   "obj": "sl_fill__cp_fleet_soil.obj",
+   "material": "cp_fleet_soil",
    "group": "sl_fill",
    "verts": 96,
    "faces": 108
@@ -2658,16 +2698,8 @@
    "obj": "sl_head__cp_fleet_dark.obj",
    "material": "cp_fleet_dark",
    "group": "sl_head",
-   "verts": 160,
-   "faces": 132
-  },
-  {
-   "name": "sl_head__cp_fleet_glow",
-   "obj": "sl_head__cp_fleet_glow.obj",
-   "material": "cp_fleet_glow",
-   "group": "sl_head",
    "verts": 112,
-   "faces": 112
+   "faces": 88
   },
   {
    "name": "sl_head__cp_fleet_graphite",
@@ -2694,14 +2726,6 @@
    "faces": 119
   },
   {
-   "name": "sl_head__cp_fleet_led_green",
-   "obj": "sl_head__cp_fleet_led_green.obj",
-   "material": "cp_fleet_led_green",
-   "group": "sl_head",
-   "verts": 60,
-   "faces": 44
-  },
-  {
    "name": "sl_head__cp_fleet_steel",
    "obj": "sl_head__cp_fleet_steel.obj",
    "material": "cp_fleet_steel",
@@ -2714,8 +2738,8 @@
    "obj": "sl_head__cp_fleet_white.obj",
    "material": "cp_fleet_white",
    "group": "sl_head",
-   "verts": 192,
-   "faces": 376
+   "verts": 96,
+   "faces": 188
   },
   {
    "name": "sl_roller__cp_fleet_roller",
@@ -2734,6 +2758,30 @@
    "faces": 28
   },
   {
+   "name": "sl_soil__cp_fleet_bark",
+   "obj": "sl_soil__cp_fleet_bark.obj",
+   "material": "cp_fleet_bark",
+   "group": "sl_soil",
+   "verts": 2880,
+   "faces": 2304
+  },
+  {
+   "name": "sl_soil__cp_fleet_crumb",
+   "obj": "sl_soil__cp_fleet_crumb.obj",
+   "material": "cp_fleet_crumb",
+   "group": "sl_soil",
+   "verts": 7890,
+   "faces": 6084
+  },
+  {
+   "name": "sl_soil__cp_fleet_perlite",
+   "obj": "sl_soil__cp_fleet_perlite.obj",
+   "material": "cp_fleet_perlite",
+   "group": "sl_soil",
+   "verts": 2930,
+   "faces": 2304
+  },
+  {
    "name": "sl_soil__cp_fleet_soil",
    "obj": "sl_soil__cp_fleet_soil.obj",
    "material": "cp_fleet_soil",
@@ -2750,9 +2798,9 @@
    "faces": 12
   },
   {
-   "name": "sl_tray__cp_fleet_dark",
-   "obj": "sl_tray__cp_fleet_dark.obj",
-   "material": "cp_fleet_dark",
+   "name": "sl_tray__cp_fleet_tray",
+   "obj": "sl_tray__cp_fleet_tray.obj",
+   "material": "cp_fleet_tray",
    "group": "sl_tray",
    "verts": 912,
    "faces": 936

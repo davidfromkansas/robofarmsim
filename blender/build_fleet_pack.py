@@ -54,8 +54,12 @@ PIPE = mat("fleet_pipe_blue", (0.12, 0.42, 0.78, 1), specular=0.5, shininess=0.7
 RED = mat("fleet_red", (0.84, 0.10, 0.08, 1), specular=0.5, shininess=0.7, roughness=0.35)
 PU = mat("fleet_pu_orange", (0.95, 0.45, 0.08, 1), specular=0.5, shininess=0.7, roughness=0.35)
 CLEAR = mat("fleet_clear", (0.80, 0.90, 0.96, 0.30), specular=0.9, shininess=0.95, roughness=0.1)
-SOIL = mat("fleet_soil", (0.30, 0.20, 0.13, 1), specular=0.03, shininess=0.05, roughness=0.95, tex="zones_substrate", tile=0.12)
-SOIL_D = mat("fleet_soil_dark", (0.17, 0.11, 0.07, 1), specular=0.03, shininess=0.05, roughness=0.95, tex="zones_substrate", tile=0.12)
+TRAY = mat("fleet_tray", (0.70, 0.76, 0.85, 1), specular=0.35, shininess=0.5, roughness=0.5, metallic=0.0, tex="plastic_grain", tile=0.25)   # light blue-grey nursery plastic
+SOIL = mat("fleet_soil", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.05, roughness=0.95, tex="zones_potting_mix", tile=0.07)
+SOIL_D = mat("fleet_soil_dark", (0.72, 0.70, 0.68, 1), specular=0.03, shininess=0.05, roughness=0.95, tex="zones_potting_mix", tile=0.07)
+PERLITE = mat("fleet_perlite", (0.93, 0.92, 0.88, 1), specular=0.1, shininess=0.1, roughness=0.9)
+BARK = mat("fleet_bark", (0.20, 0.13, 0.08, 1), specular=0.03, shininess=0.05, roughness=0.95)
+CRUMB = mat("fleet_crumb", (0.66, 0.55, 0.42, 1), specular=0.03, shininess=0.05, roughness=0.95)
 VERM = mat("fleet_vermiculite", (0.74, 0.64, 0.44, 1), specular=0.08, shininess=0.1, roughness=0.9, tex="zones_substrate", tile=0.05)
 SEED = mat("fleet_seed", (0.70, 0.55, 0.32, 1), specular=0.05, shininess=0.1)
 BRISTLE = mat("fleet_bristle", (0.99, 0.84, 0.22, 1), specular=0.05, shininess=0.05, roughness=0.95)
@@ -934,7 +938,7 @@ def seeder(K: Kit) -> None:
   for sy in (-1, 1):
     K.led_bar((0, sy * 0.0908, -0.02), (0.10, 0.0016, 0.008), GLOW, axis_out=None)
 
-  # ---- z head: ram, tool plate, check camera (origin: head body; tool plate underside at -0.162) ----
+  # ---- z head: ram, tool plate (origin: head body; tool plate underside at -0.162) ----
   K.group = "sl_head"
   K.extr(ALU, (0, 0, -0.14), (0, 0, 0.30), 0.07, caps=DARK)
   K.rbox(STEEL, (0.037, 0, 0.08), (0.006, 0.016, 0.42), r=0.002)
@@ -951,11 +955,6 @@ def seeder(K: Kit) -> None:
   for k in range(3):
     yy = 0.08 + 0.02 * k
     K.can(BRASS, (0.17, yy, -0.106), "z", 0.006, 0.01, 6)
-  # vision camera + ring light
-  K.rbox(WHITE, (-0.17, 0, -0.185), (0.05, 0.06, 0.05), r=0.008, seg=3)
-  K.can(DARK, (-0.17, 0, -0.222), "z", 0.018, 0.012, 12)
-  K.ring(GLOW, (-0.17, 0, -0.222), "z", 0.024, 0.003, 14, 4)
-  K.ball(LED_G, (-0.144, 0.02, -0.17), 0.0035, 6, 3)
 
   # ---- conveyor frame: side channels, legs, drive box (rollers are separate bodies) ----------------
   K.group = "sl_conveyor"
@@ -984,7 +983,7 @@ def seeder(K: Kit) -> None:
   K.rbox(WHITE, (fx, -0.33, 0.20), (0.52, 0.22, 0.18), r=0.012, seg=3)
   K.rbox(GREEN, (fx, -0.33, 0.297), (0.526, 0.226, 0.014), r=0.005)
   K.rbox(CLEAR, (fx, -0.33, 0.37), (0.46, 0.18, 0.13), r=0.01, seg=3)                # clear hopper, half full of mix
-  K.rbox(SEED, (fx, -0.33, 0.335), (0.45, 0.17, 0.06), r=0.006)
+  K.rbox(SOIL, (fx, -0.33, 0.335), (0.45, 0.17, 0.06), r=0.006)
   K.rbox(YELLOW, (fx, -0.33, 0.44), (0.47, 0.19, 0.012), r=0.005)
   for sx in (-1, 1):
     K.extr(ALU, (fx + sx * 0.2, -0.33, 0.0), (fx + sx * 0.2, -0.33, 0.11), 0.05, caps=None)
@@ -1009,16 +1008,16 @@ def seeder(K: Kit) -> None:
   # ---- 15-cell seed tray (origin: tray body = underside centre) ---------------------------------------
   K.group = "sl_tray"
   th = 0.004
-  K.rbox(DARK, (0, 0, th / 2), (TL, TW, th), r=0.0015)
+  K.rbox(TRAY, (0, 0, th / 2), (TL, TW, th), r=0.003)
   for sg in (-1, 1):
-    K.rbox(DARK, (0, sg * (TW / 2 - th / 2), TH / 2), (TL, th, TH), r=0.0015)
-    K.rbox(DARK, (sg * (TL / 2 - th / 2), 0, TH / 2), (th, TW, TH), r=0.0015)
-    K.rbox(DARK, (0, sg * (TW / 2 + 0.0075), TH - 0.002), (TL, 0.015, 0.004), r=0.0015)       # rim lips
-  K.rbox(DARK, (-TL / 2 - FL / 2, 0, TH - 0.002), (FL, TW, 0.004), r=0.0015)                  # handling flange
+    K.rbox(TRAY, (0, sg * (TW / 2 - th / 2), TH / 2), (TL, th, TH), r=0.003)
+    K.rbox(TRAY, (sg * (TL / 2 - th / 2), 0, TH / 2), (th, TW, TH), r=0.003)
+    K.rbox(TRAY, (0, sg * (TW / 2 + 0.0075), TH - 0.002), (TL, 0.015, 0.004), r=0.003)       # rim lips
+  K.rbox(TRAY, (-TL / 2 - FL / 2, 0, TH - 0.002), (FL, TW, 0.004), r=0.003)                  # handling flange
   for i in range(1, S.NX):
-    K.box(DARK, ((i - S.NX / 2) * S.PX, 0, TH / 2), (0.003, TW - 2 * th, TH - 0.002))
+    K.box(TRAY, ((i - S.NX / 2) * S.PX, 0, TH / 2), (0.003, TW - 2 * th, TH - 0.002))
   for j in range(1, S.NY):
-    K.box(DARK, (0, (j - S.NY / 2) * S.PY, TH / 2), (TL - 2 * th, 0.003, TH - 0.002))
+    K.box(TRAY, (0, (j - S.NY / 2) * S.PY, TH / 2), (TL - 2 * th, 0.003, TH - 0.002))
 
 
   # ---- growing mix (origin: tray body; surface at CAP_TOP - SOIL_RISE), dimple caps, cover ------------
@@ -1035,6 +1034,18 @@ def seeder(K: Kit) -> None:
     for i in range(S.NX):
       K.box(SOIL, (S.cell_xy(i, 0)[0], (lo + hi) / 2, zt - 0.006), (hole, hi - lo, 0.012))
   K.box(SOIL_D, (0, 0, zt - S.DIMPLE - 0.012), (2 * ix, 2 * iy, 0.012))
+  # loose crumbs, perlite and bark flecks on the surface so it reads as granular mix, not a slab
+  g = np.random.default_rng(7)
+  for _ in range(420):
+    x, y = g.uniform(-ix + 0.004, ix - 0.004), g.uniform(-iy + 0.004, iy - 0.004)
+    i = int(np.clip(round(x / S.PX + (S.NX - 1) / 2), 0, S.NX - 1)); j = int(np.clip(round(y / S.PY + (S.NY - 1) / 2), 0, S.NY - 1))
+    cx, cy = S.cell_xy(i, j)
+    if abs(x - cx) < hole / 2 + 0.003 and abs(y - cy) < hole / 2 + 0.003:
+      continue                                      # keep the dimple openings clear
+    if min(abs(x - (k - S.NX / 2) * S.PX) for k in range(1, S.NX)) < 0.004 or min(abs(y - (k - S.NY / 2) * S.PY) for k in range(1, S.NY)) < 0.004:
+      continue                                      # and the cell dividers
+    r = g.uniform(0.0012, 0.0028)
+    K.ball((CRUMB, CRUMB, CRUMB, PERLITE, BARK)[int(g.integers(5))], (x, y, zt + 0.2 * r), r, 5, 3, squash=g.uniform(0.5, 0.9))
   K.group = "sl_caps"                      # origin: cap top
   for i in range(S.NX):
     for j in range(S.NY):

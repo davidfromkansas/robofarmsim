@@ -423,7 +423,7 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
                        material="lettuce_red_mat" if (ring + t) % 4 == 2 else "lettuce_green_mat",
                        pos=[tx + 0.075 * math.cos(ang), ty + 0.075 * math.sin(ang), 0.35 + ring * 0.34], zaxis=ax.tolist(), mass=0.0, **_VIS)
 
-  # ---- Seeding line on the Seed table: destack, fill, dibble, vacuum-sow, check, cover ----
+  # ---- Seeding line on the Seed table: destack, fill, dibble, vacuum-sow, cover ----
   su, sv, slen, swid, sz = L.SEED_LINE
   px, py = L.zone_point("seed", su, sv)
   import seedline
@@ -674,7 +674,7 @@ class FleetController:
     self.enabled = True
     self._t_now = 0.0
     from seedline import SeedLineController
-    self.seedline = SeedLineController(model, enable_vision=self.enable_vision)
+    self.seedline = SeedLineController(model)
 
   def has(self, name: str) -> bool:
     return name in self._a

@@ -3,8 +3,7 @@
 Flow along local +x (the line frame sits on the table top):
 
   tray stack -> [gantry lifts an empty tray onto the rollers] -> FILL (growing mix) ->
-  SEED (gantry dibbles the cells, vacuum needles sow one seed per cell, camera checks and
-  re-sows misses) -> FINISH (vermiculite cover) -> PICKUP (the gantry lifts the finished
+  SEED (gantry dibbles the cells, vacuum needles sow one seed per cell) -> FINISH (vermiculite cover) -> PICKUP (the gantry lifts the finished
   tray onto the germination cart).
 
 What is physical: trays (free bodies) are lifted by hook fingers under their rim, ride motorized
@@ -67,12 +66,11 @@ def zone_center(name: str) -> float:
 
 
 def line_info() -> dict[str, Any]:
-  """Where the seeds and spares start (line frame). Shared by the builder and the controller."""
+  """Where the seeds start (line frame). Shared by the builder and the controller."""
   n_rows = NX * N_TRAYS
   row_dx = 0.028
   x0 = zone_center("seed") - (n_rows - 1) * row_dx / 2 - 0.02
-  return {"seed_x0": x0, "row_dx": row_dx, "spare_x": [x0 + (n_rows - 1) * row_dx + 0.026 + 0.026 * k for k in range(2)],
-          "miss": (2, 1)}
+  return {"seed_x0": x0, "row_dx": row_dx}
 
 
 def cell_xy(i: int, j: int) -> tuple[float, float]:
@@ -103,10 +101,10 @@ def _inertial(body, mass, size):
 
 _M: dict[str, list[float]] = {
     "sl_steel": [0.72, 0.74, 0.77, 1], "sl_dark": [0.16, 0.17, 0.19, 1], "sl_yellow": [0.96, 0.74, 0.10, 1],
-    "sl_white": [0.93, 0.94, 0.95, 1], "sl_tray": [0.13, 0.13, 0.14, 1], "sl_soil": [0.20, 0.13, 0.08, 1],
-    "sl_dimple": [0.12, 0.075, 0.045, 1], "sl_verm": [0.62, 0.54, 0.38, 1], "sl_seed": [0.10, 0.62, 0.95, 1],
+    "sl_white": [0.93, 0.94, 0.95, 1], "sl_tray": [0.70, 0.76, 0.85, 1], "sl_soil": [0.50, 0.38, 0.26, 1],
+    "sl_dimple": [0.36, 0.27, 0.18, 1], "sl_verm": [0.62, 0.54, 0.38, 1], "sl_seed": [0.10, 0.62, 0.95, 1],
     "sl_green": [0.18, 0.70, 0.42, 1],
-    "sl_rubber": [0.08, 0.08, 0.09, 1], "sl_plate": [0.86, 0.88, 0.90, 1], "sl_soilfall": [0.24, 0.16, 0.10, 0.9],
+    "sl_rubber": [0.08, 0.08, 0.09, 1], "sl_plate": [0.86, 0.88, 0.90, 1], "sl_soilfall": [0.50, 0.38, 0.26, 0.9],
 }
 
 
@@ -215,7 +213,6 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
   if not P(hd, "sl_head", "sl_head_v"):
     hd.add_geom(name="sl_ram", type=BOX, pos=[0, 0, 0.08], size=[0.035, 0.035, 0.22], material="sl_steel", **vis)
     hd.add_geom(name="sl_toolplate", type=BOX, pos=[0, 0, -0.15], size=[0.24, 0.20, 0.012], material="sl_white", **vis)
-    hd.add_geom(name="sl_camera", type=BOX, pos=[-0.17, 0, -0.12], size=[0.02, 0.03, 0.02], material="sl_dark", **vis)
   # hook fingers (close under the tray rim lips)
   for sg, nm in ((1, "l"), (-1, "r")):
     fb = hd.add_body(name=f"sl_hook_{nm}", pos=[0, sg * (TW / 2 + 0.035 + 0.004), 0])
@@ -319,15 +316,13 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
       vb.add_geom(name=f"sl_tray{k}_cover_g", type=BOX, pos=[0, 0, -0.001], size=[TL / 2 - th - 0.0015, TW / 2 - th - 0.0015, 0.001], material="sl_verm", **vis)
     _pos(spec, f"sl_tray{k}_cover", f"sl_tray{k}_cover", 40.0, 0.0, DIMPLE + 0.0215)
 
-  # ---- seeds on the seed plate (one row per tray row; one deliberate gap; spares for re-sowing) ----
+  # ---- seeds on the seed plate (one row per tray row) ----
   seeds: list[dict[str, Any]] = []
   li = line_info()
-  n_rows, row_dx, x0, miss = NX * N_TRAYS, li["row_dx"], li["seed_x0"], li["miss"]   # row 2 of the first tray lacks its middle seed
+  n_rows, row_dx, x0 = NX * N_TRAYS, li["row_dx"], li["seed_x0"]
   sid = 0
   for r in range(n_rows):
     for j in range(NY):
-      if (r, j) == miss:
-        continue
       y = PLATE_Y + (j - (NY - 1) / 2) * PY
       b = world.add_body(name=f"sl_seed{sid}", pos=wpos(x0 + r * row_dx, y, PLATE_Z + SEED_R + 0.0005))
       b.add_freejoint(name=f"sl_seed{sid}_free")
@@ -335,15 +330,6 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
                  contype=5, conaffinity=5, solref=[0.01, 1.0])
       seeds.append({"row": r, "j": j})
       sid += 1
-  spare_x = li["spare_x"]
-  for k, sx in enumerate(spare_x):
-    b = world.add_body(name=f"sl_seed{sid}", pos=wpos(sx, PLATE_Y, PLATE_Z + SEED_R + 0.0005))
-    b.add_freejoint(name=f"sl_seed{sid}_free")
-    b.add_geom(name=f"sl_seed{sid}_g", type=SPH, size=[SEED_R], material="sl_seed", mass=0.0004, friction=[1.2, 0.05, 0.03], condim=6,
-               contype=5, conaffinity=5, solref=[0.01, 1.0])
-    sid += 1
-  # overhead check camera above the seeding zone (looks straight down)
-  root.add_camera(name="sl_checkcam", pos=[zone_center("seed"), 0, 0.75], quat=[1, 0, 0, 0], fovy=40.0)
   return {**li, "n_seeds": sid}
 
 
@@ -353,7 +339,7 @@ def add_seed_line(spec: mujoco.MjSpec, world, pos, yaw: float, pack=None) -> dic
 class SeedLineController:
   """Runs the seeding workflow as a script of timed, actuator-only moves (generator based)."""
 
-  def __init__(self, model: mujoco.MjModel, info: dict[str, Any] | None = None, enable_vision: bool = True) -> None:
+  def __init__(self, model: mujoco.MjModel, info: dict[str, Any] | None = None) -> None:
     self.m = model
     self.ok = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "sl_gx") >= 0
     if not self.ok:
@@ -361,14 +347,11 @@ class SeedLineController:
     self.a = {model.actuator(i).name: i for i in range(model.nu) if model.actuator(i).name.startswith("sl_")}
     self.rollers = np.array([i for n, i in self.a.items() if n.startswith("sl_ra")], dtype=int)
     self.info = info or line_info()
-    self.enable_vision = enable_vision
-    self.renderer = None
     self.cmd: dict[str, float] = {"sl_gx": STACK_X, "sl_gy": 0.0, "sl_gz": 0.0}
     self.roll = 0.0
     self.dt = model.opt.timestep
     self.log: list[tuple[float, str]] = []
     self.stage = "start"
-    self.missing: list[tuple[int, int]] = []
     self._gen = self._script()
     self._data = None
 
@@ -473,26 +456,6 @@ class SeedLineController:
       self._set(sl_vacuum=0.0)
       yield from self._wait(0.3)
       yield from self._move(0.4, sl_gz=hover)
-    # 4. camera check, re-sow any empty cell with a single needle
-    self._say("check")
-    yield from self._move(0.9, sl_gx=sx - 0.50, sl_gy=0.0, sl_gz=0.0, sl_needles=0.0)   # clear the camera's view
-    yield from self._wait(0.3)
-    self.missing = self._find_missing(k)
-    spare = list(self.info.get("spare_x", []))
-    for (i, j) in self.missing[: len(spare)]:
-      self._say(f"resow_{i}{j}")
-      yield from self._move(0.5, sl_needles=-NEEDLE_STROKE)
-      yield from self._move(1.0, sl_gx=spare.pop(0) - NEEDLE_DX, sl_gy=PLATE_Y, sl_gz=hover)
-      yield from self._move(0.45, sl_gz=pick_z)
-      self._set(sl_vacuum=1.0)
-      yield from self._wait(0.25)
-      yield from self._move(0.45, sl_gz=hover)
-      cx, cy = cell_xy(i, j)
-      yield from self._move(1.0, sl_gx=sx + cx - NEEDLE_DX, sl_gy=cy)     # middle needle over the empty cell
-      yield from self._move(0.45, sl_gz=drop_z)
-      self._set(sl_vacuum=0.0)
-      yield from self._wait(0.3)
-      yield from self._move(0.4, sl_gz=hover)
     yield from self._move(0.8, sl_gz=0.0, sl_needles=0.0, sl_gy=0.0)
     # 5. finishing: vermiculite cover
     self._say("to_finish")
@@ -512,47 +475,19 @@ class SeedLineController:
     yield from self._grab(ux, lip_on_rollers)
     yield from self._move(1.0, sl_gz=0.0)
     yield from self._move(1.5, sl_gx=CART_X)
-    yield from self._move(1.2, sl_gz=self._gz(CART_Z + order * (TH + 0.001) + TH - 0.004 + 0.001, HOOK_LEDGE))
-    yield from self._move(0.4, sl_hook_l=0.0, sl_hook_r=0.0)
+    yield from self._move(1.2, sl_gz=self._gz(CART_Z + order * (TH + 0.001) + TH - 0.004 - 0.003, HOOK_LEDGE))   # ledges drop clear of the lips
+    yield from self._move(0.5, sl_hook_l=0.0, sl_hook_r=0.0)
+    yield from self._wait(0.3)                                 # both hooks fully open before the head lifts
     yield from self._move(0.9, sl_gz=0.0)
 
   def _roll_to(self, dist: float):
     """Run the rollers long enough to carry the tray `dist` metres to the next raised gate, then stop."""
     self.roll = ROLL_SPEED / ROLL_R
-    yield from self._wait(dist / ROLL_SPEED + 0.9)   # the gate (or end stop) squares the tray up
+    yield from self._wait(dist / ROLL_SPEED + 0.5)
+    self.roll = 0.25 * ROLL_SPEED / ROLL_R                  # creep: presses the tray square against the gate without bouncing
+    yield from self._wait(1.6)
     self.roll = 0.0
     yield from self._wait(0.35)
-
-  # ---- vision: count seeds per cell from the overhead camera -------------------------------------
-  def _find_missing(self, k: int) -> list[tuple[int, int]]:
-    if not self.enable_vision or self._data is None:
-      return []
-    try:
-      if self.renderer is None:
-        self.renderer = mujoco.Renderer(self.m, 240, 320)
-      self.renderer.update_scene(self._data, camera="sl_checkcam")
-      img = self.renderer.render().astype(np.int32)
-    except Exception:
-      self.enable_vision = False
-      return []
-    self.last_image = img.astype(np.uint8)
-    r, g, b = img[..., 0], img[..., 1], img[..., 2]
-    seed = (b > 150) & (b - r > 70) & (g > 80)          # bright blue pelleted seed
-    h, w = seed.shape
-    f = 0.5 * h / math.tan(math.radians(20.0))          # fovy 40 deg
-    depth = 0.75 - (ROLL_TOP + CAP_TOP - DIMPLE)
-    out = []
-    for i in range(NX):
-      for j in range(NY):
-        cx, cy = cell_xy(i, j)
-        # camera looks down -z with +x right, +y up in the image
-        u = int(round(w / 2 + f * cx / depth)); v = int(round(h / 2 - f * cy / depth))
-        rad = int(f * 0.030 / depth)
-        win = seed[max(v - rad, 0): v + rad + 1, max(u - rad, 0): u + rad + 1]
-        if win.sum() < 2:
-          out.append((i, j))
-    self.seed_mask = seed
-    return out
 
   # ---- step ----------------------------------------------------------------------------------------
   def pre_step(self, data: mujoco.MjData) -> None:

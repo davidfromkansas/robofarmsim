@@ -124,5 +124,24 @@ def build() -> list[str]:
   alb = np.stack([lum, lum * 0.985, lum * 0.95], -1)
   T.save_set("zones_kraft", alb, 0.5 + 0.25 * (fl - 0.5) + 0.3 * (fibre - 0.5), 0.85, 1.2)
 
+  potting_mix()
   return ["zones_leaf", "zones_wood", "zones_canvas", "zones_chalkboard", "zones_substrate", "zones_tread_plate",
-          "zones_water", "zones_kraft"]
+          "zones_water", "zones_kraft", "zones_potting_mix"]
+
+
+def potting_mix() -> None:
+  """Fine seed-starting mix: light peat/coir crumbs with white perlite and a few dark bark flecks.
+  Meant for a small tile (about 0.06 m), so each crumb reads as 1-2 mm."""
+  crumb = T.fbm(N, 191, 0.25, lo=40, hi=N // 2)             # per-grain value noise
+  d1, d2, cid = T.voronoi(N, 70, 192)                        # grain cells
+  grain = T.per_id(cid, 193)
+  edge = np.clip((d2 - d1) * 55.0, 0, 1)                     # dark gaps between crumbs
+  clump = T.fbm(N, 194, 2.2)
+  lum = 0.70 + 0.22 * (grain - 0.5) + 0.16 * (crumb - 0.5) + 0.10 * (clump - 0.5)
+  lum = lum * (0.72 + 0.28 * edge)
+  alb = np.stack([lum * 1.06, lum * 0.92, lum * 0.74], -1)   # light warm brown
+  perl = T.spots(N, 420, 195, r=(0.004, 0.011), soft=0.35)   # perlite
+  alb = alb * (1 - perl[..., None]) + np.array([0.93, 0.92, 0.88]) * perl[..., None]
+  bark = T.spots(N, 260, 196, r=(0.004, 0.012), soft=0.3, squash=2.2)
+  alb = alb * (1 - 0.75 * bark[..., None]) + np.array([0.16, 0.10, 0.06]) * 0.75 * bark[..., None]
+  T.save_set("zones_potting_mix", alb, 0.5 + 0.5 * (grain - 0.5) * edge + 0.4 * perl - 0.2 * bark, 0.95, 3.0)

@@ -40,8 +40,6 @@ SEGMENTS = [
      ((SX + 0.85, 0.70, 0.34), (SX + 0.05, 0.0, 0.12)), ((SX + 0.62, 0.52, 0.24), (SX, 0.0, 0.10)), 42),
     (25.0, 46.5, 2.5, "SOW", "Vacuum needles lift seeds and drop one in each cell",
      ((SX + 0.40, 0.80, 0.36), (SX - 0.02, 0.16, 0.10)), ((SX - 0.34, 0.78, 0.34), (SX + 0.02, 0.14, 0.10)), 36),
-    (46.5, 53.6, 1.5, "CHECK", "A camera finds the empty cell and the robot reseeds it",
-     ((SX + 0.02, -0.55, 0.72), (SX, 0.02, 0.08)), ((SX - 0.05, -0.85, 0.36), (SX, 0.0, 0.10)), 40),
     (53.6, 60.4, 1.5, "COVER", "A light layer of vermiculite covers the seeds",
      ((NXF + 0.60, 0.85, 0.52), (NXF - 0.05, 0.0, 0.10)), ((NXF + 0.42, 0.78, 0.46), (NXF + 0.04, 0.0, 0.10)), 44),
     (60.4, 74.2, 2.0, "STACK", "Seeded tray goes on the cart for the germination room",
@@ -74,36 +72,6 @@ def set_cam(cam: mujoco.MjvCamera, model, seg, u: float) -> None:
   cam.azimuth = math.degrees(math.atan2(d[1], d[0]))
   cam.elevation = math.degrees(math.asin(d[2] / cam.distance))
   model.vis.global_.fovy = fov
-
-
-def inset(im: np.ndarray, ctl, a: float) -> np.ndarray:
-  """Top-right inset: what the check camera saw, with the empty cell boxed."""
-  img = getattr(ctl, "last_image", None)
-  if img is None or a <= 0:
-    return im
-  h, w = im.shape[:2]
-  s = h / 1080.0
-  iw = int(560 * s); ih = int(iw * img.shape[0] / img.shape[1])
-  pic = Image.fromarray(img).resize((iw, ih), Image.LANCZOS)
-  dr = ImageDraw.Draw(pic)
-  k = iw / img.shape[1]
-  f = 0.5 * img.shape[0] / math.tan(math.radians(20.0))
-  depth = 0.75 - (S.ROLL_TOP + S.CAP_TOP - S.DIMPLE)
-  for (i, j) in ctl.missing:
-    cx, cy = S.cell_xy(i, j)
-    u = (img.shape[1] / 2 + f * cx / depth) * k; v = (img.shape[0] / 2 - f * cy / depth) * k
-    r = f * 0.04 / depth * k
-    dr.rectangle([u - r, v - r, u + r, v + r], outline=(255, 70, 60), width=max(2, int(5 * s)))
-  layer = Image.fromarray(im).convert("RGBA")
-  x0, y0 = w - iw - int(70 * s), int(70 * s)
-  box = Image.new("RGBA", (iw + int(16 * s), ih + int(70 * s)), (10, 14, 12, int(215 * a)))
-  layer.alpha_composite(box, (x0 - int(8 * s), y0 - int(8 * s)))
-  pic.putalpha(int(255 * a))
-  layer.alpha_composite(pic, (x0, y0))
-  d2 = ImageDraw.Draw(layer)
-  txt = "CAMERA CHECK:  1 EMPTY CELL" if ctl.missing else "CAMERA CHECK:  ALL CELLS SEEDED"
-  d2.text((x0, y0 + ih + int(10 * s)), txt, font=_font(FONT_MED, int(32 * s)), fill=(255, 110, 100, int(255 * a)) if ctl.missing else (120, 255, 170, int(255 * a)))
-  return np.asarray(layer.convert("RGB"))
 
 
 def speed_tag(im: np.ndarray, speed: float) -> np.ndarray:
@@ -169,8 +137,6 @@ def main() -> None:
     dur = (seg[1] - seg[0]) / seg[2]
     fade = min(1.0, u * dur / 0.35, (1 - u) * dur / 0.25) if a.mode == "render" and si < len(SEGMENTS) - 1 else min(1.0, u * dur / 0.35 + (a.mode != "render"))
     im = post.caption(im, str(si + 1), seg[3], seg[4], max(0.0, fade), step=si + 1, nsteps=len(SEGMENTS))
-    if seg[3] == "CHECK":
-      im = inset(im, ctl.seedline, min(1.0, max(0.0, (t - 47.0) / 0.3)))
     if seg[2] != 1.0:
       im = speed_tag(im, seg[2])
     if enc:
@@ -189,7 +155,7 @@ def main() -> None:
     for i, s_ in enumerate(shots):
       sheet.paste(s_, ((i % cols) * 640, (i // cols) * 360))
     sheet.save(os.path.join(a.out, "sheet.jpg"), quality=88)
-    print("wrote", os.path.join(a.out, "sheet.jpg"), "missing", ctl.seedline.missing, flush=True)
+    print("wrote", os.path.join(a.out, "sheet.jpg"), flush=True)
 
 
 if __name__ == "__main__":
