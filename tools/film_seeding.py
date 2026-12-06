@@ -31,6 +31,8 @@ from film_demo import FONT_BOLD, FONT_MED, FPS, Post, _encoder, _font
 FX, NXF = S.FILL_X, S.COVER_X
 SX, PKX = S.zone_center("seed"), S.zone_center("pickup")
 
+CART_VIEW = ((3.25, -1.75, 0.80), (2.45, 0.0, -0.10))     # clip 1 ends here and clip 2 starts here: the cart at the end of the line
+
 # (sim t0, sim t1, speed, title, subtitle, camera start (pos, target), camera end (pos, target), fovy) in the line frame
 SEGMENTS = [
     (0.3, 9.4, 2.0, "PICK A TRAY", "The gantry lifts an empty tray off the stack",
@@ -43,13 +45,38 @@ SEGMENTS = [
      ((SX + 0.40, 0.80, 0.36), (SX - 0.02, 0.16, 0.10)), ((SX - 0.34, 0.78, 0.34), (SX + 0.02, 0.14, 0.10)), 36),
     (47.9, 59.3, 1.5, "COVER", "Vermiculite goes on as the tray rolls through, granules sprinkle on top",
      ((NXF + 0.62, -0.75, 0.52), (NXF + 0.10, 0.0, 0.12)), ((NXF + 0.85, -0.68, 0.46), (NXF + 0.40, 0.0, 0.10)), 45),
-    (59.3, 69.2, 2.0, "STACK", "Seeded tray goes on the cart for the germination room",
-     ((1.05, -1.25, 0.75), (1.35, 0.0, 0.14)), ((0.60, -2.30, 1.25), (0.60, 0.0, 0.25)), 48),
+    (59.3, 70.4, 2.0, "STACK", "Seeded tray goes on the cart for the nursery",
+     ((1.55, -1.30, 0.75), (1.75, 0.0, 0.14)), CART_VIEW, 46),
 ]
 T_END = SEGMENTS[-1][1]
+NSTEPS = 9          # steps across both clips (progress bar)
+STEP0 = 0           # caption number of the first segment minus one
+WORLD = False       # camera points already in world coordinates
+
+
+def _pz(u, v, z):
+  x, y = L.zone_point("propagate", u, v)
+  return (x, y, z)
+
+
+def handoff_segments():
+  """Clip 2: the cart run to the nursery, the trays set out on the bench, then a pan along the bench under the mist."""
+  import handoff as H
+  c0 = tuple(to_world(CART_VIEW[0])), tuple(to_world(CART_VIEW[1]))
+  nx, ny, _ = H.nursery_park()
+  return [
+      (221.3, 238.8, 9.2, "TO THE NURSERY", "A self-driving robot carries the cart of seeded trays",
+       c0, (_pz(-3.3, -6.6, 1.55), (nx, ny, 0.75)), 48),
+      (241.0, 279.0, 25.3, "SET OUT", "The loader lays the trays on the bench",
+       (_pz(-4.25, -2.2, 1.80), _pz(-2.8, -2.75, 0.95)), (_pz(-4.2, -2.1, 1.72), _pz(-2.8, -2.45, 0.93)), 50),
+      (281.0, 292.0, 4.6, "GROW ON", "Mist keeps the seedlings moist until they are ready for the towers",
+       (_pz(-4.2, -2.1, 1.72), _pz(-2.8, -2.45, 0.93)), (_pz(-4.05, 1.1, 1.62), _pz(-2.4, 2.1, 1.0)), 50),
+  ]
 
 
 def to_world(p) -> np.ndarray:
+  if WORLD:
+    return np.asarray(p, float)
   su, sv, _, _, sz = L.SEED_LINE
   ox, oy = L.zone_point("seed", su, sv)
   yaw = L.zone_yaw("seed")
@@ -95,7 +122,12 @@ def main() -> None:
   ap.add_argument("--at", default="0.5", help="stills: fractions of each step, comma separated")
   ap.add_argument("--total", type=float, default=0.0, help="render: squeeze the whole video into this many seconds (titles only)")
   ap.add_argument("--stack-extra", type=float, default=0.0, help="with --total: extra seconds given to the last (stack) step, on top of --total")
+  ap.add_argument("--shots", choices=("seeding", "handoff"), default="seeding", help="seeding: clip 1 (the line); handoff: clip 2 (cart run to the nursery)")
   a = ap.parse_args()
+  global WORLD, STEP0, T_END
+  if a.shots == "handoff":
+    SEGMENTS[:] = handoff_segments()
+    WORLD, STEP0, T_END = True, 6, SEGMENTS[-1][1]
   if a.total > 0:
     k = sum((g[1] - g[0]) / g[2] for g in SEGMENTS) / a.total
     SEGMENTS[:] = [(g[0], g[1], g[2] * k, g[3], "", *g[5:]) for g in SEGMENTS]
@@ -145,7 +177,7 @@ def main() -> None:
     im = post.grade(ren.render())
     dur = (seg[1] - seg[0]) / seg[2]
     fade = (1.0 if a.total > 0 else min(1.0, u * dur / 0.35, (1 - u) * dur / 0.25)) if a.mode == "render" and si < len(SEGMENTS) - 1 else min(1.0, u * dur / 0.35 + (a.mode != "render"))
-    im = post.caption(im, str(si + 1), seg[3], seg[4], max(0.0, fade), step=si + 1, nsteps=len(SEGMENTS))
+    im = post.caption(im, str(STEP0 + si + 1), seg[3], seg[4], max(0.0, fade), step=STEP0 + si + 1, nsteps=NSTEPS)
     if seg[2] != 1.0:
       im = speed_tag(im, round(seg[2], 1))
     if enc:
