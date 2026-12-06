@@ -94,10 +94,14 @@ def main() -> None:
   ap.add_argument("--size", default="1920x1080")
   ap.add_argument("--at", default="0.5", help="stills: fractions of each step, comma separated")
   ap.add_argument("--total", type=float, default=0.0, help="render: squeeze the whole video into this many seconds (titles only)")
+  ap.add_argument("--stack-extra", type=float, default=0.0, help="with --total: extra seconds given to the last (stack) step, on top of --total")
   a = ap.parse_args()
   if a.total > 0:
     k = sum((g[1] - g[0]) / g[2] for g in SEGMENTS) / a.total
     SEGMENTS[:] = [(g[0], g[1], g[2] * k, g[3], "", *g[5:]) for g in SEGMENTS]
+    if a.stack_extra > 0:
+      g = SEGMENTS[-1]
+      SEGMENTS[-1] = (g[0], g[1], (g[1] - g[0]) / ((g[1] - g[0]) / g[2] + a.stack_extra), *g[3:])
   W, H = (int(v) for v in a.size.split("x"))
   os.makedirs(a.out, exist_ok=True)
 
