@@ -24,6 +24,8 @@ from bl_campus import (DARK, GLASS, GREY, JOINT, LED_AMBER, LED_RED, LED_W, LED_
 REGOLITH = mat("mars_regolith", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.92, tex="mars_regolith", tile=3.0)
 SAND = mat("mars_sand", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.95, tex="mars_sand", tile=2.2)
 ROCK = mat("mars_rock", (1.0, 1.0, 1.0, 1), specular=0.08, shininess=0.1, roughness=0.85, tex="mars_rock", tile=1.4)
+DUNE = mat("mars_dune", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.95, tex="mars_dune", tile=12.0)
+CLIFF = mat("mars_cliff", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, roughness=0.88, tex="mars_rock", tile=4.5)
 PAD = mat("mars_pad", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, roughness=0.85, tex="mars_pad", tile=2.4)
 TRACK = mat("mars_track", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.9, tex="mars_track", tile=3.2)
 PV = mat("solar_pv", (1.0, 1.0, 1.0, 1), specular=0.85, shininess=0.9, roughness=0.12, tex="solar_cell", tile=1.0, uv="mesh")
@@ -43,6 +45,7 @@ STORE = L.ZONE_BY_KEY["store"].theta
 SUN_AZ = math.degrees(math.atan2(-0.58, 0.42))     # matches the sky's sun (blender/tex_shell.py) and sun_key light
 R_OUT_DTM = 150.0                                  # inner terrain edge when a real HiRISE DTM is loaded
 R_OUT = 62.0                                       # inner terrain edge; a coarse far skirt runs on to R_FAR
+R_FAR_DTM = 590.0
 R_FAR = 420.0                                      # (facility_spec pins stat.extent, so the skirt does not move the clip planes)
 FAR = mat("mars_far", (1.0, 1.0, 1.0, 1), specular=0.02, shininess=0.03, roughness=0.95, tex="mars_regolith", tile=16.0)
 
@@ -207,13 +210,29 @@ def dtm():
       near = H[np.hypot(X, Y) < 140.0]
       # keep the real shapes but fit the relief around the site to the scene (<= ~14 m within 140 m)
       span = float(np.percentile(near, 97) - np.percentile(near, 3))
-      k = float(np.clip(14.0 / max(span, 1e-3), 0.35, 1.0))
+      k = 1.0                                                     # real relief, 1:1
       H = H * k
       near = near * k
       lift = -float(np.median(H[np.hypot(X, Y) < 45.0])) + 0.25   # the graded pads sit level with the real ground around them
       print(f"[mars] HiRISE DTM {z['source']}: relief x{k:.2f}, lift {lift:.2f} m")
+      from scipy.ndimage import gaussian_filter
+      gy, gx = np.gradient(gaussian_filter(H, 1.5), mpp)
+      global _DTM_SLOPE
+      _DTM_SLOPE = np.hypot(gx, gy)                               # rise over run of the real ground
       _DTM = (H, mpp, lift, str(z["source"]))
   return _DTM or None
+
+
+_DTM_SLOPE = None
+
+
+def dtm_slope(x, y):
+  """Slope (rise/run) of the real ground at world x, y."""
+  H, mpp, _, _ = dtm()
+  n = H.shape[0]
+  c = np.clip(np.rint(np.asarray(x, float) / mpp + n / 2 - 0.5).astype(int), 0, n - 1)
+  r = np.clip(np.rint(n / 2 - np.asarray(y, float) / mpp - 0.5).astype(int), 0, n - 1)
+  return _DTM_SLOPE[r, c]
 
 
 def _dtm_sample(x, y):
@@ -236,6 +255,8 @@ def terrain_height(x, y):
     soft = 0.5 * (h + 0.06 + np.sqrt((h - 0.06) ** 2 + 0.04))
     w = _ss(35.0, 42.0, r)
     h = soft * (1.0 - w) + h * w
+    # NASA's grid is 1 m: add the sub-metre lumps and wind ripples it cannot see
+    h = h + 0.07 * _noise(4.0 * x, 4.0 * y) + 0.025 * np.sin(1.9 * x + 0.8 * y + 2.0 * _noise(0.6 * x, 0.6 * y))
     return 0.004 + h * (1.0 - flat_mask(x, y))
   rough = 0.30 * (_noise(x, y) + 1.0) * _ss(A + 4, A + 16, r)
   h = rough + dune_mask(x, y) * _dunes(x, y) + _craters(x, y) + _hills(x, y)
@@ -255,7 +276,7 @@ def build_terrain(B: Builder) -> None:
     rr = rings[-1]
     rings.append(min(r_out, rr + (0.55 if rr < 34 else 0.8 if rr < 48 else 1.1 if rr < 62 else 1.7)))
   rings = np.array(rings)
-  na = 400
+  na = 600 if dtm() is not None else 400
   th = np.linspace(0, 2 * math.pi, na, endpoint=False)
   R, TH = np.meshgrid(rings, th, indexing="ij")
   X = R * np.cos(TH); Y = R * np.sin(TH)
@@ -264,20 +285,30 @@ def build_terrain(B: Builder) -> None:
   D = dune_mask(X, Y)
   verts = np.stack([X, Y, Z], -1).reshape(-1, 3)
   nr = len(rings)
-  faces = {REGOLITH: [], SAND: []}
+  faces = {REGOLITH: [], SAND: [], DUNE: [], CLIFF: []}
+  # real ground, rebuilt sharp: smooth sand on the flats, pebbly regolith on the slopes, bare bedrock on the cliffs
+  real = dtm() is not None
+  if real:
+    S = dtm_slope(X, Y)
+    DZ = 0.05 * _noise(2.5 * X + 40.0, 2.5 * Y - 17.0)             # breaks up the material edges
   for i in range(nr - 1):
     for j in range(na):
       j2 = (j + 1) % na
       q = ((i + 1) * na + j, (i + 1) * na + j2, i * na + j2, i * na + j)
-      sand = (D[i, j] + D[i + 1, j] + D[i, j2] + D[i + 1, j2]) > 1.4
-      faces[SAND if sand else REGOLITH].append(q)
+      if real:
+        sl = 0.25 * (S[i, j] + S[i + 1, j] + S[i, j2] + S[i + 1, j2]) + DZ[i, j]
+        faces[CLIFF if sl > 0.55 else REGOLITH if sl > 0.30 else DUNE].append(q)
+      else:
+        sand = (D[i, j] + D[i + 1, j] + D[i, j2] + D[i + 1, j2]) > 1.4
+        faces[SAND if sand else REGOLITH].append(q)
   for m, fs in faces.items():
     if fs:                                                        # a face-less mesh would render as its convex hull
       B.add(m, verts, fs, group="mars_terrain")
   # far skirt (separate collection, coarse): rim back slope, plains, distant highlands
   fr_ = [r_out]
-  while fr_[-1] < R_FAR:
-    fr_.append(min(R_FAR, fr_[-1] * 1.07 + 0.5))
+  r_far = min(R_FAR_DTM, 0.49 * dtm()[0].shape[0] * dtm()[1]) if real else R_FAR
+  while fr_[-1] < r_far:
+    fr_.append(min(r_far, fr_[-1] * (1.035 if real else 1.07) + 0.5))
   fr_ = np.array(fr_)
   Rf, THf = np.meshgrid(fr_, th, indexing="ij")
   Xf = Rf * np.cos(THf); Yf = Rf * np.sin(THf)
@@ -332,16 +363,21 @@ def rock(B: Builder, x: float, y: float, s: float, rng, sub: int = 1, sink: floa
 def build_rocks(B: Builder, rng) -> None:
   placed = 0
   tries = 0
-  while placed < 520 and tries < 6000:
+  real = dtm() is not None
+  while placed < (1100 if real else 520) and tries < 20000:
     tries += 1
-    r = math.sqrt(rng.uniform((A + 3) ** 2, (R_OUT - 1) ** 2))
+    r = math.sqrt(rng.uniform((A + 3) ** 2, ((118.0 if real else R_OUT) - 1) ** 2))
     ang = rng.uniform(-180, 180)
     x, y = L.polar(r, ang)
     if flat_mask(x, y) > 0.15 or dune_mask(x, y) > 0.5:
       continue
     near_crater = any(abs(math.hypot(x - L.polar(cr, ca)[0], y - L.polar(cr, ca)[1]) - R) < 0.9 * R
                       for cr, ca, R in CRATERS)
-    if not near_crater and rng.random() < 0.35:
+    if real:                                                     # scree gathers on and under the real slopes
+      sl = float(dtm_slope(x, y))
+      if rng.random() > 0.10 + 2.2 * min(sl, 0.4):
+        continue
+    elif not near_crater and rng.random() < 0.35:
       continue
     s = 0.12 + 0.9 * rng.pareto(2.6) * 0.35
     s = min(s, 1.8)
@@ -355,7 +391,7 @@ def build_rocks(B: Builder, rng) -> None:
   for k in range(26):
     ang = k * 360 / 26 + rng.uniform(-5, 5)
     x, y = L.polar(rng.uniform(55.0, 60.5), ang)
-    if flat_mask(x, y) > 0.1:
+    if flat_mask(x, y) > 0.1 or (real and float(dtm_slope(x, y)) < 0.15):
       continue
     rock(B, x, y, rng.uniform(1.6, 3.2), rng, sub=2, sink=0.35)
 

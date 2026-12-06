@@ -2,6 +2,7 @@
 
 mars_regolith  rusty iron-oxide ground: fines, pebbles, dark basalt grit, wind-blown dust drifts
 mars_sand      dune sand with wind ripples (darker basaltic sand under bright dust)
+mars_dune      open sand plain of the real-terrain valley floor (big 12 m tile)
 mars_rock      vesicular basalt with a red dust coat settled in the pits
 mars_pad       sintered-regolith landing / yard pavers (hex tiles printed from local soil)
 mars_track     graded rover track: compacted fines with tread prints
@@ -52,6 +53,26 @@ def _sand() -> None:
   t = np.clip(0.52 + 0.30 * (base - 0.5) + 0.16 * ripple - 0.35 * dark, 0, 1)
   alb = T.ramp(t, RUST_STOPS) * (1 - 0.35 * dark[..., None]) + np.array([0.20, 0.14, 0.12]) * 0.35 * dark[..., None]
   T.save_set("mars_sand", alb, 0.7 * ripple + 0.3 * base, 0.92, 1.8)
+
+
+def _dune() -> None:
+  """Open sand plain (tile ~12 m, 2048 px): the warm orange floor of the valley. Fine wind ripples, soft light /
+  dark drifts and a thin scatter of dark pebbles, so it stays sharp underfoot and does not visibly repeat."""
+  n = 2048
+  u, v = T.grid(n)
+  wob = T.fbm(n, 431, 2.8)
+  drift = T.fbm(n, 432, 3.0)
+  rip = 0.5 + 0.5 * np.sin(2 * np.pi * (v * 110 + 5.0 * wob + 0.8 * T.fbm(n, 433, 2.0, lo=4)))
+  rip = rip ** 1.5 * np.clip(0.35 + 1.3 * T.fbm(n, 434, 2.6), 0, 1)        # ripples fade in and out
+  grain = T.fbm(n, 435, 0.4, lo=200)
+  d1, d2, cid = T.voronoi(n, 150, 436, jitter=1.0)
+  peb = np.clip(1.0 - d1 / (0.10 + 0.16 * T.per_id(cid, 437)), 0, 1) * (T.per_id(cid, 438) < 0.10)
+  t = np.clip(0.60 + 0.13 * (drift - 0.5) + 0.10 * rip + 0.10 * (grain - 0.5), 0, 1)
+  alb = T.ramp(t, [(0.0, (0.46, 0.22, 0.11)), (0.4, (0.70, 0.38, 0.19)), (0.7, (0.84, 0.50, 0.27)), (1.0, (0.95, 0.68, 0.42))])
+  pc = T.ramp(T.per_id(cid, 439), [(0, (0.20, 0.13, 0.10)), (1, (0.50, 0.31, 0.21))])
+  m = (peb > 0.05)[..., None]
+  alb = alb * (1 - m) + pc * m * (0.75 + 0.5 * peb[..., None])
+  T.save_set("mars_dune", alb, 0.45 * rip + 0.25 * drift + 0.7 * np.sqrt(peb) + 0.05 * grain, 0.93, 2.2)
 
 
 def _rock() -> None:
@@ -114,5 +135,5 @@ def _solar() -> None:
 
 
 def build() -> list[str]:
-  _regolith(); _sand(); _rock(); _pad(); _track(); _solar()
-  return ["mars_regolith", "mars_sand", "mars_rock", "mars_pad", "mars_track", "solar_cell"]
+  _regolith(); _sand(); _dune(); _rock(); _pad(); _track(); _solar()
+  return ["mars_regolith", "mars_sand", "mars_dune", "mars_rock", "mars_pad", "mars_track", "solar_cell"]
