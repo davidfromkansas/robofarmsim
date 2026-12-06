@@ -84,23 +84,22 @@ def _gz(u, v, z):
 
 
 def grow_segments():
-  """Clip 3: a tray of grown seedlings leaves the nursery, the shuttle shelves it, it grows (time-lapse), the shuttle
-  pulls it back out and the cart carries it on. Opens on the last view of clip 2."""
+  """Clip 3: the nursery arm loads a tray of grown seedlings, three cart robots drive to the grow zone, shuttle 0
+  shelves the tray, the tower planter plugs seedlings into a rotating tower, and the tray grows (time-lapse) while the
+  camera rises up the rack. Opens on the last view of clip 2. Segments must not overlap in time."""
   end2 = (_pz(-4.05, 1.1, 1.62), _pz(-2.4, 2.1, 1.0))
   cart = (_pz(-4.5, -4.7, 1.75), _pz(-2.8, -3.5, 0.95))
-  stn = (_gz(-5.6, -4.4, 1.9), _gz(-3.6, -1.8, 1.0))
+  CONVOY0 = CONVOY1 = None
   close = (_gz(-3.5, -3.4, 1.5), _gz(-3.6, -1.9, 1.05))
   shelf = (_gz(-2.55, -1.75, 2.05), _gz(-4.0, -0.43, 1.78))
   shelf_in = (_gz(-2.75, -1.45, 1.98), _gz(-4.0, -0.43, 1.76))
-  low = (_gz(-2.2, -4.3, 1.35), _gz(-3.9, -2.2, 0.95))
-  high = (_gz(-0.9, -5.3, 4.3), _gz(-3.3, 0.4, 2.5))
+  PLANT0 = PLANT1 = RISE = None
   return [
-      (297.0, 309.5, 7.8, "PICK UP", "The nursery arm loads a tray of grown seedlings on the cart", end2, cart, 48, 10),
-      (315.2, 342.6, 17.1, "TO THE RACKS", "The robot carries it to the grow racks", cart, stn, 50, 11),
-      (343.4, 366.9, 7.35, "SHELVE", "The shuttle lifts the tray off the cart and onto a shelf", close, shelf, 42, 12),
-      (366.9, 374.4, 4.2, "GROW", "Under the lights the seedlings grow into heads (time-lapse)", shelf, shelf_in, 42, 13),
-      (374.4, 398.2, 11.9, "PULL", "The shuttle takes the grown tray back out", shelf_in, close, 42, 14),
-      (398.2, 409.4, 5.6, "ONWARD", "The cart heads for the next stage", low, high, 52, 14),
+      (297.0, 309.5, 8.9, "PICK UP", "The nursery arm loads a tray of grown seedlings on the cart", end2, cart, 48, 10),
+      (316.0, 340.0, 15.0, "CONVOY", "Three cart robots bring trays to the grow zone", CONVOY0, CONVOY1, 60, 11),
+      (343.4, 357.6, 9.5, "SHELVE", "The shuttle lifts the tray off the cart and onto a shelf", close, shelf, 42, 12),
+      (357.6, 362.5, 3.1, "PLANT TOWERS", "An arm plugs seedlings into the rotating towers", PLANT0, PLANT1, 45, 13),
+      (366.9, 374.0, 3.2, "GROW", "Under the lights the seedlings grow into heads (time-lapse)", shelf_in, RISE, 50, 14),
   ]
 
 
