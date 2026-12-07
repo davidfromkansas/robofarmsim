@@ -1285,8 +1285,8 @@
    "specular": 0.08,
    "shininess": 0.1,
    "roughness": 0.85,
-   "tex": "mars_rock",
-   "tile": 1.4
+   "tex": "mars_scan_boulder",
+   "tile": 1.5
   },
   "cp_mars_alu": {
    "rgba": [
@@ -3736,8 +3736,8 @@
    "obj": "mars_rocks__cp_mars_rock.obj",
    "material": "cp_mars_rock",
    "group": "mars_rocks",
-   "verts": 54899,
-   "faces": 40120
+   "verts": 97529,
+   "faces": 156160
   },
   {
    "name": "mars_rover__cp_dark_steel",

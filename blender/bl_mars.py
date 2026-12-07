@@ -23,7 +23,7 @@ from bl_campus import (DARK, GLASS, GREY, JOINT, LED_AMBER, LED_RED, LED_W, LED_
 
 REGOLITH = mat("mars_regolith", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.92, tex="mars_regolith", tile=3.0)
 SAND = mat("mars_sand", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.95, tex="mars_sand", tile=2.2)
-ROCK = mat("mars_rock", (1.0, 1.0, 1.0, 1), specular=0.08, shininess=0.1, roughness=0.85, tex="mars_rock", tile=1.4)
+ROCK = mat("mars_rock", (1.0, 1.0, 1.0, 1), specular=0.08, shininess=0.1, roughness=0.85, tex="mars_scan_boulder", tile=1.5)
 # real-terrain surfaces: scanned ground (Poly Haven, see tools/import_scans.py) pulled to Mars colours
 DUNE = mat("mars_dune", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.95, tex="mars_scan_sand", tile=5.0)
 SCREE = mat("mars_scree", (1.0, 1.0, 1.0, 1), specular=0.04, shininess=0.05, roughness=0.92, tex="mars_scan_gravel", tile=4.0)
@@ -353,17 +353,20 @@ def build_terrain(B: Builder) -> None:
 
 
 def _rock_mesh(rng, size, sub=1):
-  vs, fs = _ico(sub)
-  ph = rng.uniform(0, 6.28, 4)
-  k = 1.0 + 0.16 * (rng.random(len(vs)) - 0.5) * 2
-  k *= 1.0 + 0.22 * np.sin(2.1 * vs[:, 0] + ph[0]) * np.sin(1.9 * vs[:, 1] + ph[1]) + 0.12 * np.sin(2.7 * vs[:, 2] + ph[2])
+  """A weathered boulder: a sphere pushed in and out by a few octaves of smooth lumps, with two or three broken
+  faces, so it reads as fractured basalt rather than a faceted gem."""
+  vs, fs = _ico(sub + 1)
+  k = np.ones(len(vs))
+  for freq, amp in ((1.6, 0.20), (3.3, 0.10), (6.5, 0.05), (12.0, 0.022)):
+    for _ in range(3):
+      d = rng.normal(size=3); d /= np.linalg.norm(d)
+      k += amp / 1.7 * np.sin(freq * (vs @ d) + rng.uniform(0, 6.28))
   v = vs * k[:, None]
-  # chop: flatten a couple of random planes so boulders read as fractured basalt, not pebbles
-  for _ in range(2):
+  for _ in range(int(rng.integers(2, 4))):                       # broken faces
     n = rng.normal(size=3); n /= np.linalg.norm(n)
-    d = rng.uniform(0.45, 0.8)
+    d = rng.uniform(0.62, 0.9)
     t = v @ n
-    v = v - np.clip(t - d, 0, None)[:, None] * n[None, :]
+    v = v - 0.85 * np.clip(t - d, 0, None)[:, None] * n[None, :]
   v = v * np.asarray(size, float)[None, :]
   return v, fs
 

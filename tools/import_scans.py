@@ -63,6 +63,7 @@ GENERATED = [
     ("martian_ground_4k_seamless.jpeg", "mars_scan_sand", 0.94, 1.5, True, 0.6),
     ("martian_gravel_slope.png", "mars_scan_gravel", 0.90, 2.2, False, 0.8),
     ("martian_cliff_rock.png", "mars_scan_cliff", 0.86, 2.6, False, 0.5),
+    ("martian_boulder_surface.png", "mars_scan_boulder", 0.84, 2.8, False, 0.5),   # loose rocks: keeps its own dark tone
 ]
 
 
@@ -99,7 +100,7 @@ def generated() -> None:
       h = (h - h.min()) / max(h.max() - h.min(), 1e-9)
     if name == "mars_scan_sand":
       sand_mean = a.reshape(-1, 3).mean(0)
-    else:
+    elif "boulder" not in name:
       # terrain materials meet along hard face edges: keep the overall tone next to the sand's so the joins do not show
       a = a * ((0.86 if "cliff" in name else 0.93) * sand_mean / a.reshape(-1, 3).mean(0))
     T.save_set(name, a, h, rough, nstr)
