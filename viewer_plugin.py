@@ -11,6 +11,7 @@ import os
 import pathlib
 
 import messages as user_messages
+import growlight_panel
 import scene_tree
 from mujoco.studio import messages
 from mujoco.studio import plugin
@@ -67,10 +68,16 @@ class ViewerPlugin(plugin.ViewerPlugin):
   _prim_wh: tuple[int, int] = (0, 0)
   _sec_wh: tuple[int, int] = (0, 0)
   _scene_tree: scene_tree.SceneTreePanel | None = None
+  _grow_lights: growlight_panel.GrowLightPanel | None = None
 
   @messages.handler
   def on_telemetry(self, snap: user_messages.FarmTelemetry) -> None:
     self.telemetry = snap
+
+  @messages.handler
+  def on_grow_light_telemetry(self, snap: user_messages.GrowLightTelemetry) -> None:
+    if self._grow_lights is not None:
+      self._grow_lights.on_telemetry(snap)
 
   @messages.handler
   def on_cam_feed(self, snap: user_messages.CameraFeedSnapshot) -> None:
@@ -337,6 +344,13 @@ class ViewerPlugin(plugin.ViewerPlugin):
     if self._scene_tree is None:
       self._scene_tree = scene_tree.SceneTreePanel()
     self._scene_tree.draw(imgui, self.viewer)
+    # Right-side Grow Lights: live light levels per rack, intensity + RGB controls.
+    if self._grow_lights is None:
+      self._grow_lights = growlight_panel.GrowLightPanel()
+    self._grow_lights.draw(imgui, self.viewer)
+    cfg = self._grow_lights.take_config()
+    if cfg is not None:
+      self.viewer.send_to_sim(user_messages.GrowLightConfig(settings=cfg))
     if not self.window_open:
       return
     imgui.SetNextWindowSize((490, 760), imgui.Cond.FirstUseEver)
@@ -369,6 +383,9 @@ class ViewerPlugin(plugin.ViewerPlugin):
             "Show Scene Tree panel###ShowSceneTreeChk", self._scene_tree.open
         )
         imgui.SetItemTooltip("Left-side tree of every robot, item, prop, camera\nand asset in the scene.")
+      if self._grow_lights is not None:
+        _, self._grow_lights.open = imgui.Checkbox("Show Grow Lights panel###ShowGrowLightsChk", self._grow_lights.open)
+        imgui.SetItemTooltip("Right-side panel: light levels per rack,\nintensity and red/green/blue controls.")
       imgui.Separator()
 
       self._build_camera_feeds_gui()

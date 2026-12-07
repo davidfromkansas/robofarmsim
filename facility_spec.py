@@ -2527,6 +2527,27 @@ def _add_core_dressing(spec: mujoco.MjSpec) -> int:
   return n_added
 
 
+# Daylight through the dome, dimmed (David, 2026-12-06) so the pink grow lights read clearly. 1.0 = the old bright day.
+DAYLIGHT = 1.0          # sun + sky fill lights (station cameras need them: 0.5 broke S1 and S3)
+SKY_DIM = 0.55          # skybox brightness (also the web viewer's ambient sky light)
+HEADLIGHT_DIM = 0.6
+
+
+def _dimmed_sky(src: str) -> str:
+  """A darker copy of the painted sky cube (cached next to it); the source path if it can't be made."""
+  if SKY_DIM >= 0.999 or not os.path.isfile(src):
+    return src
+  dst = src.replace(".png", f"_dim{int(round(SKY_DIM * 100))}.png")
+  if not os.path.isfile(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+    try:
+      from PIL import Image
+      im = np.asarray(Image.open(src).convert("RGB")).astype(np.float32) * SKY_DIM
+      Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).save(dst)
+    except Exception:
+      return src
+  return dst
+
+
 def build_farm_spec(
     cfg: FarmBuildConfig | None = None,
 ) -> tuple[mujoco.MjSpec, FarmMetadata]:
@@ -2551,14 +2572,14 @@ def build_farm_spec(
   spec.visual.global_.offheight = 720
   spec.visual.global_.azimuth = 128
   spec.visual.global_.elevation = -18
-  spec.visual.headlight.diffuse = [0.24, 0.25, 0.26]
-  spec.visual.headlight.ambient = [0.24, 0.26, 0.28]
+  spec.visual.headlight.diffuse = [0.24 * HEADLIGHT_DIM, 0.25 * HEADLIGHT_DIM, 0.26 * HEADLIGHT_DIM]
+  spec.visual.headlight.ambient = [0.24 * HEADLIGHT_DIM, 0.26 * HEADLIGHT_DIM, 0.28 * HEADLIGHT_DIM]
   spec.visual.headlight.specular = [0.10, 0.10, 0.10]
   spec.visual.rgba.haze = [0.74, 0.88, 0.98, 1.0]
 
   # Bright sunny EPCOT Florida blue skybox visible right through the geodesic glass dome!
   # (painted sky cube with soft clouds from blender/tex_shell.py; falls back to the plain gradient)
-  sky_png = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "textures", "shell_sky.png")
+  sky_png = _dimmed_sky(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "textures", "shell_sky.png"))
   if os.path.isfile(sky_png):
     spec.add_texture(
         name="skybox",
@@ -2605,8 +2626,8 @@ def build_farm_spec(
       name="sun_key",
       pos=[3.5, -3.5, 9.5],
       dir=[-0.16, 0.22, -0.96],
-      diffuse=[0.56, 0.54, 0.49],
-      specular=[0.16, 0.15, 0.14],
+      diffuse=[0.56 * DAYLIGHT, 0.54 * DAYLIGHT, 0.49 * DAYLIGHT],
+      specular=[0.16 * DAYLIGHT, 0.15 * DAYLIGHT, 0.14 * DAYLIGHT],
       castshadow=False,
       type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL,
   )
@@ -2614,8 +2635,8 @@ def build_farm_spec(
       name="sky_dome_fill",
       pos=[-3.5, 3.5, 8.0],
       dir=[0.14, -0.22, -0.96],
-      diffuse=[0.28, 0.32, 0.38],
-      specular=[0.06, 0.08, 0.10],
+      diffuse=[0.28 * DAYLIGHT, 0.32 * DAYLIGHT, 0.38 * DAYLIGHT],
+      specular=[0.06 * DAYLIGHT, 0.08 * DAYLIGHT, 0.10 * DAYLIGHT],
       castshadow=False,
       type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL,
   )

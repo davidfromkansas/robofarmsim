@@ -74,6 +74,7 @@ class FarmTelemetry(messages.Snapshot):
   flowers_pollinated: int = 0
   fruits_harvested_ripe: int = 0
   fruits_unripe_preserved: int = 0
+  fruits_out_of_reach: int = 0
   produce_rejected_qc: int = 0
   produce_packed_grade_a: int = 0
   clamshells_closed: int = 0
@@ -94,3 +95,23 @@ class FarmTelemetry(messages.Snapshot):
   hist_reject: tuple[float, ...] = ()
   hist_bruise: tuple[float, ...] = ()
   hist_peak_force: tuple[float, ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
+class GrowLightConfig(messages.Snapshot):
+  """UI -> sim: grow-light settings, one (intensity 0..2, r, g, b 0..1) per growlights.GROUPS entry."""
+
+  settings: tuple[tuple[float, float, float, float], ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
+class GrowLightTelemetry(messages.Snapshot):
+  """sim -> UI: live grow-light levels and the growth they give (growlights.py)."""
+
+  settings: tuple[tuple[float, float, float, float], ...] = ()
+  ppfd: tuple[float, ...] = ()        # µmol/m²/s at the plants, per group
+  dli: tuple[float, ...] = ()         # mol/m²/day over a 16 h photoperiod
+  rate: tuple[float, ...] = ()        # growth speed relative to the default light (1.0)
+  lab_rate: float = 1.0               # Growth Lab bench growth speed
+  tray_growth: float = 0.0            # rack A tray: 0 = seedlings, 1 = grown heads
+  tray_stage: str = "waiting"
