@@ -974,7 +974,7 @@
    "specular": 0.0,
    "shininess": 0.4
   },
-  "cp_asphalt": {
+  "cp_mars_pad": {
    "rgba": [
     1.0,
     1.0,
@@ -984,11 +984,11 @@
    "emission": 0.0,
    "specular": 0.06,
    "shininess": 0.08,
-   "roughness": 0.9,
-   "tex": "shell_asphalt",
-   "tile": 3.0
+   "roughness": 0.85,
+   "tex": "mars_scan_pad",
+   "tile": 4.0
   },
-  "cp_grass": {
+  "cp_mars_sand": {
    "rgba": [
     1.0,
     1.0,
@@ -996,13 +996,13 @@
     1.0
    ],
    "emission": 0.0,
-   "specular": 0.02,
-   "shininess": 0.02,
+   "specular": 0.03,
+   "shininess": 0.04,
    "roughness": 0.95,
-   "tex": "shell_grass",
-   "tile": 6.0
+   "tex": "mars_sand",
+   "tile": 2.2
   },
-  "cp_shell_bark": {
+  "cp_mars_track": {
    "rgba": [
     1.0,
     1.0,
@@ -1010,11 +1010,26 @@
     1.0
    ],
    "emission": 0.0,
-   "specular": 0.04,
-   "shininess": 0.05,
+   "specular": 0.03,
+   "shininess": 0.04,
    "roughness": 0.9,
-   "tex": "shell_bark",
-   "tile": 0.9
+   "tex": "mars_scan_road",
+   "tile": 1.0,
+   "uv": "mesh"
+  },
+  "cp_rover_orange": {
+   "rgba": [
+    0.96,
+    0.42,
+    0.1,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.4,
+   "shininess": 0.55,
+   "roughness": 0.4,
+   "tex": "wear_plastic",
+   "tile": 1.5
   },
   "cp_shell_bloom_gold": {
    "rgba": [
@@ -1048,20 +1063,6 @@
    "emission": 0.0,
    "specular": 0.05,
    "shininess": 0.1
-  },
-  "cp_shell_field": {
-   "rgba": [
-    1.0,
-    0.86,
-    0.58,
-    1.0
-   ],
-   "emission": 0.0,
-   "specular": 0.02,
-   "shininess": 0.02,
-   "roughness": 0.95,
-   "tex": "shell_grass",
-   "tile": 9.0
   },
   "cp_shell_foliage_dark": {
    "rgba": [
@@ -1133,31 +1134,6 @@
    "tex": "shell_foliage",
    "tile": 1.1
   },
-  "cp_shell_gravel": {
-   "rgba": [
-    1.0,
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": 0.0,
-   "specular": 0.05,
-   "shininess": 0.05,
-   "roughness": 0.9,
-   "tex": "shell_gravel",
-   "tile": 1.1
-  },
-  "cp_shell_led_red": {
-   "rgba": [
-    0.95,
-    0.1,
-    0.08,
-    1.0
-   ],
-   "emission": 0.8,
-   "specular": 0.2,
-   "shininess": 0.4
-  },
   "cp_shell_mulch": {
    "rgba": [
     0.5,
@@ -1171,20 +1147,6 @@
    "roughness": 0.95,
    "tex": "shell_gravel",
    "tile": 0.7
-  },
-  "cp_shell_paver": {
-   "rgba": [
-    1.0,
-    1.0,
-    1.0,
-    1.0
-   ],
-   "emission": 0.0,
-   "specular": 0.12,
-   "shininess": 0.2,
-   "roughness": 0.65,
-   "tex": "shell_paver",
-   "tile": 2.4
   },
   "cp_shell_paver_dark": {
    "rgba": [
@@ -1239,44 +1201,235 @@
    "specular": 0.08,
    "shininess": 0.1
   },
-  "cp_truck_box": {
+  "cp_mars_led_cyan": {
    "rgba": [
-    0.96,
-    0.97,
-    0.98,
+    0.35,
+    0.9,
+    1.0,
+    1.0
+   ],
+   "emission": 1.0,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_mars_led_green": {
+   "rgba": [
+    0.25,
+    1.0,
+    0.45,
+    1.0
+   ],
+   "emission": 1.0,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_rover_hull_dark": {
+   "rgba": [
+    0.2,
+    0.22,
+    0.25,
     1.0
    ],
    "emission": 0.0,
    "specular": 0.4,
-   "shininess": 0.5,
+   "shininess": 0.55,
    "roughness": 0.4,
-   "tex": "wear_plastic",
-   "tile": 1.5
+   "tex": "wear_paint",
+   "tile": 1.2
   },
-  "cp_truck_cab": {
+  "cp_rover_visor": {
    "rgba": [
-    0.13,
-    0.62,
-    0.42,
+    0.1,
+    0.11,
+    0.14,
     1.0
    ],
    "emission": 0.0,
-   "specular": 0.5,
+   "specular": 0.95,
+   "shininess": 0.95,
+   "roughness": 0.05
+  },
+  "cp_mars_ortho": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.02,
+   "shininess": 0.03,
+   "roughness": 0.95,
+   "tex": "mars_ortho",
+   "tile": 1.0,
+   "uv": "mesh"
+  },
+  "cp_shell_led_red": {
+   "rgba": [
+    0.95,
+    0.1,
+    0.08,
+    1.0
+   ],
+   "emission": 0.8,
+   "specular": 0.2,
+   "shininess": 0.4
+  },
+  "cp_mars_rock": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.08,
+   "shininess": 0.1,
+   "roughness": 0.85,
+   "tex": "mars_scan_boulder",
+   "tile": 1.5
+  },
+  "cp_mars_alu": {
+   "rgba": [
+    0.8,
+    0.82,
+    0.85,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.6,
    "shininess": 0.7,
+   "roughness": 0.35,
+   "metallic": 0.9,
+   "tex": "wear_stainless",
+   "tile": 0.8
+  },
+  "cp_rover_bellows": {
+   "rgba": [
+    0.88,
+    0.88,
+    0.84,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.15,
+   "shininess": 0.2,
+   "roughness": 0.7,
+   "tex": "wear_plastic",
+   "tile": 0.8
+  },
+  "cp_rover_hull": {
+   "rgba": [
+    0.95,
+    0.95,
+    0.93,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.45,
+   "shininess": 0.6,
    "roughness": 0.35,
    "tex": "wear_plastic",
    "tile": 1.5
   },
-  "cp_truck_glass": {
+  "cp_rover_mli_gold": {
    "rgba": [
-    0.12,
-    0.16,
-    0.2,
+    0.92,
+    0.7,
+    0.3,
     1.0
    ],
    "emission": 0.0,
-   "specular": 0.9,
-   "shininess": 0.9
+   "specular": 0.8,
+   "shininess": 0.85,
+   "roughness": 0.25,
+   "metallic": 1.0,
+   "tex": "wear_stainless",
+   "tile": 0.6
+  },
+  "cp_solar_pv": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.85,
+   "shininess": 0.9,
+   "roughness": 0.12,
+   "tex": "solar_cell",
+   "tile": 1.0,
+   "uv": "mesh"
+  },
+  "cp_solar_back": {
+   "rgba": [
+    0.86,
+    0.87,
+    0.88,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.2,
+   "shininess": 0.3,
+   "roughness": 0.6
+  },
+  "cp_solar_bot": {
+   "rgba": [
+    0.96,
+    0.96,
+    0.94,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.4,
+   "shininess": 0.6,
+   "roughness": 0.4,
+   "tex": "wear_plastic",
+   "tile": 1.0
+  },
+  "cp_mars_cliff": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.06,
+   "shininess": 0.08,
+   "roughness": 0.88,
+   "tex": "mars_scan_cliff",
+   "tile": 1.0,
+   "uv": "mesh"
+  },
+  "cp_mars_dune": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.03,
+   "shininess": 0.04,
+   "roughness": 0.95,
+   "tex": "mars_scan_sand",
+   "tile": 5.0
+  },
+  "cp_mars_scree": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.04,
+   "shininess": 0.05,
+   "roughness": 0.92,
+   "tex": "mars_scan_gravel",
+   "tile": 4.0
   },
   "cp_wear_black_rubber": {
    "rgba": [
@@ -2667,8 +2820,8 @@
    "obj": "dome_glass__cp_glass_clear.obj",
    "material": "cp_glass_clear",
    "group": "dome_glass",
-   "verts": 24,
-   "faces": 12
+   "verts": 58,
+   "faces": 68
   },
   {
    "name": "floor__cp_core_code",
@@ -3183,76 +3336,76 @@
    "faces": 100
   },
   {
-   "name": "landscape__cp_asphalt",
-   "obj": "landscape__cp_asphalt.obj",
-   "material": "cp_asphalt",
+   "name": "landscape__cp_led_white",
+   "obj": "landscape__cp_led_white.obj",
+   "material": "cp_led_white",
+   "group": "landscape",
+   "verts": 504,
+   "faces": 280
+  },
+  {
+   "name": "landscape__cp_mars_pad",
+   "obj": "landscape__cp_mars_pad.obj",
+   "material": "cp_mars_pad",
+   "group": "landscape",
+   "verts": 412,
+   "faces": 204
+  },
+  {
+   "name": "landscape__cp_mars_sand",
+   "obj": "landscape__cp_mars_sand.obj",
+   "material": "cp_mars_sand",
    "group": "landscape",
    "verts": 48,
    "faces": 24
   },
   {
-   "name": "landscape__cp_dark_steel",
-   "obj": "landscape__cp_dark_steel.obj",
-   "material": "cp_dark_steel",
+   "name": "landscape__cp_mars_track",
+   "obj": "landscape__cp_mars_track.obj",
+   "material": "cp_mars_track",
    "group": "landscape",
-   "verts": 1138,
-   "faces": 1062
+   "verts": 4,
+   "faces": 2
   },
   {
-   "name": "landscape__cp_grass",
-   "obj": "landscape__cp_grass.obj",
-   "material": "cp_grass",
+   "name": "landscape__cp_rover_orange",
+   "obj": "landscape__cp_rover_orange.obj",
+   "material": "cp_rover_orange",
    "group": "landscape",
-   "verts": 244,
-   "faces": 120
-  },
-  {
-   "name": "landscape__cp_led_white",
-   "obj": "landscape__cp_led_white.obj",
-   "material": "cp_led_white",
-   "group": "landscape",
-   "verts": 96,
-   "faces": 48
-  },
-  {
-   "name": "landscape__cp_shell_bark",
-   "obj": "landscape__cp_shell_bark.obj",
-   "material": "cp_shell_bark",
-   "group": "landscape",
-   "verts": 4602,
-   "faces": 3588
+   "verts": 672,
+   "faces": 336
   },
   {
    "name": "landscape__cp_shell_bloom_gold",
    "obj": "landscape__cp_shell_bloom_gold.obj",
    "material": "cp_shell_bloom_gold",
    "group": "landscape",
-   "verts": 1368,
-   "faces": 800
+   "verts": 1212,
+   "faces": 704
   },
   {
    "name": "landscape__cp_shell_bloom_violet",
    "obj": "landscape__cp_shell_bloom_violet.obj",
    "material": "cp_shell_bloom_violet",
    "group": "landscape",
-   "verts": 1312,
-   "faces": 800
+   "verts": 858,
+   "faces": 512
   },
   {
    "name": "landscape__cp_shell_bloom_white",
    "obj": "landscape__cp_shell_bloom_white.obj",
    "material": "cp_shell_bloom_white",
    "group": "landscape",
-   "verts": 1266,
-   "faces": 768
+   "verts": 1112,
+   "faces": 672
   },
   {
    "name": "landscape__cp_shell_concrete",
    "obj": "landscape__cp_shell_concrete.obj",
    "material": "cp_shell_concrete",
    "group": "landscape",
-   "verts": 1992,
-   "faces": 2632
+   "verts": 1592,
+   "faces": 2084
   },
   {
    "name": "landscape__cp_shell_concrete_dark",
@@ -3267,64 +3420,56 @@
    "obj": "landscape__cp_shell_dark_paint.obj",
    "material": "cp_shell_dark_paint",
    "group": "landscape",
-   "verts": 2889,
-   "faces": 2507
-  },
-  {
-   "name": "landscape__cp_shell_field",
-   "obj": "landscape__cp_shell_field.obj",
-   "material": "cp_shell_field",
-   "group": "landscape",
-   "verts": 244,
-   "faces": 120
+   "verts": 817,
+   "faces": 855
   },
   {
    "name": "landscape__cp_shell_foliage_dark",
    "obj": "landscape__cp_shell_foliage_dark.obj",
    "material": "cp_shell_foliage_dark",
    "group": "landscape",
-   "verts": 12049,
-   "faces": 14992
+   "verts": 5633,
+   "faces": 6600
   },
   {
    "name": "landscape__cp_shell_foliage_light",
    "obj": "landscape__cp_shell_foliage_light.obj",
    "material": "cp_shell_foliage_light",
    "group": "landscape",
-   "verts": 13271,
-   "faces": 12840
+   "verts": 8798,
+   "faces": 7272
   },
   {
    "name": "landscape__cp_shell_foliage_mid",
    "obj": "landscape__cp_shell_foliage_mid.obj",
    "material": "cp_shell_foliage_mid",
    "group": "landscape",
-   "verts": 18940,
-   "faces": 17904
+   "verts": 10619,
+   "faces": 8368
   },
   {
    "name": "landscape__cp_shell_foliage_olive",
    "obj": "landscape__cp_shell_foliage_olive.obj",
    "material": "cp_shell_foliage_olive",
    "group": "landscape",
-   "verts": 5593,
-   "faces": 6048
+   "verts": 2801,
+   "faces": 2376
   },
   {
    "name": "landscape__cp_shell_foliage_red",
    "obj": "landscape__cp_shell_foliage_red.obj",
    "material": "cp_shell_foliage_red",
    "group": "landscape",
-   "verts": 1950,
-   "faces": 1200
+   "verts": 1560,
+   "faces": 960
   },
   {
    "name": "landscape__cp_shell_galv",
    "obj": "landscape__cp_shell_galv.obj",
    "material": "cp_shell_galv",
    "group": "landscape",
-   "verts": 4672,
-   "faces": 3692
+   "verts": 1368,
+   "faces": 1240
   },
   {
    "name": "landscape__cp_shell_grate",
@@ -3335,92 +3480,68 @@
    "faces": 6
   },
   {
-   "name": "landscape__cp_shell_gravel",
-   "obj": "landscape__cp_shell_gravel.obj",
-   "material": "cp_shell_gravel",
-   "group": "landscape",
-   "verts": 364,
-   "faces": 180
-  },
-  {
    "name": "landscape__cp_shell_joint",
    "obj": "landscape__cp_shell_joint.obj",
    "material": "cp_shell_joint",
    "group": "landscape",
-   "verts": 2568,
-   "faces": 1284
+   "verts": 2232,
+   "faces": 1116
   },
   {
    "name": "landscape__cp_shell_led_amber",
    "obj": "landscape__cp_shell_led_amber.obj",
    "material": "cp_shell_led_amber",
    "group": "landscape",
-   "verts": 456,
-   "faces": 228
-  },
-  {
-   "name": "landscape__cp_shell_led_red",
-   "obj": "landscape__cp_shell_led_red.obj",
-   "material": "cp_shell_led_red",
-   "group": "landscape",
-   "verts": 96,
-   "faces": 48
+   "verts": 504,
+   "faces": 280
   },
   {
    "name": "landscape__cp_shell_led_warm",
    "obj": "landscape__cp_shell_led_warm.obj",
    "material": "cp_shell_led_warm",
    "group": "landscape",
-   "verts": 1120,
-   "faces": 1016
+   "verts": 800,
+   "faces": 728
   },
   {
    "name": "landscape__cp_shell_mulch",
    "obj": "landscape__cp_shell_mulch.obj",
    "material": "cp_shell_mulch",
    "group": "landscape",
-   "verts": 752,
-   "faces": 704
+   "verts": 704,
+   "faces": 680
   },
   {
    "name": "landscape__cp_shell_paint_white",
    "obj": "landscape__cp_shell_paint_white.obj",
    "material": "cp_shell_paint_white",
    "group": "landscape",
-   "verts": 151,
-   "faces": 95
+   "verts": 59,
+   "faces": 49
   },
   {
    "name": "landscape__cp_shell_paint_yellow",
    "obj": "landscape__cp_shell_paint_yellow.obj",
    "material": "cp_shell_paint_yellow",
    "group": "landscape",
-   "verts": 464,
-   "faces": 412
-  },
-  {
-   "name": "landscape__cp_shell_paver",
-   "obj": "landscape__cp_shell_paver.obj",
-   "material": "cp_shell_paver",
-   "group": "landscape",
-   "verts": 24,
-   "faces": 12
+   "verts": 320,
+   "faces": 280
   },
   {
    "name": "landscape__cp_shell_paver_dark",
    "obj": "landscape__cp_shell_paver_dark.obj",
    "material": "cp_shell_paver_dark",
    "group": "landscape",
-   "verts": 12,
-   "faces": 6
+   "verts": 8,
+   "faces": 4
   },
   {
    "name": "landscape__cp_shell_steel",
    "obj": "landscape__cp_shell_steel.obj",
    "material": "cp_shell_steel",
    "group": "landscape",
-   "verts": 2436,
-   "faces": 1460
+   "verts": 672,
+   "faces": 444
   },
   {
    "name": "landscape__cp_shell_tactile_yellow",
@@ -3439,12 +3560,12 @@
    "faces": 680
   },
   {
-   "name": "landscape__cp_shell_tyre",
-   "obj": "landscape__cp_shell_tyre.obj",
-   "material": "cp_shell_tyre",
+   "name": "landscape__cp_shell_white_paint",
+   "obj": "landscape__cp_shell_white_paint.obj",
+   "material": "cp_shell_white_paint",
    "group": "landscape",
-   "verts": 1248,
-   "faces": 1704
+   "verts": 1008,
+   "faces": 560
   },
   {
    "name": "landscape__cp_timber_dark",
@@ -3455,60 +3576,476 @@
    "faces": 680
   },
   {
-   "name": "landscape__cp_truck_box",
-   "obj": "landscape__cp_truck_box.obj",
-   "material": "cp_truck_box",
-   "group": "landscape",
-   "verts": 200,
-   "faces": 244
-  },
-  {
-   "name": "landscape__cp_truck_cab",
-   "obj": "landscape__cp_truck_cab.obj",
-   "material": "cp_truck_cab",
-   "group": "landscape",
-   "verts": 677,
-   "faces": 751
-  },
-  {
-   "name": "landscape__cp_truck_glass",
-   "obj": "landscape__cp_truck_glass.obj",
-   "material": "cp_truck_glass",
-   "group": "landscape",
-   "verts": 84,
-   "faces": 44
-  },
-  {
    "name": "landscape__cp_zone_grow_glow",
    "obj": "landscape__cp_zone_grow_glow.obj",
    "material": "cp_zone_grow_glow",
    "group": "landscape",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "mars_entry__cp_led_white",
+   "obj": "mars_entry__cp_led_white.obj",
+   "material": "cp_led_white",
+   "group": "mars_entry",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "mars_entry__cp_mars_led_cyan",
+   "obj": "mars_entry__cp_mars_led_cyan.obj",
+   "material": "cp_mars_led_cyan",
+   "group": "mars_entry",
    "verts": 48,
    "faces": 24
   },
   {
-   "name": "landscape__cp_zone_propagate",
-   "obj": "landscape__cp_zone_propagate.obj",
-   "material": "cp_zone_propagate",
-   "group": "landscape",
+   "name": "mars_entry__cp_mars_led_green",
+   "obj": "mars_entry__cp_mars_led_green.obj",
+   "material": "cp_mars_led_green",
+   "group": "mars_entry",
    "verts": 48,
    "faces": 24
   },
   {
-   "name": "landscape_belt__cp_shell_bark",
-   "obj": "landscape_belt__cp_shell_bark.obj",
-   "material": "cp_shell_bark",
-   "group": "landscape_belt",
-   "verts": 1908,
-   "faces": 1060
+   "name": "mars_entry__cp_mars_pad",
+   "obj": "mars_entry__cp_mars_pad.obj",
+   "material": "cp_mars_pad",
+   "group": "mars_entry",
+   "verts": 312,
+   "faces": 420
   },
   {
-   "name": "landscape_belt__cp_shell_foliage_dark",
-   "obj": "landscape_belt__cp_shell_foliage_dark.obj",
-   "material": "cp_shell_foliage_dark",
-   "group": "landscape_belt",
-   "verts": 8990,
-   "faces": 7032
+   "name": "mars_entry__cp_rover_hull_dark",
+   "obj": "mars_entry__cp_rover_hull_dark.obj",
+   "material": "cp_rover_hull_dark",
+   "group": "mars_entry",
+   "verts": 112,
+   "faces": 140
+  },
+  {
+   "name": "mars_entry__cp_rover_orange",
+   "obj": "mars_entry__cp_rover_orange.obj",
+   "material": "cp_rover_orange",
+   "group": "mars_entry",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "mars_entry__cp_rover_visor",
+   "obj": "mars_entry__cp_rover_visor.obj",
+   "material": "cp_rover_visor",
+   "group": "mars_entry",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "mars_entry__cp_shell_dark_paint",
+   "obj": "mars_entry__cp_shell_dark_paint.obj",
+   "material": "cp_shell_dark_paint",
+   "group": "mars_entry",
+   "verts": 1048,
+   "faces": 824
+  },
+  {
+   "name": "mars_entry__cp_shell_galv",
+   "obj": "mars_entry__cp_shell_galv.obj",
+   "material": "cp_shell_galv",
+   "group": "mars_entry",
+   "verts": 240,
+   "faces": 216
+  },
+  {
+   "name": "mars_entry__cp_shell_led_warm",
+   "obj": "mars_entry__cp_shell_led_warm.obj",
+   "material": "cp_shell_led_warm",
+   "group": "mars_entry",
+   "verts": 480,
+   "faces": 336
+  },
+  {
+   "name": "mars_entry__cp_shell_steel",
+   "obj": "mars_entry__cp_shell_steel.obj",
+   "material": "cp_shell_steel",
+   "group": "mars_entry",
+   "verts": 48,
+   "faces": 24
+  },
+  {
+   "name": "mars_entry__cp_shell_white_paint",
+   "obj": "mars_entry__cp_shell_white_paint.obj",
+   "material": "cp_shell_white_paint",
+   "group": "mars_entry",
+   "verts": 1832,
+   "faces": 1156
+  },
+  {
+   "name": "mars_entry__cp_sign_face",
+   "obj": "mars_entry__cp_sign_face.obj",
+   "material": "cp_sign_face",
+   "group": "mars_entry",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "mars_entry__cp_sign_text",
+   "obj": "mars_entry__cp_sign_text.obj",
+   "material": "cp_sign_text",
+   "group": "mars_entry",
+   "verts": 158,
+   "faces": 134
+  },
+  {
+   "name": "mars_far__cp_mars_ortho",
+   "obj": "mars_far__cp_mars_ortho.obj",
+   "material": "cp_mars_ortho",
+   "group": "mars_far",
+   "verts": 12600,
+   "faces": 24000
+  },
+  {
+   "name": "mars_mast__cp_mars_pad",
+   "obj": "mars_mast__cp_mars_pad.obj",
+   "material": "cp_mars_pad",
+   "group": "mars_mast",
+   "verts": 120,
+   "faces": 156
+  },
+  {
+   "name": "mars_mast__cp_shell_galv",
+   "obj": "mars_mast__cp_shell_galv.obj",
+   "material": "cp_shell_galv",
+   "group": "mars_mast",
+   "verts": 1176,
+   "faces": 600
+  },
+  {
+   "name": "mars_mast__cp_shell_led_red",
+   "obj": "mars_mast__cp_shell_led_red.obj",
+   "material": "cp_shell_led_red",
+   "group": "mars_mast",
+   "verts": 40,
+   "faces": 36
+  },
+  {
+   "name": "mars_mast__cp_shell_steel",
+   "obj": "mars_mast__cp_shell_steel.obj",
+   "material": "cp_shell_steel",
+   "group": "mars_mast",
+   "verts": 36,
+   "faces": 20
+  },
+  {
+   "name": "mars_mast__cp_shell_white_paint",
+   "obj": "mars_mast__cp_shell_white_paint.obj",
+   "material": "cp_shell_white_paint",
+   "group": "mars_mast",
+   "verts": 420,
+   "faces": 356
+  },
+  {
+   "name": "mars_rocks__cp_mars_rock",
+   "obj": "mars_rocks__cp_mars_rock.obj",
+   "material": "cp_mars_rock",
+   "group": "mars_rocks",
+   "verts": 97529,
+   "faces": 156160
+  },
+  {
+   "name": "mars_rover__cp_dark_steel",
+   "obj": "mars_rover__cp_dark_steel.obj",
+   "material": "cp_dark_steel",
+   "group": "mars_rover",
+   "verts": 1110,
+   "faces": 950
+  },
+  {
+   "name": "mars_rover__cp_led_white",
+   "obj": "mars_rover__cp_led_white.obj",
+   "material": "cp_led_white",
+   "group": "mars_rover",
+   "verts": 288,
+   "faces": 240
+  },
+  {
+   "name": "mars_rover__cp_mars_alu",
+   "obj": "mars_rover__cp_mars_alu.obj",
+   "material": "cp_mars_alu",
+   "group": "mars_rover",
+   "verts": 192,
+   "faces": 96
+  },
+  {
+   "name": "mars_rover__cp_mars_led_cyan",
+   "obj": "mars_rover__cp_mars_led_cyan.obj",
+   "material": "cp_mars_led_cyan",
+   "group": "mars_rover",
+   "verts": 56,
+   "faces": 52
+  },
+  {
+   "name": "mars_rover__cp_mars_led_green",
+   "obj": "mars_rover__cp_mars_led_green.obj",
+   "material": "cp_mars_led_green",
+   "group": "mars_rover",
+   "verts": 72,
+   "faces": 36
+  },
+  {
+   "name": "mars_rover__cp_mars_pad",
+   "obj": "mars_rover__cp_mars_pad.obj",
+   "material": "cp_mars_pad",
+   "group": "mars_rover",
+   "verts": 48,
+   "faces": 24
+  },
+  {
+   "name": "mars_rover__cp_rover_bellows",
+   "obj": "mars_rover__cp_rover_bellows.obj",
+   "material": "cp_rover_bellows",
+   "group": "mars_rover",
+   "verts": 288,
+   "faces": 528
+  },
+  {
+   "name": "mars_rover__cp_rover_hull",
+   "obj": "mars_rover__cp_rover_hull.obj",
+   "material": "cp_rover_hull",
+   "group": "mars_rover",
+   "verts": 1072,
+   "faces": 1776
+  },
+  {
+   "name": "mars_rover__cp_rover_hull_dark",
+   "obj": "mars_rover__cp_rover_hull_dark.obj",
+   "material": "cp_rover_hull_dark",
+   "group": "mars_rover",
+   "verts": 3296,
+   "faces": 3556
+  },
+  {
+   "name": "mars_rover__cp_rover_mli_gold",
+   "obj": "mars_rover__cp_rover_mli_gold.obj",
+   "material": "cp_rover_mli_gold",
+   "group": "mars_rover",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "mars_rover__cp_rover_orange",
+   "obj": "mars_rover__cp_rover_orange.obj",
+   "material": "cp_rover_orange",
+   "group": "mars_rover",
+   "verts": 516,
+   "faces": 476
+  },
+  {
+   "name": "mars_rover__cp_rover_visor",
+   "obj": "mars_rover__cp_rover_visor.obj",
+   "material": "cp_rover_visor",
+   "group": "mars_rover",
+   "verts": 144,
+   "faces": 82
+  },
+  {
+   "name": "mars_rover__cp_shell_galv",
+   "obj": "mars_rover__cp_shell_galv.obj",
+   "material": "cp_shell_galv",
+   "group": "mars_rover",
+   "verts": 3568,
+   "faces": 1792
+  },
+  {
+   "name": "mars_rover__cp_shell_joint",
+   "obj": "mars_rover__cp_shell_joint.obj",
+   "material": "cp_shell_joint",
+   "group": "mars_rover",
+   "verts": 192,
+   "faces": 96
+  },
+  {
+   "name": "mars_rover__cp_shell_led_amber",
+   "obj": "mars_rover__cp_shell_led_amber.obj",
+   "material": "cp_shell_led_amber",
+   "group": "mars_rover",
+   "verts": 232,
+   "faces": 132
+  },
+  {
+   "name": "mars_rover__cp_shell_led_red",
+   "obj": "mars_rover__cp_shell_led_red.obj",
+   "material": "cp_shell_led_red",
+   "group": "mars_rover",
+   "verts": 84,
+   "faces": 44
+  },
+  {
+   "name": "mars_rover__cp_shell_led_warm",
+   "obj": "mars_rover__cp_shell_led_warm.obj",
+   "material": "cp_shell_led_warm",
+   "group": "mars_rover",
+   "verts": 144,
+   "faces": 72
+  },
+  {
+   "name": "mars_rover__cp_shell_steel",
+   "obj": "mars_rover__cp_shell_steel.obj",
+   "material": "cp_shell_steel",
+   "group": "mars_rover",
+   "verts": 3178,
+   "faces": 2224
+  },
+  {
+   "name": "mars_rover__cp_shell_white_paint",
+   "obj": "mars_rover__cp_shell_white_paint.obj",
+   "material": "cp_shell_white_paint",
+   "group": "mars_rover",
+   "verts": 208,
+   "faces": 128
+  },
+  {
+   "name": "mars_rover__cp_solar_pv",
+   "obj": "mars_rover__cp_solar_pv.obj",
+   "material": "cp_solar_pv",
+   "group": "mars_rover",
+   "verts": 4,
+   "faces": 2
+  },
+  {
+   "name": "mars_rover__cp_zone_harvest",
+   "obj": "mars_rover__cp_zone_harvest.obj",
+   "material": "cp_zone_harvest",
+   "group": "mars_rover",
+   "verts": 432,
+   "faces": 216
+  },
+  {
+   "name": "mars_solar__cp_dark_steel",
+   "obj": "mars_solar__cp_dark_steel.obj",
+   "material": "cp_dark_steel",
+   "group": "mars_solar",
+   "verts": 857,
+   "faces": 659
+  },
+  {
+   "name": "mars_solar__cp_mars_alu",
+   "obj": "mars_solar__cp_mars_alu.obj",
+   "material": "cp_mars_alu",
+   "group": "mars_solar",
+   "verts": 6544,
+   "faces": 3272
+  },
+  {
+   "name": "mars_solar__cp_mars_led_cyan",
+   "obj": "mars_solar__cp_mars_led_cyan.obj",
+   "material": "cp_mars_led_cyan",
+   "group": "mars_solar",
+   "verts": 336,
+   "faces": 168
+  },
+  {
+   "name": "mars_solar__cp_mars_led_green",
+   "obj": "mars_solar__cp_mars_led_green.obj",
+   "material": "cp_mars_led_green",
+   "group": "mars_solar",
+   "verts": 480,
+   "faces": 240
+  },
+  {
+   "name": "mars_solar__cp_mars_pad",
+   "obj": "mars_solar__cp_mars_pad.obj",
+   "material": "cp_mars_pad",
+   "group": "mars_solar",
+   "verts": 5952,
+   "faces": 3552
+  },
+  {
+   "name": "mars_solar__cp_rover_orange",
+   "obj": "mars_solar__cp_rover_orange.obj",
+   "material": "cp_rover_orange",
+   "group": "mars_solar",
+   "verts": 144,
+   "faces": 72
+  },
+  {
+   "name": "mars_solar__cp_shell_concrete",
+   "obj": "mars_solar__cp_shell_concrete.obj",
+   "material": "cp_shell_concrete",
+   "group": "mars_solar",
+   "verts": 72,
+   "faces": 36
+  },
+  {
+   "name": "mars_solar__cp_shell_dark_paint",
+   "obj": "mars_solar__cp_shell_dark_paint.obj",
+   "material": "cp_shell_dark_paint",
+   "group": "mars_solar",
+   "verts": 1656,
+   "faces": 960
+  },
+  {
+   "name": "mars_solar__cp_shell_galv",
+   "obj": "mars_solar__cp_shell_galv.obj",
+   "material": "cp_shell_galv",
+   "group": "mars_solar",
+   "verts": 14864,
+   "faces": 8400
+  },
+  {
+   "name": "mars_solar__cp_shell_white_paint",
+   "obj": "mars_solar__cp_shell_white_paint.obj",
+   "material": "cp_shell_white_paint",
+   "group": "mars_solar",
+   "verts": 2400,
+   "faces": 3120
+  },
+  {
+   "name": "mars_solar__cp_solar_back",
+   "obj": "mars_solar__cp_solar_back.obj",
+   "material": "cp_solar_back",
+   "group": "mars_solar",
+   "verts": 336,
+   "faces": 168
+  },
+  {
+   "name": "mars_solar__cp_solar_bot",
+   "obj": "mars_solar__cp_solar_bot.obj",
+   "material": "cp_solar_bot",
+   "group": "mars_solar",
+   "verts": 336,
+   "faces": 168
+  },
+  {
+   "name": "mars_solar__cp_solar_pv",
+   "obj": "mars_solar__cp_solar_pv.obj",
+   "material": "cp_solar_pv",
+   "group": "mars_solar",
+   "verts": 392,
+   "faces": 196
+  },
+  {
+   "name": "mars_terrain__cp_mars_cliff",
+   "obj": "mars_terrain__cp_mars_cliff.obj",
+   "material": "cp_mars_cliff",
+   "group": "mars_terrain",
+   "verts": 3667,
+   "faces": 4790
+  },
+  {
+   "name": "mars_terrain__cp_mars_dune",
+   "obj": "mars_terrain__cp_mars_dune.obj",
+   "material": "cp_mars_dune",
+   "group": "mars_terrain",
+   "verts": 96001,
+   "faces": 170570
+  },
+  {
+   "name": "mars_terrain__cp_mars_scree",
+   "obj": "mars_terrain__cp_mars_scree.obj",
+   "material": "cp_mars_scree",
+   "group": "mars_terrain",
+   "verts": 96001,
+   "faces": 15440
   },
   {
    "name": "signage__cp_shell_dark_paint",

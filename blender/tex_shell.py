@@ -1,4 +1,4 @@
-"""Texture sets of the campus shell (floors, grounds, planting, sky).  python blender/build_textures.py tex_shell
+"""Texture sets of the campus shell (floors, grounds, planting, Martian sky).  python blender/build_textures.py tex_shell
 
 Eight tileable 512 px PBR sets (shell_*) plus one hero sky cube map (shell_sky.png, six 512 px faces
 stacked vertically in MuJoCo's order +X -X +Y -Y +Z -Z).
@@ -163,34 +163,40 @@ SUN_DIR = np.array([0.42, -0.58, 0.70]) / np.linalg.norm([0.42, -0.58, 0.70])
 
 
 def sky_color(d: np.ndarray) -> np.ndarray:
-  """Sky radiance (sRGB 0..1) for unit view directions d[..., 3] (world frame, Z up)."""
+  """Martian daytime sky radiance (sRGB 0..1) for unit view directions d[..., 3] (world frame, Z up).
+
+  Suspended iron-oxide dust gives Mars its butterscotch sky: pale tan at the horizon, deeper rose-brown
+  overhead, a small white sun (2/3 of Earth's) wrapped in a cool blue-grey halo from forward scattering,
+  thin water-ice cirrus and a dusty horizon haze that the far terrain melts into.
+  """
   z = d[..., 2]
   el = np.clip(z, 0, 1)
-  zen = np.array([0.20, 0.47, 0.90]); mid = np.array([0.40, 0.68, 0.97]); hor = np.array([0.80, 0.91, 0.99])
-  t = el ** 0.55
+  zen = np.array([0.52, 0.36, 0.28]); mid = np.array([0.74, 0.55, 0.40]); hor = np.array([0.90, 0.74, 0.56])
+  t = el ** 0.5
   sky = np.where(t[..., None] < 0.45, hor + (mid - hor) * (t[..., None] / 0.45),
                  mid + (zen - mid) * ((t[..., None] - 0.45) / 0.55))
-  # sun glow + disc
   cs = np.clip((d * SUN_DIR).sum(-1), -1, 1)
-  glow = 0.30 * np.clip(cs, 0, 1) ** 24 + 0.55 * np.clip(cs, 0, 1) ** 400
-  sky = sky + glow[..., None] * np.array([1.0, 0.95, 0.82])
-  sky = np.where((cs > 0.9993)[..., None], np.array([1.0, 0.99, 0.94]), sky)
-  # clouds on a virtual layer: project the direction onto a plane, fade towards the horizon
+  halo = np.clip(cs, 0, 1)
+  blue = 0.55 * halo ** 60 + 0.25 * halo ** 14
+  sky = sky * (1 - blue[..., None]) + np.array([0.78, 0.84, 0.90]) * blue[..., None]
+  sky = sky + (0.45 * halo ** 900)[..., None] * np.array([1.0, 0.98, 0.94])
+  sky = np.where((cs > 0.99975)[..., None], np.array([1.0, 1.0, 0.98]), sky)
+  # thin water-ice cirrus and dust streamers on a virtual layer, fading towards the horizon
   n = 1024
   base = 0.70 * T.fbm(n, 191, 3.0) + 0.24 * T.fbm(n, 192, 2.4, lo=5) + 0.06 * T.fbm(n, 193, 1.8, lo=16)
+  streak = T.streaks(n, 194, 0, 60.0)
   k = 1.0 / np.maximum(z + 0.10, 0.02)
   px = d[..., 0] * k * 95.0; py = d[..., 1] * k * 95.0
   dens = _sample(base, px, py)
-  wisp = _sample(base, px * 0.45 + 400.0, py * 0.45 + 150.0)
-  cov = np.clip((dens - 0.53) * 4.2, 0, 1) ** 1.3
-  cov = np.clip(cov + 0.22 * np.clip((wisp - 0.55) * 3.0, 0, 1), 0, 1)
-  cov *= np.clip((z - 0.035) / 0.16, 0, 1) * (0.55 + 0.45 * np.clip(z * 2.0, 0, 1))
-  shade = np.clip((_sample(base, px + 9.0, py - 12.0) - dens) * 5.0 + 0.5, 0, 1)      # lit side faces the sun
-  ccol = (0.80 + 0.20 * shade)[..., None] * np.array([1.0, 1.0, 1.0]) - (1 - shade)[..., None] * np.array([0.06, 0.03, 0.0])
-  sky = sky * (1 - cov[..., None]) + ccol * cov[..., None]
-  # below the horizon: soft ground haze so the far plane melts into the sky
+  st = _sample(streak, px * 0.7 + 200.0, py * 0.7)
+  cov = np.clip((dens - 0.58) * 3.0, 0, 1) ** 1.6 * 0.45 + 0.20 * np.clip((st - 0.6) * 3.0, 0, 1) * dens
+  cov *= np.clip((z - 0.03) / 0.2, 0, 1)
+  sky = sky * (1 - cov[..., None]) + np.array([0.93, 0.88, 0.84]) * cov[..., None]
+  # dust haze band on the horizon, continuing below it so the far plane melts into the sky
+  band = np.exp(-np.maximum(z, 0) / 0.05)[..., None] * 0.35
+  sky = sky * (1 - band) + np.array([0.86, 0.66, 0.48]) * band
   below = np.clip(-z * 6.0, 0, 1)[..., None]
-  sky = sky * (1 - below) + np.array([0.72, 0.80, 0.78]) * below
+  sky = sky * (1 - below) + np.array([0.78, 0.54, 0.38]) * below
   return np.clip(sky, 0, 1)
 
 
