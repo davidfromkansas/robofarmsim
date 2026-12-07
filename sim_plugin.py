@@ -44,7 +44,10 @@ class SimPlugin(plugin.SimPlugin):
   meta: FarmMetadata | None = None
   controller: FarmController | None = None
   reset_requested: bool = False
-  auto_loop_s: float = 54.0  # Reset in-place (NO page reload!) for continuous operation.
+  auto_loop_s: float = 0.0   # 0 = living farm: no global reset, the core is restocked on its own (production.py)
+  _core: Any = None
+  _live: Any = None
+  _last_live_t: float = -1.0
   _last_telem_t: float = -1.0
   _last_cam_t: float = -1.0
   _cam_toggle: bool = False
@@ -75,6 +78,13 @@ class SimPlugin(plugin.SimPlugin):
     self._last_telem_t = -1.0
     self._last_cam_t = -1.0
     self._last_light_t = -1.0
+    self._start_production(model, data)
+
+  def _start_production(self, model, data) -> None:
+    import production
+    self._core = production.CoreCycle(model, data)
+    self._live = production.LiveStats()
+    self._last_live_t = -1.0
 
   def _make_build_cfg(self) -> FarmBuildConfig:
     return FarmBuildConfig(
@@ -101,7 +111,7 @@ class SimPlugin(plugin.SimPlugin):
       self.controller = None
     if self.meta is None:
       _, self.meta = build_farm_spec(self._make_build_cfg())
-    if self.reset_requested or float(event.data.time) >= self.auto_loop_s:
+    if self.reset_requested or (self.auto_loop_s > 0.0 and float(event.data.time) >= self.auto_loop_s):
       self.reset_requested = False
       mujoco.mj_resetData(event.model, event.data)
     self.controller = FarmController(
@@ -119,6 +129,7 @@ class SimPlugin(plugin.SimPlugin):
     self._last_telem_t = -1.0
     self._last_cam_t = -1.0
     self._last_light_t = -1.0
+    self._start_production(event.model, event.data)
 
   @messages.handler
   def on_hot_reload(self, event: messages.HotReloadEvent) -> None:
@@ -236,6 +247,14 @@ class SimPlugin(plugin.SimPlugin):
     if self.auto_loop_s > 0.0 and float(data.time) >= self.auto_loop_s and not self.paused_autonomy:
       self._reset_cycle_in_place(event.model, data)
       return
+    # Living farm: when the core's production cycle is over only the core is restocked; everything else carries on
+    if self._core is not None and not self.paused_autonomy and self._core.due(ctrl, data):
+      ctrl = self.controller = self._core.restock(
+          event.model, data, ctrl, conveyor_speed=self.conveyor_speed, transfer_speed=self.transfer_speed,
+          wash_speed=self.wash_speed, bruise_threshold_n=self.bruise_threshold_n)
+    if self._live is not None and (data.time - self._last_live_t >= 0.5 or data.time < self._last_live_t):
+      self._last_live_t = float(data.time)
+      self.handle.send_to_viewer(user_messages.FarmLive(**self._live.snapshot(ctrl, data)))
 
     # Stream telemetry at ~8 Hz
     if data.time - self._last_telem_t >= 0.12 or data.time < self._last_telem_t:

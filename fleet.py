@@ -217,7 +217,7 @@ def _paths() -> dict[str, Path]:
       "m20": Path(racetrack("grow", -0.55, 0.55, -4.6, 4.2), 0.9),
       "g2": Path(racetrack("harvest", -0.45, 0.45, -4.4, 3.6), 0.45),
       "uvc": Path([L.zone_point("reset", 2.25 * math.cos(a), -2.3 + 2.25 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)], 0.35),
-      "tug": Path(loop_circle(7.65, clockwise=False), 1.1, phase=0.4),
+      "tug": Path(loop_circle(7.4, clockwise=False), 1.1, phase=0.4),
   }
 
 
@@ -447,6 +447,9 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   # ---- the batch loop: bench twins, harvest cell at the rack A station (lifecycle.py) ----
   import lifecycle
   info["lifecycle"] = lifecycle.add_lifecycle(spec, world, groups)
+  # ---- crate flow: porter, lidder, palletiser, dispenser (flow.py) ----
+  import flow
+  info["flow"] = flow.add_flow(spec, world, groups, lifecycle.attach)
   # ---- Grow lights: individual RGB LED chips on every rack bar + real RGB light rigs (runtime adjustable) ----
   import growlights
   growlights.add_grow_lights(spec, world, carousel_hubs)
@@ -509,18 +512,16 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   _inertial(fk, 900.0, (1.2, 2.4, 2.0), (0, 0, 0.8))
   fk.add_joint(name="forklift_drive", type=SLIDE, axis=[0, 1, 0], range=[L.FORKLIFT_PICK_V - 0.5, L.FORKLIFT_DROP_V + 0.5], damping=4000.0)
   _pos_act(spec, "forklift_drive", "forklift_drive", 30000.0, L.FORKLIFT_PICK_V - 0.5, L.FORKLIFT_DROP_V + 0.5)
-  info["forklift_mesh"] = _place_props_on(fk, catalog, "vehicle_forklift_blue_a01", "forklift_body", [0, 0, 0], yaw=0.0)
+  info["forklift_mesh"] = _place_props_on(fk, catalog, "vehicle_forklift_blue_a01", "forklift_body", [0, 0, 0], yaw=math.pi)   # forks towards the dock
   if not info["forklift_mesh"]:
     fk.add_geom(name="forklift_body", type=BOX, pos=[0, -0.6, 0.6], size=[0.5, 0.8, 0.45], material="fl_yellow", mass=0.0, **_VIS)
-  lf = fk.add_body(name="forklift_load", pos=[0, 1.62, 0.10])
+  lf = fk.add_body(name="forklift_load", pos=[0, 0.58, 0.10])     # the pallet rides on the forks
   _inertial(lf, 60.0, (1.0, 1.2, 0.8))
   lf.add_joint(name="forklift_lift", type=SLIDE, axis=[0, 0, 1], range=[0.0, 1.6], damping=600.0)
   _pos_act(spec, "forklift_lift", "forklift_lift", 6000.0, 0.0, 1.6)
   if not _place_props_on(lf, catalog, "pallet_rackable_blue_a01", "forklift_pallet", [0, 0, 0]):
     lf.add_geom(name="forklift_pallet", type=BOX, pos=[0, 0, 0.07], size=[0.5, 0.6, 0.07], material="fl_steel", mass=0.0, **_VIS)
-  for k, (cx_, cy_, cz_) in enumerate(((-0.25, -0.3, 0.16), (0.25, -0.3, 0.16), (-0.25, 0.3, 0.16), (0.25, 0.3, 0.16), (0.0, 0.0, 0.42))):
-    if not _place_props_on(lf, catalog, ("crate_green_a20", "crate_red_a19", "crate_yellow_a01", "crate_white_a20", "crate_gray_a14")[k], f"forklift_crate{k}", [cx_, cy_, cz_], yaw=math.pi / 2):
-      lf.add_geom(name=f"forklift_crate{k}", type=BOX, pos=[cx_, cy_, cz_ + 0.1], size=[0.2, 0.29, 0.1], material="fl_green", mass=0.0, **_VIS)
+  # (the crates on the pallet are the living farm's own: flow.py)
 
   # ---- Harvest Hall turntable ----------------------------------------------
   px, py = L.zone_point("hall", *L.HALL_CENTER)
@@ -722,6 +723,9 @@ class FleetController:
     self.grow.light_rate = lambda: self.lights.rate(0)
     from growline import ShuttleLoop
     self.shuttle1 = ShuttleLoop(model)
+    from flow import FlowController, Ledger
+    self.ledger = Ledger()                  # totals, event feed, batch traces (stats panel, end-to-end check)
+    self.flow = FlowController(model, self, self.ledger)   # crates: harvest -> pack -> pallet -> dock -> rover
     from lifecycle import Lifecycle
     self.life = Lifecycle(model, self)      # batch after batch: harvest cell, bench flow, restocks
 
@@ -776,6 +780,7 @@ class FleetController:
     self.handoff.pre_step(data)
     self.grow.pre_step(data)
     self.life.pre_step(data)
+    self.flow.pre_step(data)
     self.shuttle1.pre_step(data)
     self.mist.pre_step(data, self.handoff.wants_spray())
     if self.enable_vision:
@@ -813,6 +818,7 @@ class FleetController:
     self.shuttle1.initialize_pose(data)
     self.grow.initialize_pose(data)
     self.life.initialize_pose(data)
+    self.flow.initialize_pose(data)
 
   _PREFIXES = ("scout_", "m20_", "g2_", "care_", "drone", "shuttle", "boom_", "uvc_", "tug_", "forklift_", "mrover_")
 
@@ -831,7 +837,7 @@ class FleetController:
     self._base(ctrl, "uvc_", "uvc", t)
     self._base(ctrl, "tug_", "tug", t)
     import mars_fleet
-    mars_fleet.write(self, ctrl, t, self.mars_rover)
+    mars_fleet.write(self, ctrl, self.flow.rover_t if self.flow.rover is not None else t, self.mars_rover)
 
     # Lite3 trot
     ph = 2.0 * math.pi * 2.2 * t
@@ -919,16 +925,9 @@ class FleetController:
     tv, tw = self.handoff.boom_override()          # while the new trays are being misted the boom parks over them
     S(ctrl, "boom_v", (1.0 - tw) * bv + tw * tv)
 
-    # Forklift: pick at the cold room, raise, drive to the truck dock, lower, return
-    cyc_f = 44.0
-    ff = (t % cyc_f) / cyc_f
-    v0, v1 = L.FORKLIFT_PICK_V, L.FORKLIFT_DROP_V - 1.6
-    if ff < 0.5:
-      drive = v0 + (v1 - v0) * min(1.0, max(0.0, (ff - 0.08) / 0.34))
-    else:
-      drive = v1 - (v1 - v0) * min(1.0, max(0.0, (ff - 0.58) / 0.34))
-    S(ctrl, "forklift_drive", drive)
-    S(ctrl, "forklift_lift", 0.9 if (0.04 < ff < 0.46) else (0.25 if ff < 0.54 else 0.05))
+    # Forklift: takes the pallet to the dock when it is full enough (flow.py decides)
+    S(ctrl, "forklift_drive", self.flow.fork["drive"])
+    S(ctrl, "forklift_lift", self.flow.fork["lift"])
 
     # Harvest Express rollers
     if len(self.express_ids):

@@ -210,8 +210,10 @@ class FarmController:
       transfer_speed: float = 0.14,
       wash_speed: float = 0.14,
       bruise_threshold_n: float = 10.0,
+      fleet: Any = None,
   ) -> None:
     self.model = model
+    self.t0 = float(data.time)       # start of this station cycle (the living farm restocks the core without resetting time)
     self.meta = meta
     self.conveyor_speed = conveyor_speed
     self.transfer_speed = transfer_speed
@@ -229,7 +231,8 @@ class FarmController:
     self._hvls_act_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "hvls_fan_vel")
     # Zone fleet (SimReady robots + motorized machines around The Loop)
     from fleet import FleetController
-    self.fleet = FleetController(model, enable_vision=None if enable_vision else False)
+    self._own_fleet = fleet is None
+    self.fleet = FleetController(model, enable_vision=None if enable_vision else False) if fleet is None else fleet
 
     # All tracked Grade-A fragile produce items (exclude pre-bruised items from robot-bruise count!)
     tracked_produce = (
@@ -440,7 +443,8 @@ class FarmController:
       data.ctrl[g1.leg_acts["right_knee_joint"]] = 0.30
       data.ctrl[g1.leg_acts["right_ankle_pitch_joint"]] = -0.15
 
-    self.fleet.initialize_pose(data)
+    if self._own_fleet:
+      self.fleet.initialize_pose(data)
     mujoco.mj_forward(self.model, data)
 
   def close(self) -> None:
@@ -453,7 +457,7 @@ class FarmController:
   def inject_perturbation(self, kind: str, data: mujoco.MjData) -> None:
     if kind == "spawn_bruised_batch":
       # Physically tilt the overhead hopper gate so bruised produce rolls onto belt!
-      self.hopper_open_until = float(data.time) + 2.2
+      self.hopper_open_until = float((data.time - self.t0)) + 2.2
     elif kind == "trigger_turnaround":
       if self._g1_turn_phase == "DONE":
         self._g1_turn_phase = "WALK_TO_SPENT"
@@ -481,7 +485,7 @@ class FarmController:
     data.ctrl[self.wash_act_ids] = self.wash_speed / (1.8 * self.meta.roller_radius_wash)
 
     # Bruised-batch gravity hopper actuator (+0.95 rad tilts South onto harvest_belt!)
-    if data.time <= self.hopper_open_until:
+    if (data.time - self.t0) <= self.hopper_open_until:
       data.ctrl[self.hopper_act_id] = 0.95
     else:
       data.ctrl[self.hopper_act_id] = 0.0
@@ -491,7 +495,7 @@ class FarmController:
       data.ctrl[self._hvls_act_id] = 0.85
     self.fleet.pre_step(data)
 
-    if self.paused_autonomy or data.time < 0.25:
+    if self.paused_autonomy or (data.time - self.t0) < 0.25:
       return
 
     # 2. Update all 6 stations in parallel
@@ -514,8 +518,8 @@ class FarmController:
       self.min_humanoid_dist_m = min(self.min_humanoid_dist_m, d_hum)
 
     # Update rolling telemetry history at 2 Hz
-    if data.time - self._last_hist_t >= 0.5:
-      self._last_hist_t = float(data.time)
+    if (data.time - self.t0) - self._last_hist_t >= 0.5:
+      self._last_hist_t = float((data.time - self.t0))
       total_yield = (
           self.metrics["seedlings_transplanted"]
           + self.metrics["lettuce_harvested"]
@@ -524,7 +528,7 @@ class FarmController:
           + self.metrics["clamshells_palletized"]
       )
       total_reject = self.metrics["plugs_culled"] + self.metrics["produce_rejected_qc"]
-      self._hist_t.append(float(data.time))
+      self._hist_t.append(float((data.time - self.t0)))
       self._hist_yield.append(float(total_yield))
       self._hist_reject.append(float(total_reject))
       self._hist_bruise.append(float(len(self.bruise_mon.bruised_items)))
@@ -643,7 +647,7 @@ class FarmController:
           self._nft_transplant_count += 1
           self._nft_north_phase = "WAIT_SEEDLINGS"
     else:
-      if not self._nft_north_respaced and data.time > 0.6:
+      if not self._nft_north_respaced and (data.time - self.t0) > 0.6:
         obs = self.vision.scan_nft_table(data, BENCH_Z) if (self.vision and self.vision.available) else {}
         mids = [b for b in obs.get("mid_lettuce", []) if b.pos_world[1] > 1.70]
         if mids:
@@ -688,7 +692,7 @@ class FarmController:
           self._nft_harvest_count += 1
           self._nft_south_phase = "HARVEST_SCAN" if self._nft_harvest_count < 2 else "DONE"
     else:
-      if not self._nft_south_respaced and data.time > 0.8:
+      if not self._nft_south_respaced and (data.time - self.t0) > 0.8:
         obs = self.vision.scan_nft_table(data, BENCH_Z) if (self.vision and self.vision.available) else {}
         mids = [b for b in obs.get("mid_lettuce", []) if b.pos_world[1] <= 1.70]
         if mids:
@@ -833,7 +837,7 @@ class FarmController:
       self.metrics["fruits_harvested_ripe"] += 1
       self._harvest_phase = "SCAN"
 
-    if self._harvest_phase == "SCAN" and data.time > 0.5:
+    if self._harvest_phase == "SCAN" and (data.time - self.t0) > 0.5:
       obs = self.vision.scan_selective_harvest(data) if (self.vision and self.vision.available) else {}
       ripe = obs.get("ripe", [])
       unripe = obs.get("unripe", [])
@@ -916,8 +920,8 @@ class FarmController:
     if not sqc.is_idle():
       if sqc.step(data, dt, self.bruise_mon):
         self.metrics["produce_rejected_qc"] += 1
-    elif data.time - self._yam_qc_last_scan >= 0.25:
-      self._yam_qc_last_scan = float(data.time)
+    elif (data.time - self.t0) - self._yam_qc_last_scan >= 0.25:
+      self._yam_qc_last_scan = float((data.time - self.t0))
       if self.vision is not None and self.vision.available:
         obs = self.vision.scan_conveyor_zone(data, "cam_grade_qc", BENCH_Z, (1.42, 2.25))
         bads = obs["bruised_or_unripe"]
@@ -952,11 +956,11 @@ class FarmController:
         if self._clamshell_dock_owner == "yam_pack":
           self._clamshell_dock_owner = None
     elif (
-        data.time - self._yam_pack_last_scan >= 0.25
+        (data.time - self.t0) - self._yam_pack_last_scan >= 0.25
         and self._clamshell_dock_owner != "yam_pallet"
         and (self._yam_packed_tomato < 2 or self._yam_packed_strawberry < 2)
     ):
-      self._yam_pack_last_scan = float(data.time)
+      self._yam_pack_last_scan = float((data.time - self.t0))
       if self.vision is not None and self.vision.available:
         obs = self.vision.scan_conveyor_zone(data, "cam_grade_pack", BENCH_Z, (0.28, 1.05))
         chosen: tuple[DetectedBlob, str] | None = None
@@ -1011,8 +1015,8 @@ class FarmController:
 
     if self._yam_pallet_phase == "WAIT_PACK" and self._clamshell_dock_owner is None:
       # Start closing clamshell 0 once tomato packed (or after 12s), clamshell 1 once strawberry packed (or 18s)
-      ready_0 = self._yam_pallet_idx == 0 and (self._yam_packed_tomato >= 1 or data.time > 12.0)
-      ready_1 = self._yam_pallet_idx == 1 and (self._yam_packed_strawberry >= 1 or data.time > 19.0)
+      ready_0 = self._yam_pallet_idx == 0 and (self._yam_packed_tomato >= 1 or (data.time - self.t0) > 12.0)
+      ready_1 = self._yam_pallet_idx == 1 and (self._yam_packed_strawberry >= 1 or (data.time - self.t0) > 19.0)
       if ready_0 or ready_1:
         self._clamshell_dock_owner = "yam_pallet"
         cy = -1.82 if self._yam_pallet_idx == 0 else -2.14
@@ -1099,7 +1103,7 @@ class FarmController:
       # the crate holds at least one packed clamshell, or on a late fallback.
       pallet_clear = self._yam_pallet_phase != "PALLETIZING"
       if self._crate_ready_for_dispatch or (
-          pallet_clear and (self._yam_pallet_idx >= 1 or data.time > 34.0)
+          pallet_clear and (self._yam_pallet_idx >= 1 or (data.time - self.t0) > 34.0)
       ):
         self._g1_disp_phase = "APPROACH_CRATE"
         self._g1_disp_timer = 0.0
@@ -1210,7 +1214,7 @@ class FarmController:
       # Walk to Wash Tunnel exit to collect sanitized tray
       dist, yerr, _ = g1t.step_walk_toward(data, (3.54, 1.32), math.pi / 2.0, dt, p_disp, max_lin_vel=0.70)
       g1t.set_arms_pose(data, "reach_open", dt)
-      if dist < 0.06 and yerr < 0.12 and (self._wash_tray_pushed or data.time > 14.0):
+      if dist < 0.06 and yerr < 0.12 and (self._wash_tray_pushed or (data.time - self.t0) > 14.0):
         self._g1_turn_phase = "PICK_SANITIZED"
         self._g1_turn_timer = 0.0
     elif ph_t == "PICK_SANITIZED":

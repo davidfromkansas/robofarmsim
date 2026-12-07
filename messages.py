@@ -115,3 +115,29 @@ class GrowLightTelemetry(messages.Snapshot):
   lab_rate: float = 1.0               # Growth Lab bench growth speed
   tray_growth: float = 0.0            # rack A tray: 0 = seedlings, 1 = grown heads
   tray_stage: str = "waiting"
+
+
+@dataclasses.dataclass(frozen=True)
+class FarmLive(messages.Snapshot):
+  """sim -> UI: the living farm's running totals, pipeline, robots, events and batch traces (production.LiveStats)."""
+
+  sim_time: float = 0.0
+  items: int = 0                       # produce items made so far (heads cut + items picked and packed in the core)
+  kilograms: float = 0.0
+  per_hour: float = 0.0
+  crates_packed: int = 0
+  crates_hauled: int = 0
+  rover_trips: int = 0
+  stock: int = 0                       # crates at the dock waiting for the rover
+  pallet: int = 0
+  rover: str = ""
+  batches_done: int = 0                # batches traced all the way from seed to rover
+  rounds: int = 0
+  core_cycles: int = 0
+  pipeline: tuple[tuple[str, str, float, str], ...] = ()      # stage, what is happening, progress 0..1, counters
+  robots: tuple[tuple[str, str], ...] = ()
+  events: tuple[tuple[float, str, str], ...] = ()             # time, kind, text (newest last)
+  batches: tuple[tuple[int, tuple[float, ...]], ...] = ()     # batch, time each flow.Ledger.STAGES step was reached (-1 = not yet)
+  hist_t: tuple[float, ...] = ()
+  hist_items: tuple[float, ...] = ()
+  hist_hauled: tuple[float, ...] = ()

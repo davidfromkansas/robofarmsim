@@ -486,6 +486,7 @@ class SeedLineController:
       if n not in self.GANTRY:
         self.cmd[n] = 0.0
     self.roll = 0.0
+    self.stage = "restock"
     self._restart = True
 
   def _grab(self, x: float, lip_z: float):

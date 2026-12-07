@@ -272,7 +272,7 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
   P("store", "crate_plywood_b01", fu + 2.0, L.FORKLIFT_DROP_V - 0.4, 0.13)
   P("store", "pallet_block_a01", fu + 2.0, L.FORKLIFT_DROP_V - 2.0)
   P("store", "palletJack_lowProfile_a01", fu - 1.6, L.FORKLIFT_DROP_V - 0.6, 0, 0.2)
-  P("store", "rail_guard_a09", fu + 1.2, L.FORKLIFT_PICK_V - 2.0, 0, 0.0)
+  P("store", "rail_guard_a09", fu - 2.6, -3.6, 0, 0.0)     # clear of the porter's spur and the palletiser
   P("store", "sign_warning_a04", fu - 1.1, L.FORKLIFT_PICK_V - 1.6)
   P("store", "safetyBoard_hseInformation_a01", 4.6, -2.6, 0.6, 0.0)
 
