@@ -30,7 +30,7 @@ SCREE = mat("mars_scree", (1.0, 1.0, 1.0, 1), specular=0.04, shininess=0.05, rou
 CLIFF = mat("mars_cliff", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, roughness=0.88, tex="mars_scan_cliff",
             tile=1.0, uv="mesh")                           # layered bedrock: UVs from build_terrain keep the beds level
 CLIFF_TILE, CLIFF_BED = 6.0, 3.0                           # metres of rock face per texture repeat: along the hillside, in height
-PAD = mat("mars_pad", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, roughness=0.85, tex="mars_pad", tile=2.4)
+PAD = mat("mars_pad", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, roughness=0.85, tex="mars_scan_pad", tile=4.0)
 TRACK = mat("mars_track", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.9, tex="mars_scan_road",
             tile=1.0, uv="mesh")                           # tread marks follow the road: UVs from haul_road()
 PV = mat("solar_pv", (1.0, 1.0, 1.0, 1), specular=0.85, shininess=0.9, roughness=0.12, tex="solar_cell", tile=1.0, uv="mesh")

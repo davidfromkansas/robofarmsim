@@ -64,6 +64,7 @@ GENERATED = [
     ("martian_gravel_slope.png", "mars_scan_gravel", 0.90, 2.2, False, 0.8),
     ("martian_cliff_rock.png", "mars_scan_cliff", 0.86, 2.6, False, 0.5),
     ("martian_rover_road.png", "mars_scan_road", 0.92, 1.8, True, 0.2),             # tread marks run top to bottom
+    ("martian_pad_paving.png", "mars_scan_pad", 0.85, 2.4, False, 0.15),            # 4 x 4 pavers, about 4 m: keeps its own tone
     ("martian_boulder_surface.png", "mars_scan_boulder", 0.84, 2.8, False, 0.5),   # loose rocks: keeps its own dark tone
 ]
 
@@ -101,9 +102,11 @@ def generated() -> None:
       h = (h - h.min()) / max(h.max() - h.min(), 1e-9)
     if name == "mars_scan_sand":
       sand_mean = a.reshape(-1, 3).mean(0)
-    elif "boulder" not in name:
+    elif "boulder" not in name and "pad" not in name:
       # terrain materials meet along hard face edges: keep the overall tone next to the sand's so the joins do not show
       a = a * ((0.86 if "cliff" in name else 0.93) * sand_mean / a.reshape(-1, 3).mean(0))
+    if "pad" in name:
+      a = a * 0.86                           # pale pavers glare next to the sand at full strength
     T.save_set(name, a, h, rough, nstr)
     nrm = (np.clip(T.normal_from_height(h, nstr), 0, 1) * 255.0 + 0.5).astype(np.uint8)
     Image.fromarray(nrm, "RGB").resize((N // 2, N // 2), Image.BOX).save(os.path.join(T.TEX_DIR, f"{name}_normal.png"), optimize=True)

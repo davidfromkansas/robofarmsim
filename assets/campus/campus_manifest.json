@@ -985,8 +985,8 @@
    "specular": 0.06,
    "shininess": 0.08,
    "roughness": 0.85,
-   "tex": "mars_pad",
-   "tile": 2.4
+   "tex": "mars_scan_pad",
+   "tile": 4.0
   },
   "cp_mars_sand": {
    "rgba": [
