@@ -20,8 +20,7 @@ N = 2048
 
 # scan folder, output set, Mars colour (mean), how far the hue is pulled to it, normal strength, roughness
 SCANS = [
-    ("rocks_ground_01", "mars_scan_gravel", (0.72, 0.54, 0.43), 0.85, 2.0, 0.90),
-    ("rock_face", "mars_scan_cliff", (0.62, 0.47, 0.38), 0.70, 2.6, 0.86),
+    ("rock_face", "mars_scan_cliff", (0.67, 0.51, 0.40), 0.70, 2.6, 0.86),
 ]
 
 
@@ -59,28 +58,59 @@ def main() -> None:
     print(name, (alb.reshape(-1, 3).mean(0)).round(2))
 
 
-def sand() -> None:
-  """mars_scan_sand: David's Martian ground image (assets/terrain/sources/martian_ground_4k_seamless.jpeg,
-  seamless, ~4 m across). Colours are kept as they are; only tile-sized light / dark patches are evened out a
-  little, and the relief (dust lumps, raised dark pebbles) is read off the picture for the normal map."""
+# David's generated Martian textures (assets/terrain/sources): file, output set, roughness, normal strength,
+# dark-pebble relief (sand: grey pebbles stand proud of the dust), how much tile-sized blotches are evened out
+GENERATED = [
+    ("martian_ground_4k_seamless.jpeg", "mars_scan_sand", 0.94, 1.5, True, 0.6),
+    ("martian_gravel_slope.png", "mars_scan_gravel", 0.90, 2.2, False, 0.8),
+]
+
+
+def _seamless(a: np.ndarray, band: float = 0.08) -> np.ndarray:
+  """Cross-fades the outer band into the half-shifted image, so the edges wrap exactly even if the generator's
+  seam is a little off."""
+  n = a.shape[0]
+  t = (np.arange(n) + 0.5) / n
+  w1 = np.clip(np.minimum(t, 1 - t) / band, 0, 1); w1 = w1 * w1 * (3 - 2 * w1)
+  w = (w1[:, None] * w1[None, :])[..., None]
+  return a * w + np.roll(a, (n // 2, n // 2), (0, 1)) * (1 - w)
+
+
+def generated() -> None:
+  """Colours are kept as generated; tile-sized light / dark patches are evened out, the edges are made to wrap,
+  and the relief is read off the picture for the normal map."""
   import texlib as T
-  im = Image.open(os.path.join(ROOT, "assets", "terrain", "sources", "martian_ground_4k_seamless.jpeg")).convert("RGB")
-  a = np.asarray(im.resize((N, N), Image.BOX) if im.size[0] != N else im, dtype=np.float64) / 255.0
-  lum = a.mean(-1)
-  low = _blur_wrap(lum, N / 14.0)
-  a = a * (1.0 + 0.6 * (low.mean() / np.maximum(low, 1e-3) - 1.0))[..., None]
-  src = a
-  a = np.clip(a, 0, 1) ** 0.62             # the sim's renderer darkens and reddens textures; lift so it lands on the source look
-  sat = src.max(-1) - src.min(-1); lum = src.mean(-1)
-  peb = np.clip((0.20 - sat) / 0.10, 0, 1) * np.clip((0.45 - lum) / 0.12, 0, 1)   # grey + dark = basalt pebble
-  h = 0.55 * _blur_wrap(lum, 2.0) + 0.9 * _blur_wrap(peb, 1.5)
-  T.save_set("mars_scan_sand", a, h, 0.94, 1.5)
-  nrm = (np.clip(T.normal_from_height(h, 1.5), 0, 1) * 255.0 + 0.5).astype(np.uint8)
-  Image.fromarray(nrm, "RGB").resize((N // 2, N // 2), Image.BOX).save(os.path.join(T.TEX_DIR, "mars_scan_sand_normal.png"), optimize=True)
-  print("mars_scan_sand", a.reshape(-1, 3).mean(0).round(2))
+  for fname, name, rough, nstr, pebbles, even in GENERATED:
+    im = Image.open(os.path.join(ROOT, "assets", "terrain", "sources", fname)).convert("RGB")
+    a = np.asarray(im.resize((N, N), Image.BOX) if im.size[0] != N else im, dtype=np.float64) / 255.0
+    a = _seamless(a)
+    lum = a.mean(-1)
+    low = _blur_wrap(lum, N / 14.0)
+    a = a * (1.0 + even * (low.mean() / np.maximum(low, 1e-3) - 1.0))[..., None]
+    src = a
+    a = np.clip(a, 0, 1) ** 0.62           # the sim's renderer darkens and reddens textures; lift so it lands on the source look
+    lum = src.mean(-1)
+    if pebbles:
+      sat = src.max(-1) - src.min(-1)
+      peb = np.clip((0.20 - sat) / 0.10, 0, 1) * np.clip((0.45 - lum) / 0.12, 0, 1)   # grey + dark = basalt pebble
+      h = 0.55 * _blur_wrap(lum, 2.0) + 0.9 * _blur_wrap(peb, 1.5)
+    else:
+      h = _blur_wrap(lum, 1.5) - 0.7 * _blur_wrap(lum, 24.0)       # lit stone tops high, dusty gaps low
+      h = (h - h.min()) / max(h.max() - h.min(), 1e-9)
+    if name == "mars_scan_sand":
+      sand_mean = a.reshape(-1, 3).mean(0)
+    else:
+      # terrain materials meet along hard face edges: keep the overall tone next to the sand's so the joins do not show
+      a = a * (0.93 * sand_mean / a.reshape(-1, 3).mean(0))
+    T.save_set(name, a, h, rough, nstr)
+    nrm = (np.clip(T.normal_from_height(h, nstr), 0, 1) * 255.0 + 0.5).astype(np.uint8)
+    Image.fromarray(nrm, "RGB").resize((N // 2, N // 2), Image.BOX).save(os.path.join(T.TEX_DIR, f"{name}_normal.png"), optimize=True)
+    print(name, a.reshape(-1, 3).mean(0).round(2))
 
 
 if __name__ == "__main__":
-  sand()
+  generated()
+  if len(sys.argv) < 2:
+    sys.exit(0)
 
   sys.exit(main())
