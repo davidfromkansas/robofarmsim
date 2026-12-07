@@ -160,80 +160,89 @@ def add_flow(spec: mujoco.MjSpec, world, groups: dict[str, list[dict[str, Any]]]
     if not attach(cb, groups, "crate", f"fc_crate{k}", remap={"cp_fleet_crate": col} if col in have else None):
       cb.add_geom(name=f"fc_crate{k}_g", type=BOX, pos=[0, 0, CR_H / 2], size=[CR_L / 2, CR_W / 2, CR_H / 2], material="fw_green", **v1)
     lb = world.add_body(name=f"fc_lid{k}", pos=PARK.tolist(), mocap=True)
-    lb.add_geom(name=f"fc_lid{k}_g", type=BOX, pos=[0, 0, LID_T / 2], size=[CR_L / 2 + 0.006, CR_W / 2 + 0.006, LID_T / 2], material="fw_lid", **v1)
-    lb.add_geom(name=f"fc_lid{k}_band", type=BOX, pos=[0, 0, LID_T + 0.001], size=[CR_L / 2 - 0.05, 0.035, 0.001], material="fw_green", **v1)
-    for sx in (-1, 1):
-      lb.add_geom(name=f"fc_lid{k}_clip{sx}", type=BOX, pos=[sx * (CR_L / 2 + 0.004), 0, 0.0], size=[0.004, 0.05, 0.016], material="fw_green", **v1)
+    if not attach(lb, groups, "lv_lid", f"fc_lid{k}"):
+      lb.add_geom(name=f"fc_lid{k}_g", type=BOX, pos=[0, 0, LID_T / 2], size=[CR_L / 2 + 0.006, CR_W / 2 + 0.006, LID_T / 2], material="fw_lid", **v1)
+      lb.add_geom(name=f"fc_lid{k}_band", type=BOX, pos=[0, 0, LID_T + 0.001], size=[CR_L / 2 - 0.05, 0.035, 0.001], material="fw_green", **v1)
+      for sx in (-1, 1):
+        lb.add_geom(name=f"fc_lid{k}_clip{sx}", type=BOX, pos=[sx * (CR_L / 2 + 0.004), 0, 0.0], size=[0.004, 0.05, 0.016], material="fw_green", **v1)
 
   # ---- porter: AMR base, conveyor deck on four posts ----
   pb = world.add_body(name="fp_porter", pos=[0, 0, 0], mocap=True)
   if not attach(pb, groups, "amr_body", "fp_porter_base"):
     pb.add_geom(name="fp_porter_base", type=BOX, pos=[0, 0, 0.12], size=[0.33, 0.20, 0.11], material="fw_white", **v1)
-  for i, (px, py) in enumerate(((-0.20, -0.13), (0.20, -0.13), (-0.20, 0.13), (0.20, 0.13))):
-    pb.add_geom(name=f"fp_porter_post{i}", type=CYL, pos=[px, py, 0.30], size=[0.012, 0.07], material="fw_steel", **v1)
-  pb.add_geom(name="fp_porter_bed", type=BOX, pos=[0, 0, DECK - 0.035], size=[0.27, 0.185, 0.008], material="fw_dark", **v1)
-  for sy in (-1, 1):
-    pb.add_geom(name=f"fp_porter_rail{sy}", type=BOX, pos=[0, sy * 0.178, DECK - 0.012], size=[0.27, 0.008, 0.022], material="fw_white", **v1)
-    pb.add_geom(name=f"fp_porter_led{sy}", type=BOX, pos=[0, sy * 0.187, DECK - 0.012], size=[0.22, 0.002, 0.006], material="fw_glow", **v1)
-  for i in range(8):
-    pb.add_geom(name=f"fp_porter_roll{i}", type=CYL, pos=[-0.238 + i * 0.068, 0, DECK - 0.014], quat=[0.7071, 0.7071, 0, 0], size=[0.014, 0.168],
-                material="fw_steel", **v1)
-  pb.add_geom(name="fp_porter_mast", type=CYL, pos=[-0.255, 0.15, DECK + 0.10], size=[0.008, 0.12], material="fw_steel", **v1)
-  pb.add_geom(name="fp_porter_beacon", type=CYL, pos=[-0.255, 0.15, DECK + 0.235], size=[0.018, 0.016], material="fw_glow", **v1)
+  if not attach(pb, groups, "lv_porter", "fp_porter_deck"):
+    for i, (px, py) in enumerate(((-0.20, -0.13), (0.20, -0.13), (-0.20, 0.13), (0.20, 0.13))):
+      pb.add_geom(name=f"fp_porter_post{i}", type=CYL, pos=[px, py, 0.30], size=[0.012, 0.07], material="fw_steel", **v1)
+    pb.add_geom(name="fp_porter_bed", type=BOX, pos=[0, 0, DECK - 0.035], size=[0.27, 0.185, 0.008], material="fw_dark", **v1)
+    for sy in (-1, 1):
+      pb.add_geom(name=f"fp_porter_rail{sy}", type=BOX, pos=[0, sy * 0.178, DECK - 0.012], size=[0.27, 0.008, 0.022], material="fw_white", **v1)
+      pb.add_geom(name=f"fp_porter_led{sy}", type=BOX, pos=[0, sy * 0.187, DECK - 0.012], size=[0.22, 0.002, 0.006], material="fw_glow", **v1)
+    for i in range(8):
+      pb.add_geom(name=f"fp_porter_roll{i}", type=CYL, pos=[-0.238 + i * 0.068, 0, DECK - 0.014], quat=[0.7071, 0.7071, 0, 0], size=[0.014, 0.168],
+                  material="fw_steel", **v1)
+    pb.add_geom(name="fp_porter_mast", type=CYL, pos=[-0.255, 0.15, DECK + 0.10], size=[0.008, 0.12], material="fw_steel", **v1)
+    pb.add_geom(name="fp_porter_beacon", type=CYL, pos=[-0.255, 0.15, DECK + 0.235], size=[0.018, 0.016], material="fw_glow", **v1)
 
   # ---- lidder on the Pack apron: portal over the porter's spur, ram with a lid plate ----
   pyaw = L.zone_yaw("pack")
   lx, ly = L.zone_point("pack", PACK_U, PACK_V)
   ld = world.add_body(name="fp_lidder", pos=[lx, ly, 0.0], quat=_qz(pyaw).tolist())
-  for sx in (-1, 1):
-    ld.add_geom(name=f"fp_lidder_post{sx}", type=BOX, pos=[sx * 0.46, 0, 0.80], size=[0.04, 0.05, 0.80], material="fw_white", **v2)
-    ld.add_geom(name=f"fp_lidder_foot{sx}", type=BOX, pos=[sx * 0.46, 0, 0.012], size=[0.09, 0.14, 0.012], material="fw_dark", **v2)
-    ld.add_geom(name=f"fp_lidder_band{sx}", type=BOX, pos=[sx * 0.46, 0, 0.42], size=[0.043, 0.053, 0.03], material="fw_orange", **v2)
-    ld.add_geom(name=f"fp_lidder_curt{sx}", type=BOX, pos=[sx * 0.415, 0, 0.75], size=[0.004, 0.012, 0.30], material="fw_glow", **v2)
-  ld.add_geom(name="fp_lidder_beam", type=BOX, pos=[0, 0, 1.66], size=[0.52, 0.07, 0.06], material="fw_white", **v2)
-  ld.add_geom(name="fp_lidder_mag", type=BOX, pos=[0, 0, 1.36], size=[0.25, 0.20, 0.24], material="fw_orange", **v2)       # lid magazine
-  ld.add_geom(name="fp_lidder_mag_trim", type=BOX, pos=[0, 0, 1.115], size=[0.255, 0.205, 0.008], material="fw_dark", **v2)
-  ld.add_geom(name="fp_lidder_lamp", type=BOX, pos=[0, -0.074, 1.66], size=[0.30, 0.004, 0.012], material="fw_glow", **v2)
+  if not attach(ld, groups, "lv_lidder", "fp_lidder", grp=2):
+    for sx in (-1, 1):
+      ld.add_geom(name=f"fp_lidder_post{sx}", type=BOX, pos=[sx * 0.46, 0, 0.80], size=[0.04, 0.05, 0.80], material="fw_white", **v2)
+      ld.add_geom(name=f"fp_lidder_foot{sx}", type=BOX, pos=[sx * 0.46, 0, 0.012], size=[0.09, 0.14, 0.012], material="fw_dark", **v2)
+      ld.add_geom(name=f"fp_lidder_band{sx}", type=BOX, pos=[sx * 0.46, 0, 0.42], size=[0.043, 0.053, 0.03], material="fw_orange", **v2)
+      ld.add_geom(name=f"fp_lidder_curt{sx}", type=BOX, pos=[sx * 0.415, 0, 0.75], size=[0.004, 0.012, 0.30], material="fw_glow", **v2)
+    ld.add_geom(name="fp_lidder_beam", type=BOX, pos=[0, 0, 1.66], size=[0.52, 0.07, 0.06], material="fw_white", **v2)
+    ld.add_geom(name="fp_lidder_mag", type=BOX, pos=[0, 0, 1.36], size=[0.25, 0.20, 0.24], material="fw_orange", **v2)       # lid magazine
+    ld.add_geom(name="fp_lidder_mag_trim", type=BOX, pos=[0, 0, 1.115], size=[0.255, 0.205, 0.008], material="fw_dark", **v2)
+    ld.add_geom(name="fp_lidder_lamp", type=BOX, pos=[0, -0.074, 1.66], size=[0.30, 0.004, 0.012], material="fw_glow", **v2)
   ram = world.add_body(name="fp_lid_ram", pos=[lx, ly, 1.10], quat=_qz(pyaw).tolist(), mocap=True)
-  ram.add_geom(name="fp_lid_ram_rod", type=CYL, pos=[0, 0, 0.36], size=[0.022, 0.34], material="fw_steel", **v1)
-  ram.add_geom(name="fp_lid_ram_plate", type=BOX, pos=[0, 0, 0.012], size=[0.15, 0.11, 0.012], material="fw_dark", **v1)
-  for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-    ram.add_geom(name=f"fp_lid_ram_cup{i}", type=CYL, pos=[sx * 0.11, sy * 0.07, -0.006], size=[0.018, 0.008], material="fw_rubber", **v1)
+  if not attach(ram, groups, "lv_lid_ram", "fp_lid_ram"):
+    ram.add_geom(name="fp_lid_ram_rod", type=CYL, pos=[0, 0, 0.36], size=[0.022, 0.34], material="fw_steel", **v1)
+    ram.add_geom(name="fp_lid_ram_plate", type=BOX, pos=[0, 0, 0.012], size=[0.15, 0.11, 0.012], material="fw_dark", **v1)
+    for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+      ram.add_geom(name=f"fp_lid_ram_cup{i}", type=CYL, pos=[sx * 0.11, sy * 0.07, -0.006], size=[0.018, 0.008], material="fw_rubber", **v1)
 
   # ---- palletiser at Store + Ship: two posts, a rail along the forklift bay, cantilever carriage, hoist ----
   syaw = L.zone_yaw("store")
   ox, oy = L.zone_point("store", PZ_RAIL_U, 0.0)
   pz = world.add_body(name="fp_pz", pos=[ox, oy, 0.0], quat=_qz(syaw).tolist())
-  for i, pv in enumerate((PZ_V0 - 0.05, PZ_V1 + 0.05)):
-    pz.add_geom(name=f"fp_pz_post{i}", type=BOX, pos=[0.0, pv, PZ_RAIL_Z / 2], size=[0.06, 0.06, PZ_RAIL_Z / 2], material="fw_white", **v2)
-    pz.add_geom(name=f"fp_pz_foot{i}", type=BOX, pos=[0.0, pv, 0.015], size=[0.20, 0.20, 0.015], material="fw_dark", **v2)
-    pz.add_geom(name=f"fp_pz_band{i}", type=BOX, pos=[0.0, pv, 0.45], size=[0.064, 0.064, 0.05], material="fw_blue", **v2)
-  pz.add_geom(name="fp_pz_rail", type=BOX, pos=[0.0, (PZ_V0 + PZ_V1) / 2, PZ_RAIL_Z + 0.07], size=[0.07, (PZ_V1 - PZ_V0) / 2 + 0.16, 0.07], material="fw_steel", **v2)
-  pz.add_geom(name="fp_pz_rack", type=BOX, pos=[-0.074, (PZ_V0 + PZ_V1) / 2, PZ_RAIL_Z + 0.07], size=[0.004, (PZ_V1 - PZ_V0) / 2 + 0.10, 0.018], material="fw_glow_blue", **v2)
+  if not attach(pz, groups, "lv_pz_frame", "fp_pz", grp=2):
+    for i, pv in enumerate((PZ_V0 - 0.05, PZ_V1 + 0.05)):
+      pz.add_geom(name=f"fp_pz_post{i}", type=BOX, pos=[0.0, pv, PZ_RAIL_Z / 2], size=[0.06, 0.06, PZ_RAIL_Z / 2], material="fw_white", **v2)
+      pz.add_geom(name=f"fp_pz_foot{i}", type=BOX, pos=[0.0, pv, 0.015], size=[0.20, 0.20, 0.015], material="fw_dark", **v2)
+      pz.add_geom(name=f"fp_pz_band{i}", type=BOX, pos=[0.0, pv, 0.45], size=[0.064, 0.064, 0.05], material="fw_blue", **v2)
+    pz.add_geom(name="fp_pz_rail", type=BOX, pos=[0.0, (PZ_V0 + PZ_V1) / 2, PZ_RAIL_Z + 0.07], size=[0.07, (PZ_V1 - PZ_V0) / 2 + 0.16, 0.07], material="fw_steel", **v2)
+    pz.add_geom(name="fp_pz_rack", type=BOX, pos=[-0.074, (PZ_V0 + PZ_V1) / 2, PZ_RAIL_Z + 0.07], size=[0.004, (PZ_V1 - PZ_V0) / 2 + 0.10, 0.018], material="fw_glow_blue", **v2)
   car = world.add_body(name="fp_pz_car", pos=[ox, oy, PZ_RAIL_Z], quat=_qz(syaw).tolist(), mocap=True)
-  car.add_geom(name="fp_pz_car_g", type=BOX, pos=[0, 0, 0.07], size=[0.11, 0.16, 0.11], material="fw_blue", **v1)
-  car.add_geom(name="fp_pz_arm", type=BOX, pos=[-0.80, 0, -0.03], size=[0.80, 0.05, 0.045], material="fw_white", **v1)
-  car.add_geom(name="fp_pz_arm_tip", type=BOX, pos=[-1.61, 0, -0.03], size=[0.012, 0.055, 0.05], material="fw_blue", **v1)
-  car.add_geom(name="fp_pz_brace", type=BOX, pos=[-0.36, 0, 0.13], quat=[math.cos(0.19), 0, math.sin(0.19), 0], size=[0.40, 0.012, 0.012], material="fw_steel", **v1)
+  if not attach(car, groups, "lv_pz_car", "fp_pz_car"):
+    car.add_geom(name="fp_pz_car_g", type=BOX, pos=[0, 0, 0.07], size=[0.11, 0.16, 0.11], material="fw_blue", **v1)
+    car.add_geom(name="fp_pz_arm", type=BOX, pos=[-0.80, 0, -0.03], size=[0.80, 0.05, 0.045], material="fw_white", **v1)
+    car.add_geom(name="fp_pz_arm_tip", type=BOX, pos=[-1.61, 0, -0.03], size=[0.012, 0.055, 0.05], material="fw_blue", **v1)
+    car.add_geom(name="fp_pz_brace", type=BOX, pos=[-0.36, 0, 0.13], quat=[math.cos(0.19), 0, math.sin(0.19), 0], size=[0.40, 0.012, 0.012], material="fw_steel", **v1)
   hd = world.add_body(name="fp_pz_head", pos=[ox, oy, PZ_TOP], quat=_qz(syaw).tolist(), mocap=True)
-  hd.add_geom(name="fp_pz_mast", type=BOX, pos=[0, 0, 1.36], size=[0.028, 0.028, 1.30], material="fw_steel", **v1)
-  hd.add_geom(name="fp_pz_wrist", type=CYL, pos=[0, 0, 0.045], size=[0.045, 0.02], material="fw_dark", **v1)
-  hd.add_geom(name="fp_pz_frame", type=BOX, pos=[0, 0, 0.014], size=[CR_W / 2 + 0.03, CR_L / 2 + 0.03, 0.012], material="fw_blue", **v1)
-  for sy in (-1, 1):
-    hd.add_geom(name=f"fp_pz_jaw{sy}", type=BOX, pos=[0, sy * (CR_L / 2 + 0.018), -0.04], size=[CR_W / 2 - 0.02, 0.006, 0.055], material="fw_dark", **v1)
-  hd.add_geom(name="fp_pz_led", type=BOX, pos=[CR_W / 2 + 0.032, 0, 0.014], size=[0.002, 0.10, 0.006], material="fw_glow_blue", **v1)
+  if not attach(hd, groups, "lv_pz_head", "fp_pz_head"):
+    hd.add_geom(name="fp_pz_mast", type=BOX, pos=[0, 0, 1.36], size=[0.028, 0.028, 1.30], material="fw_steel", **v1)
+    hd.add_geom(name="fp_pz_wrist", type=CYL, pos=[0, 0, 0.045], size=[0.045, 0.02], material="fw_dark", **v1)
+    hd.add_geom(name="fp_pz_frame", type=BOX, pos=[0, 0, 0.014], size=[CR_W / 2 + 0.03, CR_L / 2 + 0.03, 0.012], material="fw_blue", **v1)
+    for sy in (-1, 1):
+      hd.add_geom(name=f"fp_pz_jaw{sy}", type=BOX, pos=[0, sy * (CR_L / 2 + 0.018), -0.04], size=[CR_W / 2 - 0.02, 0.006, 0.055], material="fw_dark", **v1)
+    hd.add_geom(name="fp_pz_led", type=BOX, pos=[CR_W / 2 + 0.032, 0, 0.014], size=[0.002, 0.10, 0.006], material="fw_glow_blue", **v1)
   trol = world.add_body(name="fp_pz_trolley", pos=[ox, oy, PZ_RAIL_Z], quat=_qz(syaw).tolist(), mocap=True)
-  trol.add_geom(name="fp_pz_trolley_g", type=BOX, pos=[0, 0, -0.03], size=[0.09, 0.075, 0.075], material="fw_dark", **v1)
+  if not attach(trol, groups, "lv_pz_trolley", "fp_pz_trolley"):
+    trol.add_geom(name="fp_pz_trolley_g", type=BOX, pos=[0, 0, -0.03], size=[0.09, 0.075, 0.075], material="fw_dark", **v1)
 
   # ---- empties dispenser: a cabinet the next clean crate rises out of ----
   dx, dy = L.zone_point("store", DISP_U, DISP_V)
   dp = world.add_body(name="fp_disp", pos=[dx, dy, 0.0], quat=_qz(syaw).tolist())
-  hw, hl = CR_W / 2 + 0.04, CR_L / 2 + 0.04
-  for i, (px, py, sx, sy) in enumerate(((hw, 0, 0.012, hl + 0.012), (-hw, 0, 0.012, hl + 0.012), (0, hl, hw, 0.012), (0, -hl, hw, 0.012))):
-    dp.add_geom(name=f"fp_disp_wall{i}", type=BOX, pos=[px, py, DISP_Z / 2 - 0.01], size=[sx, sy, DISP_Z / 2 - 0.01], material="fw_white", **v2)
-    dp.add_geom(name=f"fp_disp_rim{i}", type=BOX, pos=[px, py, DISP_Z - 0.012], size=[sx + 0.004, sy + 0.004, 0.008], material="fw_glow_blue", **v2)
-  dp.add_geom(name="fp_disp_plinth", type=BOX, pos=[0, 0, 0.02], size=[hw + 0.05, hl + 0.05, 0.02], material="fw_dark", **v2)
-  dp.add_geom(name="fp_disp_band", type=BOX, pos=[hw + 0.013, 0, 0.50], size=[0.002, hl - 0.03, 0.06], material="fw_blue", **v2)
+  if not attach(dp, groups, "lv_disp", "fp_disp", grp=2):
+    hw, hl = CR_W / 2 + 0.04, CR_L / 2 + 0.04
+    for i, (px, py, sx, sy) in enumerate(((hw, 0, 0.012, hl + 0.012), (-hw, 0, 0.012, hl + 0.012), (0, hl, hw, 0.012), (0, -hl, hw, 0.012))):
+      dp.add_geom(name=f"fp_disp_wall{i}", type=BOX, pos=[px, py, DISP_Z / 2 - 0.01], size=[sx, sy, DISP_Z / 2 - 0.01], material="fw_white", **v2)
+      dp.add_geom(name=f"fp_disp_rim{i}", type=BOX, pos=[px, py, DISP_Z - 0.012], size=[sx + 0.004, sy + 0.004, 0.008], material="fw_glow_blue", **v2)
+    dp.add_geom(name="fp_disp_plinth", type=BOX, pos=[0, 0, 0.02], size=[hw + 0.05, hl + 0.05, 0.02], material="fw_dark", **v2)
+    dp.add_geom(name="fp_disp_band", type=BOX, pos=[hw + 0.013, 0, 0.50], size=[0.002, hl - 0.03, 0.06], material="fw_blue", **v2)
   return {"lidder": (lx, ly), "palletiser": (ox, oy)}
 
 

@@ -1332,6 +1332,134 @@ def growline_meshes(K: Kit) -> None:
     K.rbox(DARK, (sx * 0.20, 0.0, -0.014), (0.02, 0.04, 0.016), r=0.003)                         # tray sensor
 
 
+def living_meshes(K: Kit) -> None:
+  """Machines of the living farm's crate flow (flow.py): the porter's conveyor deck, the Pack lid press, crate lids,
+  the Store palletiser and the empties dispenser. Frames match the bodies there."""
+  import flow as F
+  D, CL, CW, CH, LT = F.DECK, F.CR_L, F.CR_W, F.CR_H, F.LID_T
+  # ---- porter deck (on top of the AMR base; origin on the floor, x forward) ----
+  K.group = "lv_porter"
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      K.extr(ALU, (sx * 0.20, sy * 0.125, 0.232), (sx * 0.20, sy * 0.125, D - 0.05), 0.024, caps=None)
+  K.rbox(GRAPH, (0, 0, D - 0.043), (0.57, 0.39, 0.022), r=0.006)
+  for sy in (-1, 1):
+    K.rbox(WHITE, (0, sy * 0.186, D - 0.012), (0.58, 0.022, 0.056), r=0.007, seg=3)
+    K.led_bar((0, sy * 0.1978, D - 0.012), (0.42, 0.0016, 0.008), GLOW)
+    K.rbox(GREEN, (0.262, sy * 0.186, D + 0.022), (0.05, 0.024, 0.014), r=0.004)
+  for i in range(8):
+    K.can(ROLLER, (-0.238 + i * 0.068, -0.172, D - 0.014), "y", 0.014, 0.344, 12)
+  for sx in (-1, 1):
+    K.rbox(GRAPH, (sx * 0.283, 0, D - 0.022), (0.012, 0.35, 0.03), r=0.003)
+  K.motor((-0.20, 0.10, D - 0.075), "x", 0.022, 0.09)
+  K.plate_label(["RF1  PORTER"], (0.0, -0.1975, D - 0.036), "-y", 0.17, 0.022, bg=GRAPH, fg=INK_W)
+  K.can(ALU, (-0.262, 0.15, D + 0.01), "z", 0.008, 0.20, 8)
+  K.can(DARK, (-0.262, 0.15, D + 0.21), "z", 0.019, 0.008, 12)
+  K.can(GLOW, (-0.262, 0.15, D + 0.218), "z", 0.017, 0.026, 12)
+  K.can(DARK, (-0.262, 0.15, D + 0.244), "z", 0.019, 0.006, 12, bv=0.003)
+  # ---- crate lid (origin: underside centre) ----
+  K.group = "lv_lid"
+  K.rbox(WHITE, (0, 0, LT / 2), (CL + 0.014, CW + 0.014, LT), r=0.005, seg=3)
+  K.rbox(WHITE, (0, 0, LT + 0.002), (CL - 0.06, CW - 0.06, 0.006), r=0.003)
+  K.plate_label(["ROBOFARM ONE", "FRESH  GROWN ON MARS"], (0, 0, LT + 0.005), "+z", 0.22, 0.07, bg=GREEN, fg=INK_W, th=0.0015)
+  for sx in (-1, 1):
+    K.rbox(GREEN, (sx * (CL / 2 + 0.006), 0, LT / 2 - 0.008), (0.006, 0.10, 0.032), r=0.002)
+  # ---- lid press on the Pack apron (origin on the floor; x across the porter's spur, posts at +-0.46) ----
+  K.group = "lv_lidder"
+  for sx in (-1, 1):
+    K.rbox(GRAPH, (sx * 0.46, 0, 0.012), (0.20, 0.30, 0.024), r=0.008)
+    K.extr(ALU, (sx * 0.46, 0, 0.024), (sx * 0.46, 0, 1.62), 0.08)
+    for by in (-0.11, 0.11):
+      K.bolt((sx * 0.46 + 0.07, by, 0.024), "z", 0.008, 0.006)
+      K.bolt((sx * 0.46 - 0.07, by, 0.024), "z", 0.008, 0.006)
+    K.rbox(GREEN, (sx * 0.46, 0, 0.42), (0.086, 0.086, 0.06), r=0.004)
+    K.led_bar((sx * 0.416, 0, 0.78), (0.0016, 0.014, 0.62), LED_G)                     # light curtain
+    K.tri_plate(STEEL, (sx * 0.42, 0, 1.60), (sx * 0.26, 0, 1.60), (sx * 0.42, 0, 1.44), 0.008)
+  K.extr(ALU, (-0.52, 0, 1.66), (0.52, 0, 1.66), 0.10)
+  K.rbox(WHITE, (0, 0, 1.36), (0.54, 0.44, 0.50), r=0.025, seg=3)                      # lid magazine
+  K.rbox(GREEN, (0, 0, 1.165), (0.546, 0.446, 0.05), r=0.02)
+  K.rbox(GRAPH, (0, 0, 1.105), (0.50, 0.40, 0.012), r=0.006)
+  K.rbox(CLEAR, (0, -0.2215, 1.42), (0.34, 0.003, 0.24), r=0.001)
+  for k in range(7):                                                                     # lids stacked behind the window
+    K.rbox(WHITE, (0, -0.19, 1.315 + 0.03 * k), (0.32, 0.03, 0.012), r=0.002)
+  K.plate_label(["LID PRESS", "PACK 01"], (0, -0.2215, 1.225), "-y", 0.26, 0.07)
+  K.plate_label(["LID PRESS", "PACK 01"], (0, 0.2215, 1.36), "+y", 0.30, 0.09)
+  K.led_bar((0, -0.0515, 1.66), (0.60, 0.0016, 0.014), GLOW)
+  K.stack_light((0.36, 0.0, 1.71))
+  K.estop((-0.46, -0.041, 1.05), "-y")
+  K.warn((0.46, -0.041, 1.10), "-y", 0.06)
+  K.motor((0, 0.0, 1.71), "z", 0.035, 0.12)
+  # ---- press ram (origin: 8 mm above the lid it carries; the rod runs up into the magazine) ----
+  K.group = "lv_lid_ram"
+  K.can(STEEL, (0, 0, 0.024), "z", 0.022, 0.70, 14)
+  K.can(GRAPH, (0, 0, 0.024), "z", 0.04, 0.03, 14, bv=0.005)
+  K.rbox(GRAPH, (0, 0, 0.012), (0.30, 0.22, 0.024), r=0.008)
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      K.can(RUBBER, (sx * 0.11, sy * 0.07, -0.008), "z", 0.018, 0.010, 12)
+      K.can(BRASS, (sx * 0.11, sy * 0.07, 0.024), "z", 0.008, 0.012, 8)
+  # ---- palletiser frame at Store + Ship (origin on the floor at the rail line; y along the forklift bay) ----
+  K.group = "lv_pz_frame"
+  RZ_, V0, V1 = F.PZ_RAIL_Z, F.PZ_V0, F.PZ_V1
+  for i, pv in enumerate((V0 - 0.05, V1 + 0.05)):
+    K.rbox(GRAPH, (0, pv, 0.015), (0.40, 0.40, 0.03), r=0.01)
+    for bx in (-0.15, 0.15):
+      for by in (-0.15, 0.15):
+        K.bolt((bx, pv + by, 0.03), "z", 0.010, 0.008)
+    K.extr(ALU, (0, pv, 0.03), (0, pv, RZ_), 0.12)
+    K.rbox(PIPE, (0, pv, 0.45), (0.128, 0.128, 0.10), r=0.005)
+    sg = 1 if i == 0 else -1
+    K.tri_plate(STEEL, (0, pv + sg * 0.06, RZ_ - 0.02), (0, pv + sg * 0.42, RZ_ - 0.02), (0, pv + sg * 0.06, RZ_ - 0.40), 0.01)
+  K.extr(ALU, (0, V0 - 0.22, RZ_ + 0.07), (0, V1 + 0.22, RZ_ + 0.07), 0.14)
+  K.rbox(STEEL, (-0.074, (V0 + V1) / 2, RZ_ + 0.07), (0.008, V1 - V0 + 0.2, 0.03), r=0.002)       # linear guide
+  K.led_bar((-0.0715, (V0 + V1) / 2, RZ_ + 0.115), (0.0016, V1 - V0, 0.008), LED_UV)
+  K.chain((0.085, V0, RZ_ + 0.16), 1, V1 - V0, (0.05, 0.03))
+  K.stack_light((0.0, V0 - 0.05, RZ_ + 0.145))
+  K.plate_label(["PALLETISER", "STORE 01"], (-0.0605, V0 - 0.05, 1.45), "-x", 0.11, 0.07)
+  K.estop((-0.0605, V0 - 0.05, 1.15), "-x")
+  K.rbox(WHITE, (0.09, V0 - 0.05, 1.20), (0.07, 0.30, 0.44), r=0.012)                             # control cabinet
+  K.led_bar((0.126, V0 - 0.05, 1.33), (0.0016, 0.16, 0.05), LED_G)
+  # ---- carriage + cantilever arm (origin at rail height; the arm runs along -x) ----
+  K.group = "lv_pz_car"
+  K.rbox(PIPE, (0, 0, 0.07), (0.23, 0.33, 0.23), r=0.025, seg=3)
+  K.motor((0.0, 0.165, 0.09), "y", 0.04, 0.13)
+  K.extr(ALU, (-0.115, 0, -0.03), (-1.62, 0, -0.03), 0.10, 0.09)
+  K.rbox(PIPE, (-1.63, 0, -0.03), (0.02, 0.11, 0.105), r=0.006)
+  K.tri_plate(STEEL, (-0.115, 0, 0.02), (-0.70, 0, 0.02), (-0.115, 0, 0.19), 0.01)
+  K.rbox(STEEL, (-0.86, 0, 0.017), (1.44, 0.03, 0.006), r=0.001)
+  K.chain((-1.55, 0.062, 0.0), 0, 1.40, (0.035, 0.02))
+  K.plate_label(["RF1  PALLETISER"], (-0.80, -0.0455, -0.03), "-y", 0.36, 0.045, bg=WHITE)
+  # ---- trolley on the arm ----
+  K.group = "lv_pz_trolley"
+  K.rbox(GRAPH, (0, 0, -0.03), (0.19, 0.16, 0.16), r=0.012)
+  K.motor((0.0, -0.08, 0.0), "-y", 0.03, 0.09)
+  K.led_bar((0, 0.0808, -0.03), (0.10, 0.0016, 0.012), LED_UV)
+  # ---- hoist mast + crate gripper (origin: underside of the gripper frame = top of the crate it holds) ----
+  K.group = "lv_pz_head"
+  K.extr(ALU, (0, 0, 0.07), (0, 0, 2.66), 0.056)
+  K.can(GRAPH, (0, 0, 0.026), "z", 0.05, 0.05, 14, bv=0.006)
+  K.rbox(PIPE, (0, 0, 0.014), (CW + 0.07, CL + 0.07, 0.026), r=0.01, seg=3)
+  for sy in (-1, 1):
+    K.rbox(GRAPH, (0, sy * (CL / 2 + 0.020), -0.04), (CW - 0.04, 0.012, 0.11), r=0.004)
+    K.rbox(RUBBER, (0, sy * (CL / 2 + 0.013), -0.06), (CW - 0.08, 0.004, 0.05), r=0.001)
+    K.motor((0.06, sy * (CL / 2 - 0.02), 0.027), "z", 0.018, 0.05)
+  K.led_bar((CW / 2 + 0.0358, 0, 0.014), (0.0016, 0.20, 0.010), LED_UV)
+  K.led_bar((-CW / 2 - 0.0358, 0, 0.014), (0.0016, 0.20, 0.010), LED_UV)
+  # ---- empties dispenser (origin on the floor; crate long side along y; crates rise out of the top) ----
+  K.group = "lv_disp"
+  hw, hl, Z = CW / 2 + 0.04, CL / 2 + 0.04, F.DISP_Z
+  K.rbox(GRAPH, (0, 0, 0.02), (2 * hw + 0.10, 2 * hl + 0.10, 0.04), r=0.01)
+  for px, py, sx, sy in ((hw, 0, 0.024, 2 * hl + 0.024), (-hw, 0, 0.024, 2 * hl + 0.024), (0, hl, 2 * hw, 0.024), (0, -hl, 2 * hw, 0.024)):
+    K.rbox(WHITE, (px, py, Z / 2 + 0.01), (sx, sy, Z - 0.06), r=0.006)
+  for px, py, sx, sy in ((hw, 0, 0.030, 2 * hl + 0.03), (-hw, 0, 0.030, 2 * hl + 0.03), (0, hl, 2 * hw + 0.03, 0.030), (0, -hl, 2 * hw + 0.03, 0.030)):
+    K.rbox(GRAPH, (px, py, Z - 0.022), (sx, sy, 0.016), r=0.004)
+    K.box(LED_UV, (px, py, Z - 0.012), (max(sx - 0.02, 0.008), max(sy - 0.02, 0.008), 0.004))
+  K.rbox(PIPE, (hw + 0.0125, 0, 0.50), (0.004, 2 * hl - 0.06, 0.12), r=0.001)
+  K.plate_label(["CLEAN", "CRATES"], (hw + 0.0125, 0, 0.68), "+x", 0.24, 0.10)
+  K.plate_label(["CLEAN", "CRATES"], (-hw - 0.0125, 0, 0.60), "-x", 0.24, 0.10)
+  K.estop((0.0, -hl - 0.0125, 0.62), "-y")
+
+
 def boom(K: Kit) -> None:
   span = (L.NURSERY_BENCH_U[-1] - L.NURSERY_BENCH_U[0]) + L.NURSERY_BENCH_W + 0.5
   hs = span / 2
@@ -1634,6 +1762,7 @@ def build() -> dict:
   seeder(K)
   handoff_meshes(K)
   growline_meshes(K)
+  living_meshes(K)
   boom(K)
   turntable(K)
   express(K)

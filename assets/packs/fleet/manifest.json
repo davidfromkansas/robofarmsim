@@ -2246,6 +2246,558 @@
    "faces": 1080
   },
   {
+   "name": "lv_disp__cp_fleet_graphite",
+   "obj": "lv_disp__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "lv_disp",
+   "verts": 480,
+   "faces": 540
+  },
+  {
+   "name": "lv_disp__cp_fleet_ink_black",
+   "obj": "lv_disp__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "lv_disp",
+   "verts": 238,
+   "faces": 206
+  },
+  {
+   "name": "lv_disp__cp_fleet_led_uv",
+   "obj": "lv_disp__cp_fleet_led_uv.obj",
+   "material": "cp_fleet_led_uv",
+   "group": "lv_disp",
+   "verts": 96,
+   "faces": 48
+  },
+  {
+   "name": "lv_disp__cp_fleet_pipe_blue",
+   "obj": "lv_disp__cp_fleet_pipe_blue.obj",
+   "material": "cp_fleet_pipe_blue",
+   "group": "lv_disp",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "lv_disp__cp_fleet_red",
+   "obj": "lv_disp__cp_fleet_red.obj",
+   "material": "cp_fleet_red",
+   "group": "lv_disp",
+   "verts": 112,
+   "faces": 108
+  },
+  {
+   "name": "lv_disp__cp_fleet_steel",
+   "obj": "lv_disp__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "lv_disp",
+   "verts": 40,
+   "faces": 36
+  },
+  {
+   "name": "lv_disp__cp_fleet_white",
+   "obj": "lv_disp__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "lv_disp",
+   "verts": 496,
+   "faces": 520
+  },
+  {
+   "name": "lv_disp__cp_fleet_yellow",
+   "obj": "lv_disp__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "lv_disp",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "lv_lid__cp_fleet_green",
+   "obj": "lv_lid__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "lv_lid",
+   "verts": 248,
+   "faces": 260
+  },
+  {
+   "name": "lv_lid__cp_fleet_ink_white",
+   "obj": "lv_lid__cp_fleet_ink_white.obj",
+   "material": "cp_fleet_ink_white",
+   "group": "lv_lid",
+   "verts": 332,
+   "faces": 306
+  },
+  {
+   "name": "lv_lid__cp_fleet_white",
+   "obj": "lv_lid__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "lv_lid",
+   "verts": 192,
+   "faces": 296
+  },
+  {
+   "name": "lv_lid_ram__cp_fleet_brass",
+   "obj": "lv_lid_ram__cp_fleet_brass.obj",
+   "material": "cp_fleet_brass",
+   "group": "lv_lid_ram",
+   "verts": 192,
+   "faces": 112
+  },
+  {
+   "name": "lv_lid_ram__cp_fleet_graphite",
+   "obj": "lv_lid_ram__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "lv_lid_ram",
+   "verts": 208,
+   "faces": 216
+  },
+  {
+   "name": "lv_lid_ram__cp_fleet_rubber",
+   "obj": "lv_lid_ram__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "lv_lid_ram",
+   "verts": 192,
+   "faces": 176
+  },
+  {
+   "name": "lv_lid_ram__cp_fleet_steel",
+   "obj": "lv_lid_ram__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "lv_lid_ram",
+   "verts": 56,
+   "faces": 52
+  },
+  {
+   "name": "lv_lidder__cp_fleet_alu",
+   "obj": "lv_lidder__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "lv_lidder",
+   "verts": 288,
+   "faces": 144
+  },
+  {
+   "name": "lv_lidder__cp_fleet_clear",
+   "obj": "lv_lidder__cp_fleet_clear.obj",
+   "material": "cp_fleet_clear",
+   "group": "lv_lidder",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "lv_lidder__cp_fleet_dark",
+   "obj": "lv_lidder__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "lv_lidder",
+   "verts": 760,
+   "faces": 646
+  },
+  {
+   "name": "lv_lidder__cp_fleet_glow",
+   "obj": "lv_lidder__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "lv_lidder",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "lv_lidder__cp_fleet_graphite",
+   "obj": "lv_lidder__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "lv_lidder",
+   "verts": 1184,
+   "faces": 1248
+  },
+  {
+   "name": "lv_lidder__cp_fleet_green",
+   "obj": "lv_lidder__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "lv_lidder",
+   "verts": 288,
+   "faces": 324
+  },
+  {
+   "name": "lv_lidder__cp_fleet_ink_black",
+   "obj": "lv_lidder__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "lv_lidder",
+   "verts": 333,
+   "faces": 275
+  },
+  {
+   "name": "lv_lidder__cp_fleet_led_amber",
+   "obj": "lv_lidder__cp_fleet_led_amber.obj",
+   "material": "cp_fleet_led_amber",
+   "group": "lv_lidder",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "lv_lidder__cp_fleet_led_green",
+   "obj": "lv_lidder__cp_fleet_led_green.obj",
+   "material": "cp_fleet_led_green",
+   "group": "lv_lidder",
+   "verts": 96,
+   "faces": 68
+  },
+  {
+   "name": "lv_lidder__cp_fleet_led_red",
+   "obj": "lv_lidder__cp_fleet_led_red.obj",
+   "material": "cp_fleet_led_red",
+   "group": "lv_lidder",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "lv_lidder__cp_fleet_red",
+   "obj": "lv_lidder__cp_fleet_red.obj",
+   "material": "cp_fleet_red",
+   "group": "lv_lidder",
+   "verts": 112,
+   "faces": 108
+  },
+  {
+   "name": "lv_lidder__cp_fleet_steel",
+   "obj": "lv_lidder__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "lv_lidder",
+   "verts": 404,
+   "faces": 230
+  },
+  {
+   "name": "lv_lidder__cp_fleet_white",
+   "obj": "lv_lidder__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "lv_lidder",
+   "verts": 880,
+   "faces": 1032
+  },
+  {
+   "name": "lv_lidder__cp_fleet_yellow",
+   "obj": "lv_lidder__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "lv_lidder",
+   "verts": 99,
+   "faces": 109
+  },
+  {
+   "name": "lv_porter__cp_fleet_alu",
+   "obj": "lv_porter__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "lv_porter",
+   "verts": 432,
+   "faces": 220
+  },
+  {
+   "name": "lv_porter__cp_fleet_dark",
+   "obj": "lv_porter__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "lv_porter",
+   "verts": 304,
+   "faces": 238
+  },
+  {
+   "name": "lv_porter__cp_fleet_glow",
+   "obj": "lv_porter__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "lv_porter",
+   "verts": 96,
+   "faces": 68
+  },
+  {
+   "name": "lv_porter__cp_fleet_graphite",
+   "obj": "lv_porter__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "lv_porter",
+   "verts": 1224,
+   "faces": 1292
+  },
+  {
+   "name": "lv_porter__cp_fleet_green",
+   "obj": "lv_porter__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "lv_porter",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "lv_porter__cp_fleet_ink_white",
+   "obj": "lv_porter__cp_fleet_ink_white.obj",
+   "material": "cp_fleet_ink_white",
+   "group": "lv_porter",
+   "verts": 105,
+   "faces": 97
+  },
+  {
+   "name": "lv_porter__cp_fleet_roller",
+   "obj": "lv_porter__cp_fleet_roller.obj",
+   "material": "cp_fleet_roller",
+   "group": "lv_porter",
+   "verts": 384,
+   "faces": 352
+  },
+  {
+   "name": "lv_porter__cp_fleet_steel",
+   "obj": "lv_porter__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "lv_porter",
+   "verts": 40,
+   "faces": 22
+  },
+  {
+   "name": "lv_porter__cp_fleet_white",
+   "obj": "lv_porter__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "lv_porter",
+   "verts": 192,
+   "faces": 376
+  },
+  {
+   "name": "lv_pz_car__cp_fleet_alu",
+   "obj": "lv_pz_car__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "lv_pz_car",
+   "verts": 96,
+   "faces": 48
+  },
+  {
+   "name": "lv_pz_car__cp_fleet_dark",
+   "obj": "lv_pz_car__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "lv_pz_car",
+   "verts": 848,
+   "faces": 502
+  },
+  {
+   "name": "lv_pz_car__cp_fleet_graphite",
+   "obj": "lv_pz_car__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "lv_pz_car",
+   "verts": 896,
+   "faces": 924
+  },
+  {
+   "name": "lv_pz_car__cp_fleet_ink_black",
+   "obj": "lv_pz_car__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "lv_pz_car",
+   "verts": 131,
+   "faces": 113
+  },
+  {
+   "name": "lv_pz_car__cp_fleet_pipe_blue",
+   "obj": "lv_pz_car__cp_fleet_pipe_blue.obj",
+   "material": "cp_fleet_pipe_blue",
+   "group": "lv_pz_car",
+   "verts": 192,
+   "faces": 296
+  },
+  {
+   "name": "lv_pz_car__cp_fleet_steel",
+   "obj": "lv_pz_car__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "lv_pz_car",
+   "verts": 154,
+   "faces": 138
+  },
+  {
+   "name": "lv_pz_car__cp_fleet_white",
+   "obj": "lv_pz_car__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "lv_pz_car",
+   "verts": 56,
+   "faces": 44
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_alu",
+   "obj": "lv_pz_frame__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "lv_pz_frame",
+   "verts": 288,
+   "faces": 144
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_dark",
+   "obj": "lv_pz_frame__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "lv_pz_frame",
+   "verts": 2856,
+   "faces": 1648
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_graphite",
+   "obj": "lv_pz_frame__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "lv_pz_frame",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_ink_black",
+   "obj": "lv_pz_frame__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "lv_pz_frame",
+   "verts": 169,
+   "faces": 147
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_led_amber",
+   "obj": "lv_pz_frame__cp_fleet_led_amber.obj",
+   "material": "cp_fleet_led_amber",
+   "group": "lv_pz_frame",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_led_green",
+   "obj": "lv_pz_frame__cp_fleet_led_green.obj",
+   "material": "cp_fleet_led_green",
+   "group": "lv_pz_frame",
+   "verts": 72,
+   "faces": 56
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_led_red",
+   "obj": "lv_pz_frame__cp_fleet_led_red.obj",
+   "material": "cp_fleet_led_red",
+   "group": "lv_pz_frame",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_led_uv",
+   "obj": "lv_pz_frame__cp_fleet_led_uv.obj",
+   "material": "cp_fleet_led_uv",
+   "group": "lv_pz_frame",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_pipe_blue",
+   "obj": "lv_pz_frame__cp_fleet_pipe_blue.obj",
+   "material": "cp_fleet_pipe_blue",
+   "group": "lv_pz_frame",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_red",
+   "obj": "lv_pz_frame__cp_fleet_red.obj",
+   "material": "cp_fleet_red",
+   "group": "lv_pz_frame",
+   "verts": 112,
+   "faces": 108
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_steel",
+   "obj": "lv_pz_frame__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "lv_pz_frame",
+   "verts": 460,
+   "faces": 316
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_white",
+   "obj": "lv_pz_frame__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "lv_pz_frame",
+   "verts": 152,
+   "faces": 152
+  },
+  {
+   "name": "lv_pz_frame__cp_fleet_yellow",
+   "obj": "lv_pz_frame__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "lv_pz_frame",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "lv_pz_head__cp_fleet_alu",
+   "obj": "lv_pz_head__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "lv_pz_head",
+   "verts": 96,
+   "faces": 48
+  },
+  {
+   "name": "lv_pz_head__cp_fleet_dark",
+   "obj": "lv_pz_head__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "lv_pz_head",
+   "verts": 288,
+   "faces": 268
+  },
+  {
+   "name": "lv_pz_head__cp_fleet_graphite",
+   "obj": "lv_pz_head__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "lv_pz_head",
+   "verts": 2832,
+   "faces": 2172
+  },
+  {
+   "name": "lv_pz_head__cp_fleet_led_uv",
+   "obj": "lv_pz_head__cp_fleet_led_uv.obj",
+   "material": "cp_fleet_led_uv",
+   "group": "lv_pz_head",
+   "verts": 48,
+   "faces": 24
+  },
+  {
+   "name": "lv_pz_head__cp_fleet_pipe_blue",
+   "obj": "lv_pz_head__cp_fleet_pipe_blue.obj",
+   "material": "cp_fleet_pipe_blue",
+   "group": "lv_pz_head",
+   "verts": 96,
+   "faces": 188
+  },
+  {
+   "name": "lv_pz_head__cp_fleet_rubber",
+   "obj": "lv_pz_head__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "lv_pz_head",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "lv_pz_head__cp_fleet_steel",
+   "obj": "lv_pz_head__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "lv_pz_head",
+   "verts": 80,
+   "faces": 44
+  },
+  {
+   "name": "lv_pz_trolley__cp_fleet_dark",
+   "obj": "lv_pz_trolley__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "lv_pz_trolley",
+   "verts": 88,
+   "faces": 90
+  },
+  {
+   "name": "lv_pz_trolley__cp_fleet_graphite",
+   "obj": "lv_pz_trolley__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "lv_pz_trolley",
+   "verts": 976,
+   "faces": 1032
+  },
+  {
+   "name": "lv_pz_trolley__cp_fleet_led_uv",
+   "obj": "lv_pz_trolley__cp_fleet_led_uv.obj",
+   "material": "cp_fleet_led_uv",
+   "group": "lv_pz_trolley",
+   "verts": 24,
+   "faces": 12
+  },
+  {
+   "name": "lv_pz_trolley__cp_fleet_steel",
+   "obj": "lv_pz_trolley__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "lv_pz_trolley",
+   "verts": 40,
+   "faces": 22
+  },
+  {
    "name": "m20_mast__cp_fleet_alu",
    "obj": "m20_mast__cp_fleet_alu.obj",
    "material": "cp_fleet_alu",
