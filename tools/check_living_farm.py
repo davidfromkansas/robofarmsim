@@ -143,7 +143,7 @@ def main() -> int:
         problems.append("NaN in qpos")
         break
       live.snapshot(c, d)
-    if t_hauled is not None and d.time - t_hauled > 45.0:
+    if t_hauled is not None and d.time - t_hauled > 60.0:
       break
   snap = live.snapshot(c, d)
   tr = led.trace.get(a.batch, {})
