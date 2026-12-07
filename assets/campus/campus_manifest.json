@@ -4444,15 +4444,15 @@
    "obj": "zone_care__cp_pl_calyx.obj",
    "material": "cp_pl_calyx",
    "group": "zone_care",
-   "verts": 9225,
-   "faces": 3580
+   "verts": 8057,
+   "faces": 3060
   },
   {
    "name": "zone_care__cp_pl_flower_white",
    "obj": "zone_care__cp_pl_flower_white.obj",
    "material": "cp_pl_flower_white",
    "group": "zone_care",
-   "verts": 360,
+   "verts": 530,
    "faces": 260
   },
   {
@@ -4460,56 +4460,56 @@
    "obj": "zone_care__cp_pl_flower_yellow.obj",
    "material": "cp_pl_flower_yellow",
    "group": "zone_care",
-   "verts": 3790,
-   "faces": 2140
+   "verts": 3340,
+   "faces": 1960
   },
   {
    "name": "zone_care__cp_pl_fruit",
    "obj": "zone_care__cp_pl_fruit.obj",
    "material": "cp_pl_fruit",
    "group": "zone_care",
-   "verts": 29157,
-   "faces": 44904
+   "verts": 26517,
+   "faces": 40704
   },
   {
    "name": "zone_care__cp_pl_pepper_green",
    "obj": "zone_care__cp_pl_pepper_green.obj",
    "material": "cp_pl_pepper_green",
    "group": "zone_care",
-   "verts": 1014,
-   "faces": 1560
+   "verts": 1210,
+   "faces": 1860
   },
   {
    "name": "zone_care__cp_pl_pepper_red",
    "obj": "zone_care__cp_pl_pepper_red.obj",
    "material": "cp_pl_pepper_red",
    "group": "zone_care",
-   "verts": 534,
-   "faces": 820
+   "verts": 250,
+   "faces": 380
   },
   {
    "name": "zone_care__cp_pl_pepper_yellow",
    "obj": "zone_care__cp_pl_pepper_yellow.obj",
    "material": "cp_pl_pepper_yellow",
    "group": "zone_care",
-   "verts": 1670,
-   "faces": 2580
+   "verts": 1622,
+   "faces": 2480
   },
   {
    "name": "zone_care__cp_pl_stem",
    "obj": "zone_care__cp_pl_stem.obj",
    "material": "cp_pl_stem",
    "group": "zone_care",
-   "verts": 6688,
-   "faces": 8898
+   "verts": 6394,
+   "faces": 8442
   },
   {
    "name": "zone_care__cp_pl_vine_leaf",
    "obj": "zone_care__cp_pl_vine_leaf.obj",
    "material": "cp_pl_vine_leaf",
    "group": "zone_care",
-   "verts": 28712,
-   "faces": 35088
+   "verts": 26024,
+   "faces": 31560
   },
   {
    "name": "zone_care__cp_sign_panel",
@@ -4540,8 +4540,8 @@
    "obj": "zone_care__cp_z_black.obj",
    "material": "cp_z_black",
    "group": "zone_care",
-   "verts": 822,
-   "faces": 416
+   "verts": 798,
+   "faces": 404
   },
   {
    "name": "zone_care__cp_z_cardboard",
@@ -4588,8 +4588,8 @@
    "obj": "zone_care__cp_z_rockwool.obj",
    "material": "cp_z_rockwool",
    "group": "zone_care",
-   "verts": 2496,
-   "faces": 2288
+   "verts": 2400,
+   "faces": 2200
   },
   {
    "name": "zone_care__cp_z_safety_yellow",
@@ -4620,16 +4620,16 @@
    "obj": "zone_care__cp_z_stem.obj",
    "material": "cp_z_stem",
    "group": "zone_care",
-   "verts": 6002,
-   "faces": 5086
+   "verts": 5782,
+   "faces": 4894
   },
   {
    "name": "zone_care__cp_z_tape",
    "obj": "zone_care__cp_z_tape.obj",
    "material": "cp_z_tape",
    "group": "zone_care",
-   "verts": 624,
-   "faces": 312
+   "verts": 600,
+   "faces": 300
   },
   {
    "name": "zone_care__cp_zone_care",

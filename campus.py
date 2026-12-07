@@ -204,12 +204,12 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
     P("grow", "crate_green_a20", -1.25, -4.9, 0.02 + 0.095 * k, H)
 
   # ---- 4 CARE ---------------------------------------------------------------
-  for u in L.VINE_ROWS_U:
+  for u in L.VINE_ROWS_U[1:]:      # Row 1's spot is where cart 4 parks with the vine starts (carehandoff.py)
     P("care", "crate_red_a19" if abs(u) > 2 else "crate_green_a20", u, L.VINE_V0 - 0.75, 0.02, H)
     P("care", "palatial_tomato_vine", u + 0.05, L.VINE_V0 - 0.75, 0.10, 0.4)
   P("care", "construction_wheelbarrow_metal_a01", 4.7, -3.0, 0, 0.5)
-  P("care", "pail_plastic_green_a02", -4.5, -3.2)
-  P("care", "pail_plastic_green_a02", -4.25, -3.05)
+  P("care", "pail_plastic_green_a02", -4.6, -4.6)
+  P("care", "pail_plastic_green_a02", -4.35, -4.75)
   P("care", "climate_shopFan_pedestal_a01", 4.9, 3.9, 0, 2.6)
   P("care", "climate_shopFan_pedestal_a01", -4.9, 3.9, 0, 0.5)
   P("care", "sign_floor_movable_a01", -1.0, -4.3)

@@ -719,6 +719,8 @@ def vine_row(B: Builder, f: Frame, rng, crop: str, row_no: int) -> None:
   # plants
   acc = Acc()
   for v in np.arange(v0 + 0.25, v1 - 0.1, 0.46):
+    if row_no == 1 and v < v0 + 0.8:
+      continue      # two spots left free at the head of Row 1: the transplanter plants vine starts there (carehandoff.py)
     cbox(B, ROCKWOOL, (0, v, zg + 0.125), (0.10, 0.10, 0.095), frame=f, bev=0.008)
     B.tube(BLACK, f.pt(0.105, v + 0.05, zg + 0.04), f.pt(0.03, v + 0.02, zg + 0.175), 0.003, n=3, caps=False)
     PL.LOD = 1 if v < v0 + 0.36 * (v1 - v0) else 0     # detailed vines at the Loop end, lighter ones deep in the row

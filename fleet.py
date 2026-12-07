@@ -444,6 +444,9 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   import growline
   _gm = lambda g: (f"{groups[g][0]['name']}_mesh", groups[g][0]["material"]) if groups.get(g) else (None, None)
   growline.add_growline(spec, world, shuttle_cars[0], pack=P, leaf_meshes=(_gm("gh_leaf0"), _gm("gh_leaf1")), car1=shuttle_cars[1], hub=carousel_hubs[0])
+  # ---- Propagate -> Care: cart 4 brings vine starts, the transplanter plants them in Row 1 (carehandoff.py) ----
+  import carehandoff
+  info["carehandoff"] = carehandoff.add_care_handoff(spec, world, pack=P)
   # ---- the batch loop: bench twins, harvest cell at the rack A station (lifecycle.py) ----
   import lifecycle
   info["lifecycle"] = lifecycle.add_lifecycle(spec, world, groups)
@@ -726,6 +729,12 @@ class FleetController:
     self.grow.light_rate = lambda: self.lights.rate(0)
     from growline import ShuttleLoop
     self.shuttle1 = ShuttleLoop(model)
+    from carehandoff import CareHandoffController
+    self._convoy_seen = False
+    def _care_go() -> bool:          # first round: once the grow convoy has left (cart 3 rolls 9 s after cart 1)
+      self._convoy_seen = self._convoy_seen or self.grow.stage == "drive"
+      return self._convoy_seen
+    self.care_h = CareHandoffController(model, go=_care_go)
     from flow import FlowController, Ledger
     self.ledger = Ledger()                  # totals, event feed, batch traces (stats panel, end-to-end check)
     self.flow = FlowController(model, self, self.ledger)   # crates: harvest -> pack -> pallet -> dock -> rover
@@ -788,6 +797,7 @@ class FleetController:
     self.flow.pre_step(data)
     self.crops.pre_step(data)
     self.shuttle1.pre_step(data)
+    self.care_h.pre_step(data)
     self.mist.pre_step(data, self.handoff.wants_spray())
     if self.enable_vision:
       if self.vision is None:
@@ -822,6 +832,7 @@ class FleetController:
       data.qpos[m.jnt_qposadr[j]] = tmp[i]
       data.ctrl[i] = tmp[i]
     self.shuttle1.initialize_pose(data)
+    self.care_h.initialize_pose(data)
     self.grow.initialize_pose(data)
     self.life.initialize_pose(data)
     self.flow.initialize_pose(data)
