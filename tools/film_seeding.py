@@ -150,38 +150,126 @@ def speed_tag(im: np.ndarray, speed: float) -> np.ndarray:
   return np.asarray(pic)
 
 
+STAGE_SHOTS = {}     # name -> function returning that clip's segments (filled in below the main clips)
+
+
+def _fit(segs, total: float, extra: float = 0.0):
+  """Squeeze a clip into `total` seconds (titles only, no subtitles); `extra` seconds more for its last step."""
+  if total <= 0:
+    return segs
+  k = sum((g[1] - g[0]) / g[2] for g in segs) / total
+  segs = [(g[0], g[1], g[2] * k, g[3], "", *g[5:]) for g in segs]
+  if extra > 0:
+    g = segs[-1]
+    segs[-1] = (g[0], g[1], (g[1] - g[0]) / ((g[1] - g[0]) / g[2] + extra), *g[3:])
+  return segs
+
+
+STAGE_NSTEPS = 25    # steps across all seven clips (progress bar of clips 4-7)
+
+
+def _zp(zone, u, v, z):
+  x, y = L.zone_point(zone, u, v)
+  return (x, y, z)
+
+
+def care_segments():
+  """Clip 4: cart 4 brings two young tomato plants from the nursery into Care, the transplanter sets them on Row 1,
+  then the Care robots at work (drones picking ripe trusses, the vine-care arm pruning)."""
+  c = lambda u, v, z: _zp("care", u, v, z)
+  return [
+      (362.0, 374.5, 1.0, "TO CARE", "A cart robot brings young tomato plants from the nursery",
+       (c(-1.6, -2.0, 2.0), c(-5.2, -3.9, 0.8)), (c(-1.9, -2.4, 1.8), c(-4.3, -3.3, 0.9)), 50, 16),
+      (377.0, 400.5, 1.0, "TRANSPLANT", "An arm sets each young plant on the growing slab",
+       (c(-2.2, -3.9, 1.5), c(-3.4, -2.6, 0.95)), (c(-2.4, -3.6, 1.45), c(-3.4, -2.5, 0.9)), 45, 17),
+      (401.0, 411.0, 1.0, "PRUNE + PICK", "Drones pick ripe tomatoes while the arm prunes",
+       (c(0.0, -4.9, 2.4), c(0.0, -1.5, 1.3)), (c(0.0, -4.3, 2.1), c(0.0, -1.0, 1.3)), 55, 18),
+  ]
+
+
+def harvest_segments():
+  """Clip 5: the crate robot drives up behind the grown tray at rack A and the harvest cell cuts the heads into it."""
+  g = lambda u, v, z: _zp("grow", u, v, z)
+  return [
+      (418.0, 431.6, 1.0, "TO HARVEST", "A crate robot drives up behind the tray of grown heads",
+       (g(-4.0, -4.3, 2.4), g(-4.0, -2.0, 0.8)), (g(-4.0, -4.0, 2.2), g(-4.0, -2.1, 0.8)), 48, 19),
+      (431.6, 440.4, 1.0, "HARVEST", "The cutter cuts 15 heads straight into the crate",
+       (g(-5.9, -3.3, 2.2), g(-4.0, -2.2, 0.9)), (g(-5.6, -3.0, 2.0), g(-4.0, -2.3, 0.85)), 45, 20),
+  ]
+
+
+def pack_segments():
+  """Clip 6: the crate rides the Loop to the Pack house and the press puts a lid on it."""
+  p = lambda u, v, z: _zp("pack", u, v, z)
+  return [
+      (466.0, 477.4, 1.0, "TO PACK", "The crate robot rides the Loop to the Pack house",
+       (p(-1.2, -6.9, 1.6), p(1.0, -4.6, 0.6)), (p(-0.9, -6.6, 1.55), p(1.0, -4.5, 0.65)), 55, 21),
+      (477.4, 483.5, 1.0, "LID", "A press snaps a lid on the crate",
+       (p(0.0, -6.2, 1.5), p(1.0, -4.4, 0.7)), (p(0.3, -5.8, 1.35), p(1.0, -4.4, 0.65)), 45, 22),
+  ]
+
+
+def ship_segments():
+  """Clip 7: the palletiser stacks the crate on the forklift's pallet, the forklift takes it to the dock airlock,
+  and the cargo rover hauls the stock away across Mars."""
+  s = lambda u, v, z: _zp("store", u, v, z)
+  return [
+      (502.0, 516.6, 1.0, "PALLETISE", "A gantry stacks the crate on the forklift's pallet",
+       (s(1.3, -6.6, 2.4), s(1.6, -2.6, 1.2)), (s(1.4, -6.0, 2.2), s(1.6, -2.4, 1.1)), 55, 23),
+      (666.6, 687.2, 1.0, "TO THE DOCK", "The forklift drives the pallet to the dock airlock",
+       (s(3.8, -4.5, 2.6), s(1.5, 0.5, 1.0)), (s(3.6, 0.5, 2.6), s(1.5, 5.5, 0.9)), 55, 24),
+      ROVER_SEG,
+  ]
+
+
+ROVER_SEG = (1104.0, 1126.0, 1.0, "SHIP", "The cargo rover hauls the crates away across Mars",       # world coordinates (outside the dome)
+             ((-18.0, -38.0, 4.0), (-25.0, -29.0, 1.5)), ((-20.0, -36.0, 4.5), (-48.0, -21.0, 1.5)), 55, 25)
+
+
+STAGE_SHOTS.update(care=care_segments, harvest=harvest_segments, pack=pack_segments, ship=ship_segments)
+
+
 def main() -> None:
   ap = argparse.ArgumentParser()
   ap.add_argument("mode", choices=("stills", "render"))
   ap.add_argument("--out", default="/tmp/seedvideo")
-  ap.add_argument("--name", default="robofarm_seeding")
+  ap.add_argument("--name", default="robofarm_seeding", help="output name; with several --shots, a comma list (one per clip)")
   ap.add_argument("--size", default="1920x1080")
   ap.add_argument("--at", default="0.5", help="stills: fractions of each step, comma separated")
-  ap.add_argument("--total", type=float, default=0.0, help="render: squeeze the whole video into this many seconds (titles only)")
+  ap.add_argument("--total", type=float, default=0.0, help="render: squeeze each clip into this many seconds (titles only)")
   ap.add_argument("--stack-extra", type=float, default=0.0, help="with --total: extra seconds given to the last (stack) step, on top of --total")
-  ap.add_argument("--shots", choices=("seeding", "handoff", "grow"), default="seeding", help="seeding: clip 1 (the line); handoff: clip 2 (cart run to the nursery); grow: clip 3 (nursery to the grow racks)")
+  ap.add_argument("--shots", default="seeding",
+                  help="seeding: clip 1 (the line); handoff: clip 2 (cart run to the nursery); grow: clip 3 (nursery to the grow racks); "
+                       "care, harvest, pack, ship: clips 4-7. A comma list films several clips in one sim pass.")
+  ap.add_argument("--mjb", default="", help="use this compiled model instead of building the farm (must match the code)")
   a = ap.parse_args()
   global WORLD, STEP0, T_END, NSTEPS
-  if a.shots == "grow":
-    SEGMENTS[:] = grow_segments()
-    WORLD, STEP0, T_END, NSTEPS = True, 9, SEGMENTS[-1][1], 15
-  if a.shots == "handoff":
-    SEGMENTS[:] = handoff_segments()
-    WORLD, STEP0, T_END = True, 6, SEGMENTS[-1][1]
-  if a.total > 0:
-    k = sum((g[1] - g[0]) / g[2] for g in SEGMENTS) / a.total
-    SEGMENTS[:] = [(g[0], g[1], g[2] * k, g[3], "", *g[5:]) for g in SEGMENTS]
-    if a.stack_extra > 0:
-      g = SEGMENTS[-1]
-      SEGMENTS[-1] = (g[0], g[1], (g[1] - g[0]) / ((g[1] - g[0]) / g[2] + a.stack_extra), *g[3:])
+  names = a.shots.split(",")
+  outs = a.name.split(",") if "," in a.name else ([a.name] if len(names) == 1 else [f"{a.name}_{n}" for n in names])
+  assert len(outs) == len(names), "--name needs one name per clip"
+  clips = []
+  for n in names:
+    if n == "seeding":
+      segs = list(SEGMENTS)
+    elif n == "grow":
+      segs = grow_segments(); WORLD, STEP0, NSTEPS = True, 9, 15
+    elif n == "handoff":
+      segs = handoff_segments(); WORLD, STEP0 = True, 6
+    else:
+      segs = STAGE_SHOTS[n](); WORLD, NSTEPS = True, STAGE_NSTEPS
+    clips.append(_fit(segs, a.total, a.stack_extra))
   W, H = (int(v) for v in a.size.split("x"))
   os.makedirs(a.out, exist_ok=True)
 
   import fleet
-  from facility_spec import build_farm_spec
-  spec, _meta = build_farm_spec()
-  spec.visual.global_.offwidth = max(W, 1920); spec.visual.global_.offheight = max(H, 1080)
-  model = spec.compile()
+  if a.mjb:
+    model = mujoco.MjModel.from_binary_path(a.mjb)
+    model.vis.global_.offwidth = max(W, model.vis.global_.offwidth); model.vis.global_.offheight = max(H, model.vis.global_.offheight)
+  else:
+    from facility_spec import build_farm_spec
+    spec, _meta = build_farm_spec()
+    spec.visual.global_.offwidth = max(W, 1920); spec.visual.global_.offheight = max(H, 1080)
+    model = spec.compile()
   data = mujoco.MjData(model)
   ctl = fleet.FleetController(model)
   ctl.initialize_pose(data)
@@ -191,54 +279,58 @@ def main() -> None:
   post = Post(W, H)
   print("built", flush=True)
 
-  # frame list: (sim time, segment index, u within the segment)
+  # frame list: (sim time, clip index, segment index, u within the segment)
   frames = []
-  if a.mode == "stills":
-    for si, seg in enumerate(SEGMENTS):
-      for u in (float(x) for x in a.at.split(",")):
-        frames.append((seg[0] + u * (seg[1] - seg[0]), si, u))
-  else:
-    for si, seg in enumerate(SEGMENTS):
-      n = int(round((seg[1] - seg[0]) / seg[2] * FPS))
-      for k in range(n):
-        frames.append((seg[0] + (k / n) * (seg[1] - seg[0]), si, k / n))
-    frames += [(T_END, len(SEGMENTS) - 1, 1.0)] * (0 if a.total > 0 else int(1.2 * FPS))      # short hold on the last frame
-  frames.sort(key=lambda f: f[0])
+  for ci, segs in enumerate(clips):
+    if a.mode == "stills":
+      for si, seg in enumerate(segs):
+        for u in (float(x) for x in a.at.split(",")):
+          frames.append((seg[0] + u * (seg[1] - seg[0]), ci, si, u))
+    else:
+      for si, seg in enumerate(segs):
+        n = int(round((seg[1] - seg[0]) / seg[2] * FPS))
+        for k in range(n):
+          frames.append((seg[0] + (k / n) * (seg[1] - seg[0]), ci, si, k / n))
+      frames += [(segs[-1][1], ci, len(segs) - 1, 1.0)] * (0 if a.total > 0 else int(1.2 * FPS))      # short hold on the last frame
+  frames.sort(key=lambda f: (f[0], f[1]))
+  last_frame = {ci: max(i for i, f in enumerate(frames) if f[1] == ci) for ci in range(len(clips))}
 
-  enc = _encoder(os.path.join(a.out, a.name + ".mp4"), (W, H)) if a.mode == "render" else None
-  shots = []
-  for fi, (t, si, u) in enumerate(frames):
+  encs = {ci: _encoder(os.path.join(a.out, outs[ci] + ".mp4"), (W, H)) for ci in range(len(clips))} if a.mode == "render" else {}
+  shots = {ci: [] for ci in range(len(clips))}
+  for fi, (t, ci, si, u) in enumerate(frames):
     while data.time < t:
       ctl.pre_step(data)
       mujoco.mj_step(model, data)
-    seg = SEGMENTS[si]
+    segs = clips[ci]
+    seg = segs[si]
     set_cam(cam, model, seg, u)
     ren.update_scene(data, camera=cam)
     im = post.grade(ren.render())
     dur = (seg[1] - seg[0]) / seg[2]
-    fade = (1.0 if a.total > 0 else min(1.0, u * dur / 0.35, (1 - u) * dur / 0.25)) if a.mode == "render" and si < len(SEGMENTS) - 1 else min(1.0, u * dur / 0.35 + (a.mode != "render"))
+    fade = (1.0 if a.total > 0 else min(1.0, u * dur / 0.35, (1 - u) * dur / 0.25)) if a.mode == "render" and si < len(segs) - 1 else min(1.0, u * dur / 0.35 + (a.mode != "render"))
     num = seg[8] if len(seg) > 8 else STEP0 + si + 1
     im = post.caption(im, str(num), seg[3], seg[4], max(0.0, fade), step=num, nsteps=NSTEPS)
     if seg[2] != 1.0:
       im = speed_tag(im, round(seg[2], 1))
-    if enc:
-      enc.stdin.write(np.ascontiguousarray(im).tobytes())
+    if encs:
+      encs[ci].stdin.write(np.ascontiguousarray(im).tobytes())
       if fi % 60 == 0:
-        print(f"frame {fi}/{len(frames)} sim {t:.1f}s stage {ctl.seedline.stage}", flush=True)
+        print(f"frame {fi}/{len(frames)} sim {t:.1f}s clip {names[ci]}", flush=True)
+      if fi == last_frame[ci]:
+        encs[ci].stdin.close(); encs[ci].wait()
+        print("wrote", os.path.join(a.out, outs[ci] + ".mp4"), flush=True)
     else:
-      shots.append(Image.fromarray(im).resize((640, 360), Image.LANCZOS))
-  if enc:
-    enc.stdin.close(); enc.wait()
-    print("wrote", os.path.join(a.out, a.name + ".mp4"), flush=True)
-  else:
-    cols = 4
-    rows = (len(shots) + cols - 1) // cols
-    sheet = Image.new("RGB", (640 * cols, 360 * rows))
-    for i, s_ in enumerate(shots):
-      sheet.paste(s_, ((i % cols) * 640, (i // cols) * 360))
-    sheet.save(os.path.join(a.out, "sheet.jpg"), quality=88)
-    print("wrote", os.path.join(a.out, "sheet.jpg"), flush=True)
-
+      shots[ci].append(Image.fromarray(im).resize((640, 360), Image.LANCZOS))
+  if not encs:
+    for ci, ims in shots.items():
+      cols = 4
+      rows = (len(ims) + cols - 1) // cols
+      sheet = Image.new("RGB", (640 * cols, 360 * rows))
+      for i, s_ in enumerate(ims):
+        sheet.paste(s_, ((i % cols) * 640, (i // cols) * 360))
+      fn = os.path.join(a.out, ("sheet.jpg" if len(clips) == 1 else f"sheet_{names[ci]}.jpg"))
+      sheet.save(fn, quality=88)
+      print("wrote", fn, flush=True)
 
 if __name__ == "__main__":
   main()

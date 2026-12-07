@@ -60,13 +60,12 @@ def queue_pose() -> tuple[float, float, float]:
 
 
 def path_table(n: int = 500) -> np.ndarray:
-  """Queue spot -> along the Loop end of the nursery and the Grow zone -> the head of Row 1, arriving heading +u."""
-  from growline import _front, _spline
-  pts = [L.zone_point("propagate", *Q4)] + _front()
+  """Queue spot -> round the Loop side of the nursery and Grow on a ring (inside the convoy carts parked at the
+  rack lanes, outside the porter ring at r 8.0) -> swing out to the head of Row 1, arriving heading +u."""
+  from growline import _spline
   x, y, h = park_pose()
-  # round the Loop side of Grow on a ring (clear of the porter ring at r 8.0), then swing out to the head of Row 1
-  pts += [L.zone_point("grow", -2.5, -5.55), L.polar(9.25, 76.0), L.polar(9.35, 66.0),
-          (x - 2.2 * math.cos(h), y - 2.2 * math.sin(h)), (x, y)]
+  pts = [L.zone_point("propagate", *Q4), L.polar(9.7, 132.0), L.polar(9.45, 115.0), L.polar(9.35, 98.0), L.polar(9.25, 80.0),
+         L.polar(9.35, 66.0), (x - 2.2 * math.cos(h), y - 2.2 * math.sin(h)), (x, y)]
   return _spline(pts, L.zone_yaw("propagate"), h, n)
 
 
