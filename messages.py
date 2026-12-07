@@ -74,6 +74,7 @@ class FarmTelemetry(messages.Snapshot):
   flowers_pollinated: int = 0
   fruits_harvested_ripe: int = 0
   fruits_unripe_preserved: int = 0
+  fruits_out_of_reach: int = 0
   produce_rejected_qc: int = 0
   produce_packed_grade_a: int = 0
   clamshells_closed: int = 0
@@ -94,3 +95,49 @@ class FarmTelemetry(messages.Snapshot):
   hist_reject: tuple[float, ...] = ()
   hist_bruise: tuple[float, ...] = ()
   hist_peak_force: tuple[float, ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
+class GrowLightConfig(messages.Snapshot):
+  """UI -> sim: grow-light settings, one (intensity 0..2, r, g, b 0..1) per growlights.GROUPS entry."""
+
+  settings: tuple[tuple[float, float, float, float], ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
+class GrowLightTelemetry(messages.Snapshot):
+  """sim -> UI: live grow-light levels and the growth they give (growlights.py)."""
+
+  settings: tuple[tuple[float, float, float, float], ...] = ()
+  ppfd: tuple[float, ...] = ()        # µmol/m²/s at the plants, per group
+  dli: tuple[float, ...] = ()         # mol/m²/day over a 16 h photoperiod
+  rate: tuple[float, ...] = ()        # growth speed relative to the default light (1.0)
+  lab_rate: float = 1.0               # Growth Lab bench growth speed
+  tray_growth: float = 0.0            # rack A tray: 0 = seedlings, 1 = grown heads
+  tray_stage: str = "waiting"
+
+
+@dataclasses.dataclass(frozen=True)
+class FarmLive(messages.Snapshot):
+  """sim -> UI: the living farm's running totals, pipeline, robots, events and batch traces (production.LiveStats)."""
+
+  sim_time: float = 0.0
+  items: int = 0                       # produce items made so far (heads cut + items picked and packed in the core)
+  kilograms: float = 0.0
+  per_hour: float = 0.0
+  crates_packed: int = 0
+  crates_hauled: int = 0
+  rover_trips: int = 0
+  stock: int = 0                       # crates at the dock waiting for the rover
+  pallet: int = 0
+  rover: str = ""
+  batches_done: int = 0                # batches traced all the way from seed to rover
+  rounds: int = 0
+  core_cycles: int = 0
+  pipeline: tuple[tuple[str, str, float, str], ...] = ()      # stage, what is happening, progress 0..1, counters
+  robots: tuple[tuple[str, str], ...] = ()
+  events: tuple[tuple[float, str, str], ...] = ()             # time, kind, text (newest last)
+  batches: tuple[tuple[int, tuple[float, ...]], ...] = ()     # batch, time each flow.Ledger.STAGES step was reached (-1 = not yet)
+  hist_t: tuple[float, ...] = ()
+  hist_items: tuple[float, ...] = ()
+  hist_hauled: tuple[float, ...] = ()

@@ -11,6 +11,8 @@ import os
 import pathlib
 
 import messages as user_messages
+import farm_hud
+import growlight_panel
 import scene_tree
 from mujoco.studio import messages
 from mujoco.studio import plugin
@@ -67,10 +69,24 @@ class ViewerPlugin(plugin.ViewerPlugin):
   _prim_wh: tuple[int, int] = (0, 0)
   _sec_wh: tuple[int, int] = (0, 0)
   _scene_tree: scene_tree.SceneTreePanel | None = None
+  _grow_lights: growlight_panel.GrowLightPanel | None = None
+  _farm_hud: farm_hud.FarmHud | None = None
+  _hud_first: bool = True
 
   @messages.handler
   def on_telemetry(self, snap: user_messages.FarmTelemetry) -> None:
     self.telemetry = snap
+
+  @messages.handler
+  def on_grow_light_telemetry(self, snap: user_messages.GrowLightTelemetry) -> None:
+    if self._grow_lights is not None:
+      self._grow_lights.on_telemetry(snap)
+
+  @messages.handler
+  def on_farm_live(self, snap: user_messages.FarmLive) -> None:
+    if self._farm_hud is None:
+      self._farm_hud = farm_hud.FarmHud()
+    self._farm_hud.on_live(snap)
 
   @messages.handler
   def on_cam_feed(self, snap: user_messages.CameraFeedSnapshot) -> None:
@@ -337,11 +353,29 @@ class ViewerPlugin(plugin.ViewerPlugin):
     if self._scene_tree is None:
       self._scene_tree = scene_tree.SceneTreePanel()
     self._scene_tree.draw(imgui, self.viewer)
+    # Right-side Grow Lights: live light levels per rack, intensity + RGB controls.
+    if self._grow_lights is None:
+      self._grow_lights = growlight_panel.GrowLightPanel()
+    self._grow_lights.draw(imgui, self.viewer)
+    cfg = self._grow_lights.take_config()
+    if cfg is not None:
+      self.viewer.send_to_sim(user_messages.GrowLightConfig(settings=cfg))
+    # Farm Live: the living farm's game-style stats (totals, pipeline, batches, robots, events). No controls.
+    if self._farm_hud is None:
+      self._farm_hud = farm_hud.FarmHud()
+    self._farm_hud.draw(imgui, self.viewer, implot, left=scene_tree.SceneTreePanel.PANE_WIDTH + 8)
     if not self.window_open:
       return
+    if self._hud_first and hasattr(imgui, "SetNextWindowCollapsed"):
+      # the farm runs on its own, so the operator's Control Center starts folded up behind the Farm Live panel
+      self._hud_first = False
+      try:
+        imgui.SetNextWindowCollapsed(True, imgui.Cond.FirstUseEver)
+      except Exception:
+        pass
     imgui.SetNextWindowSize((490, 760), imgui.Cond.FirstUseEver)
     # Open beside (not on top of) the left-side Scene Tree pane.
-    imgui.SetNextWindowPos((scene_tree.SceneTreePanel.PANE_WIDTH + 24, 60), imgui.Cond.FirstUseEver)
+    imgui.SetNextWindowPos((scene_tree.SceneTreePanel.PANE_WIDTH + 24 + farm_hud.FarmHud.WIDTH + 8, 48), imgui.Cond.FirstUseEver)
     expanded, self.window_open = imgui.Begin(
         "CEA Vertical Farm Control Center###CEAFarmControlCenter",
         self.window_open,
@@ -369,6 +403,11 @@ class ViewerPlugin(plugin.ViewerPlugin):
             "Show Scene Tree panel###ShowSceneTreeChk", self._scene_tree.open
         )
         imgui.SetItemTooltip("Left-side tree of every robot, item, prop, camera\nand asset in the scene.")
+      if self._farm_hud is not None:
+        _, self._farm_hud.open = imgui.Checkbox("Show Farm Live panel###ShowFarmLiveChk", self._farm_hud.open)
+      if self._grow_lights is not None:
+        _, self._grow_lights.open = imgui.Checkbox("Show Grow Lights panel###ShowGrowLightsChk", self._grow_lights.open)
+        imgui.SetItemTooltip("Right-side panel: light levels per rack,\nintensity and red/green/blue controls.")
       imgui.Separator()
 
       self._build_camera_feeds_gui()

@@ -44,12 +44,17 @@ class SimPlugin(plugin.SimPlugin):
   meta: FarmMetadata | None = None
   controller: FarmController | None = None
   reset_requested: bool = False
-  auto_loop_s: float = 54.0  # Reset in-place (NO page reload!) for continuous operation.
+  auto_loop_s: float = 0.0   # 0 = living farm: no global reset, the core is restocked on its own (production.py)
+  _core: Any = None
+  _live: Any = None
+  _last_live_t: float = -1.0
   _last_telem_t: float = -1.0
   _last_cam_t: float = -1.0
   _cam_toggle: bool = False
   _cached_prim: tuple[bytes, int, int] = (b"", 0, 0)
   _cached_sec: tuple[bytes, int, int] = (b"", 0, 0)
+  grow_light_settings: tuple = ()          # last GrowLightConfig from the panel (survives resets)
+  _last_light_t: float = -1.0
 
   def _reset_cycle_in_place(self, model: mujoco.MjModel, data: mujoco.MjData) -> None:
     """Resets physics & controllers cleanly in-place without reloading the browser page."""
@@ -69,8 +74,17 @@ class SimPlugin(plugin.SimPlugin):
         bruise_threshold_n=self.bruise_threshold_n,
     )
     self.controller.paused_autonomy = self.paused_autonomy
+    self._apply_grow_lights(data)
     self._last_telem_t = -1.0
     self._last_cam_t = -1.0
+    self._last_light_t = -1.0
+    self._start_production(model, data)
+
+  def _start_production(self, model, data) -> None:
+    import production
+    self._core = production.CoreCycle(model, data)
+    self._live = production.LiveStats()
+    self._last_live_t = -1.0
 
   def _make_build_cfg(self) -> FarmBuildConfig:
     return FarmBuildConfig(
@@ -97,7 +111,7 @@ class SimPlugin(plugin.SimPlugin):
       self.controller = None
     if self.meta is None:
       _, self.meta = build_farm_spec(self._make_build_cfg())
-    if self.reset_requested or float(event.data.time) >= self.auto_loop_s:
+    if self.reset_requested or (self.auto_loop_s > 0.0 and float(event.data.time) >= self.auto_loop_s):
       self.reset_requested = False
       mujoco.mj_resetData(event.model, event.data)
     self.controller = FarmController(
@@ -111,8 +125,11 @@ class SimPlugin(plugin.SimPlugin):
         bruise_threshold_n=self.bruise_threshold_n,
     )
     self.controller.paused_autonomy = self.paused_autonomy
+    self._apply_grow_lights(event.data)
     self._last_telem_t = -1.0
     self._last_cam_t = -1.0
+    self._last_light_t = -1.0
+    self._start_production(event.model, event.data)
 
   @messages.handler
   def on_hot_reload(self, event: messages.HotReloadEvent) -> None:
@@ -146,6 +163,44 @@ class SimPlugin(plugin.SimPlugin):
     if need_rebuild:
       self.reset_requested = True
       self.handle.reload()
+
+  def _grow_lights(self):
+    fleet = getattr(self.controller, "fleet", None)
+    return getattr(fleet, "lights", None)
+
+  def _apply_grow_lights(self, data) -> None:
+    lights = self._grow_lights()
+    if lights is None or not self.grow_light_settings:
+      return
+    for g, st in enumerate(self.grow_light_settings[: len(lights.settings)]):
+      lights.set_group(g, st)
+    if data is not None:
+      lights.apply(data)
+
+  @messages.handler
+  def on_grow_light_config(self, snap: user_messages.GrowLightConfig) -> None:
+    self.grow_light_settings = tuple(tuple(s) for s in snap.settings)
+    self._apply_grow_lights(None)          # posed on the next pre_step (sim thread)
+    self._last_light_t = -1.0
+
+  def _send_grow_light_telemetry(self, data) -> None:
+    lights = self._grow_lights()
+    if lights is None:
+      return
+    snap = lights.snapshot()
+    grow = getattr(self.controller.fleet, "grow", None)
+    tau, stage = getattr(grow, "_tau", None), getattr(grow, "stage", "")
+    import growline
+    if tau is None:
+      prog, label = (0.0, "seedlings: not shelved yet") if stage in ("", "wait", "fetch", "to_cart", "lift", "drive", "turn", "set_down", "pick", "to_shelf", "shelve") else (1.0, "harvested")
+    elif tau >= 1e2:
+      prog, label = 1.0, "grown heads"
+    else:
+      prog = tau / growline.GROW_T
+      label = f"growing {prog * 100:.0f}%"
+    self.handle.send_to_viewer(user_messages.GrowLightTelemetry(
+        settings=snap["settings"], ppfd=snap["ppfd"], dli=snap["dli"], rate=snap["rate"],
+        lab_rate=lights.rate_avg(), tray_growth=float(prog), tray_stage=label))
 
   @messages.handler
   def on_camera_select(self, snap: user_messages.CameraSelectSnapshot) -> None:
@@ -192,12 +247,23 @@ class SimPlugin(plugin.SimPlugin):
     if self.auto_loop_s > 0.0 and float(data.time) >= self.auto_loop_s and not self.paused_autonomy:
       self._reset_cycle_in_place(event.model, data)
       return
+    # Living farm: when the core's production cycle is over only the core is restocked; everything else carries on
+    if self._core is not None and not self.paused_autonomy and self._core.due(ctrl, data):
+      ctrl = self.controller = self._core.restock(
+          event.model, data, ctrl, conveyor_speed=self.conveyor_speed, transfer_speed=self.transfer_speed,
+          wash_speed=self.wash_speed, bruise_threshold_n=self.bruise_threshold_n)
+    if self._live is not None and (data.time - self._last_live_t >= 0.5 or data.time < self._last_live_t):
+      self._last_live_t = float(data.time)
+      self.handle.send_to_viewer(user_messages.FarmLive(**self._live.snapshot(ctrl, data)))
 
     # Stream telemetry at ~8 Hz
     if data.time - self._last_telem_t >= 0.12 or data.time < self._last_telem_t:
       self._last_telem_t = float(data.time)
       td = ctrl.build_telemetry_dict(data)
       self.handle.send_to_viewer(user_messages.FarmTelemetry(**td))
+    if data.time - self._last_light_t >= 0.25 or data.time < self._last_light_t:
+      self._last_light_t = float(data.time)
+      self._send_grow_light_telemetry(data)
 
     # Stream live station camera feeds staggered 1 camera per 0.55s (~1 Hz each -> silky-smooth 60 FPS WebViewer zoom!)
     if (

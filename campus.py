@@ -173,28 +173,26 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
 
   H = math.pi / 2
   # ---- 1 SEED: trays on the sowing line, lab kit, seed drums ----------------
-  su, sv, slen, _, sz = L.SEED_LINE
-  for k in range(8):
-    P("seed", ("palatial_seed_tray_pulp_12cell", "palatial_seed_tray_pulp_6cell")[k % 2], su - slen / 2 + 0.35 + k * 0.5, sv, sz)
+  # (the sowing line itself, with its trays, is built by seedline.py)
   P("seed", "table_packing_heavyduty_c01", -2.9, -3.7, 0, 0.0)
   for k in range(4):
     P("seed", first("bottle_laboratory_a01"), -3.3 + 0.2 * k, -3.7, 0.78)
-  P("seed", "furniture_workbench_modular_a01", 3.3, -2.3, 0, -H)
+  P("seed", "furniture_workbench_modular_a01", 3.3, -0.9, 0, -H)       # clear of the germination cart run
   P("seed", "drum_plastic_natural_a03", -3.3, -1.2)
   P("seed", "drum_plastic_natural_a03", -2.85, -1.05)
   P("seed", "digitalSystem_touchTerminal_standing_a01", -2.5, -2.9, 0, 0)
-  P("seed", "storage_box_a01", 3.4, -0.6, 0, 0.3)
+  P("seed", "storage_box_a01", 3.9, 0.4, 0, 0.3)
 
   # ---- 2 PROPAGATE: potted herbs + seedlings on the nursery benches ----------
   pots = [a for a in ("palatial_potted_basil", "palatial_potted_thyme", "palatial_potted_herb_white", "palatial_potted_basil_b") if a in cat]
   for bi, bu in enumerate(L.NURSERY_BENCH_U):
     for r, v in enumerate(np.arange(L.NURSERY_V0 + 0.3, L.NURSERY_V1 - 0.2, 0.62)):
       for c, du in enumerate((-0.38, 0.38)):
-        if pots:
+        if pots and not (bi == 0 and c == 0 and (r < 3 or r >= 7)):   # bench 1, left lane, Loop end: the seeded trays land here (handoff.py)
           P("propagate", pots[(bi + r + c) % len(pots)], bu + du, float(v), L.NURSERY_TOP_Z, float(rng.uniform(0, 6.28)))
-  P("propagate", "humidifier_a01", -3.9, -3.3)
-  P("propagate", "humidifier_a01", 3.9, -3.3)
-  P("propagate", "trolley_cleaning_a01", 1.2, -4.2, 0, 0.1)
+  P("propagate", "humidifier_a01", -4.0, -1.2)
+  P("propagate", "humidifier_a01", 4.3, 0.6)                           # clear of the cart run to the grow racks (growline.py)
+  P("propagate", "trolley_cleaning_a01", 1.2, -4.62, 0, 0.1)
   P("propagate", "digitalSystem_infoKiosk_vertical_a01", -1.2, -4.3, 0, H)
 
   # ---- 3 GROW ---------------------------------------------------------------
@@ -274,7 +272,7 @@ def add_zone_dressing(world: mujoco.MjsBody, cat: dict[str, Any], rng: np.random
   P("store", "crate_plywood_b01", fu + 2.0, L.FORKLIFT_DROP_V - 0.4, 0.13)
   P("store", "pallet_block_a01", fu + 2.0, L.FORKLIFT_DROP_V - 2.0)
   P("store", "palletJack_lowProfile_a01", fu - 1.6, L.FORKLIFT_DROP_V - 0.6, 0, 0.2)
-  P("store", "rail_guard_a09", fu + 1.2, L.FORKLIFT_PICK_V - 2.0, 0, 0.0)
+  P("store", "rail_guard_a09", fu - 2.6, -3.6, 0, 0.0)     # clear of the porter's spur and the palletiser
   P("store", "sign_warning_a04", fu - 1.1, L.FORKLIFT_PICK_V - 1.6)
   P("store", "safetyBoard_hseInformation_a01", 4.6, -2.6, 0.6, 0.0)
 
@@ -367,21 +365,23 @@ def build_preview_spec() -> mujoco.MjSpec:
   spec.visual.global_.offheight = 1080
   spec.visual.headlight.diffuse = [0.24, 0.25, 0.26]
   spec.visual.headlight.ambient = [0.30, 0.32, 0.34]
+  spec.stat.extent = 175.0   # pinned: the Martian far terrain (r up to 420 m) must not push the clip planes out
   spec.visual.map.znear = 0.0008
   spec.visual.map.zfar = 6.0
+  spec.visual.rgba.haze = [0.82, 0.62, 0.46, 1.0]
   sky_png = os.path.join(TEXTURE_DIR, "shell_sky.png")   # painted sky cube (blender/tex_shell.py)
   if os.path.isfile(sky_png):
     spec.add_texture(name="skybox", type=mujoco.mjtTexture.mjTEXTURE_SKYBOX, file=sky_png, gridsize=[6, 1],
                      gridlayout="RLUDFB......")
   else:
     spec.add_texture(type=mujoco.mjtTexture.mjTEXTURE_SKYBOX, builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
-                     rgb1=[0.28, 0.62, 0.96], rgb2=[0.84, 0.94, 0.99], width=64, height=384)
+                     rgb1=[0.52, 0.36, 0.28], rgb2=[0.90, 0.74, 0.56], width=64, height=384)
   w = spec.worldbody
   w.add_light(name="sun", pos=[3.5, -3.5, 30], dir=[-0.16, 0.22, -0.96], diffuse=[0.6, 0.58, 0.54],
               castshadow=False, type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL)
   w.add_light(name="fill", pos=[-3.5, 3.5, 30], dir=[0.14, -0.22, -0.96], diffuse=[0.3, 0.33, 0.38],
               castshadow=False, type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL)
-  w.add_geom(name="floor", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[0, 0, 0.05], rgba=[0.80, 0.78, 0.72, 1])
+  w.add_geom(name="floor", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[24.5, 24.5, 0.05], rgba=[0.80, 0.78, 0.72, 1])
   man = register_campus_assets(spec)
   add_campus_statics(w, man)
   add_scan_props(spec, w)

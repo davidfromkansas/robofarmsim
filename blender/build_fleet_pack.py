@@ -54,8 +54,18 @@ PIPE = mat("fleet_pipe_blue", (0.12, 0.42, 0.78, 1), specular=0.5, shininess=0.7
 RED = mat("fleet_red", (0.84, 0.10, 0.08, 1), specular=0.5, shininess=0.7, roughness=0.35)
 PU = mat("fleet_pu_orange", (0.95, 0.45, 0.08, 1), specular=0.5, shininess=0.7, roughness=0.35)
 CLEAR = mat("fleet_clear", (0.80, 0.90, 0.96, 0.30), specular=0.9, shininess=0.95, roughness=0.1)
+TRAY = mat("fleet_tray", (0.70, 0.76, 0.85, 1), specular=0.35, shininess=0.5, roughness=0.5, metallic=0.0, tex="plastic_grain", tile=0.25)   # light blue-grey nursery plastic
+SOIL = mat("fleet_soil", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.05, roughness=0.95, tex="zones_potting_mix", tile=0.07)
+SOIL_D = mat("fleet_soil_dark", (0.72, 0.70, 0.68, 1), specular=0.03, shininess=0.05, roughness=0.95, tex="zones_potting_mix", tile=0.07)
+PERLITE = mat("fleet_perlite", (0.93, 0.92, 0.88, 1), specular=0.1, shininess=0.1, roughness=0.9)
+BARK = mat("fleet_bark", (0.20, 0.13, 0.08, 1), specular=0.03, shininess=0.05, roughness=0.95)
+CRUMB = mat("fleet_crumb", (0.66, 0.55, 0.42, 1), specular=0.03, shininess=0.05, roughness=0.95)
+VERM = mat("fleet_vermiculite", (1.0, 1.0, 1.0, 1), specular=0.15, shininess=0.2, roughness=0.85, tex="zones_vermiculite", tile=0.07)
 SEED = mat("fleet_seed", (0.70, 0.55, 0.32, 1), specular=0.05, shininess=0.1)
 BRISTLE = mat("fleet_bristle", (0.99, 0.84, 0.22, 1), specular=0.05, shininess=0.05, roughness=0.95)
+SPROUT_S = mat("fleet_sprout_stem", (0.82, 0.92, 0.66, 1), specular=0.2, shininess=0.3, roughness=0.6)
+SPROUT_L = mat("fleet_sprout_leaf", (0.34, 0.76, 0.24, 1), specular=0.3, shininess=0.4, roughness=0.5)
+DROPLET = mat("fleet_droplet", (0.93, 0.98, 1.0, 0.9), emission=0.6, specular=0.6, shininess=0.8)
 MIST = mat("fleet_mist", (0.78, 0.92, 1.0, 0.16), specular=0.0, shininess=0.0)
 GLOW = mat("fleet_glow", (0.35, 0.95, 0.85, 1), emission=0.95, specular=0.0)
 LED_G = mat("fleet_led_green", (0.25, 1.0, 0.45, 1), emission=1.0, specular=0.0)
@@ -700,19 +710,19 @@ def care(K: Kit) -> None:
 def shuttle(K: Kit) -> None:
   # ---- static floor track (placed in the world at each shuttle's home) --------------------------
   K.group = "shuttle_rail"
-  ln = 5.7
+  ln, yc = 6.35, -0.325            # runs further towards the Loop: the tray pick-up station is in front of the rack (growline.py)
   for sx in (-1, 1):
-    K.rbox(STEEL, (sx * 0.17, 0, 0.011), (0.034, ln, 0.022), r=0.004, edges="top")
+    K.rbox(STEEL, (sx * 0.17, yc, 0.011), (0.034, ln, 0.022), r=0.004, edges="top")
     for y in np.arange(-ln / 2 + 0.15, ln / 2, 0.9):
-      K.box(GRAPH, (sx * 0.17, float(y), 0.004), (0.10, 0.06, 0.008))
+      K.box(GRAPH, (sx * 0.17, yc + float(y), 0.004), (0.10, 0.06, 0.008))
       for dx in (-0.036, 0.036):
-        K.bolt((sx * 0.17 + dx, float(y), 0.008), "z", 0.006, 0.003, flat=True)
+        K.bolt((sx * 0.17 + dx, yc + float(y), 0.008), "z", 0.006, 0.003, flat=True)
   for sy in (-1, 1):
-    K.rbox(HAZARD, (0, sy * (ln / 2 + 0.02), 0.07), (0.46, 0.04, 0.14), r=0.005)
+    K.rbox(HAZARD, (0, yc + sy * (ln / 2 + 0.02), 0.07), (0.46, 0.04, 0.14), r=0.005)
     for sx in (-1, 1):
-      K.can(RUBBER, (sx * 0.17, sy * (ln / 2), 0.09), "-y" if sy > 0 else "y", 0.03, 0.03, 12, bv=0.008)
-  K.box(GALV, (0, 0, 0.004), (0.07, ln - 0.2, 0.003))
-  K.chain([0, -ln / 2 + 0.2, 0.014], 1, ln - 0.4, (0.05, 0.018), pitch=0.075)
+      K.can(RUBBER, (sx * 0.17, yc + sy * (ln / 2), 0.09), "-y" if sy > 0 else "y", 0.03, 0.03, 12, bv=0.008)
+  K.box(GALV, (0, yc, 0.004), (0.07, ln - 0.2, 0.003))
+  K.chain([0, yc - ln / 2 + 0.2, 0.014], 1, ln - 0.4, (0.05, 0.018), pitch=0.075)
 
   # ---- travelling mast ------------------------------------------------------------------------------
   K.group = "shuttle_mast"
@@ -870,103 +880,626 @@ def carousel(K: Kit) -> None:
 
 
 def seeder(K: Kit) -> None:
-  su, sv, slen, swid, sz = L.SEED_LINE
-  hy = swid / 2 + 0.06                      # rail centre line (0.51)
-  hx = slen / 2                             # 2.1
-  # ---- static gantry frame (origin = centre of the tray line, z = table top) -------------------------
-  K.group = "seeder_frame"
+  """Visual meshes for the seeding line (seedline.py). Frames match the bodies there; origin of the static
+  groups is the table-top centre with x along the line."""
+  import seedline as S
+  TL, TW, TH, FL = S.TL, S.TW, S.TH, S.FLANGE
+  hy, rz, hx = 0.58, 0.86, 2.08
+  floor = -L.SEED_LINE[4]
+  # ---- static gantry frame: floor-standing portal over the table -------------------------------------
+  K.group = "sl_gantry_frame"
+  hx2, xp = 2.80, 2.76                     # the +x end reaches past the table, over the germination cart
+  xm = (hx2 - hx) / 2
   for sg in (-1, 1):
     y = sg * hy
-    K.extr(ALU, (-hx, y, 0.55), (hx, y, 0.55), 0.06)
-    K.rbox(STEEL, (0, y, 0.586), (2 * hx - 0.16, 0.020, 0.012), r=0.002)                       # profiled linear rail
-    for ex in (-1, 1):
-      x = ex * (hx - 0.03)
-      K.extr(ALU, (x, y, 0.0), (x, y, 0.52), 0.06, caps=None)
-      # clamp foot: angle bracket gripping the table edge
-      K.rbox(STEEL, (x, y - sg * 0.06, 0.006), (0.10, 0.18, 0.012), r=0.003)
-      K.rbox(STEEL, (x, y + sg * 0.036, -0.03), (0.10, 0.012, 0.085), r=0.003)
-      for dx in (-0.03, 0.03):
-        K.bolt((x + dx, y - sg * 0.11, 0.012), "z", 0.006, 0.004)
-      K.tri_plate(GRAPH, (x - ex * 0.03, y, 0.40), (x - ex * 0.03, y, 0.52), (x - ex * 0.16, y, 0.52), 0.008)   # corner gusset
-      K.tri_plate(GRAPH, (x, y - sg * 0.03, 0.012), (x, y - sg * 0.12, 0.012), (x, y - sg * 0.03, 0.12), 0.008)
-      K.rbox(RUBBER, (ex * (hx - 0.11), y, 0.60), (0.03, 0.03, 0.03), r=0.006)                  # travel end stop
-    # x-axis timing belt on the outer face, end pulleys
-    K.box(RUBBER, (0, y + sg * 0.0312, 0.565), (2 * hx - 0.3, 0.002, 0.016))
-    K.box(RUBBER, (0, y + sg * 0.0312, 0.535), (2 * hx - 0.3, 0.002, 0.016))
-    for ex in (-1, 1):
-      K.can(STEEL, (ex * (hx - 0.15), y + sg * 0.030, 0.55), "y" if sg > 0 else "-y", 0.024, 0.012, 12, bv=0.002)
-  # end cross ties keep the frame square
-  for ex in (-1, 1):
-    K.extr(ALU, (ex * (hx - 0.03), -hy + 0.03, 0.49), (ex * (hx - 0.03), hy - 0.03, 0.49), 0.04, caps=None)
-  # servo drive on the -x end, synchronising shaft
-  K.rbox(GRAPH, (-hx + 0.15, hy + 0.075, 0.55), (0.09, 0.07, 0.09), r=0.008)
-  K.motor((-hx + 0.15, hy + 0.11, 0.55), "y", 0.036, 0.13, body=GRAPH, fins=5, cap=GREEN)
-  K.can(STEEL, (-hx + 0.15, -hy, 0.55), "y", 0.008, 2 * hy, 8)
-  # cable chain tray along the +y rail
-  K.box(GALV, (0.1, hy + 0.075, 0.516), (2 * hx - 0.5, 0.07, 0.003))
-  K.box(GALV, (0.1, hy + 0.110, 0.528), (2 * hx - 0.5, 0.003, 0.026))
-  K.chain([-hx + 0.4, hy + 0.075, 0.532], 0, 2 * hx - 0.9, (0.05, 0.026), pitch=0.065)
-  # e-stop, stack light, ID plate
-  K.estop((hx - 0.03, -hy - 0.031, 0.36), "-y")
-  K.warn((-hx + 0.03, -hy - 0.0312, 0.36), "-y", 0.045)
-  K.stack_light((hx - 0.03, hy, 0.582), r=0.022, seg=0.04, pole=0.16)
-  K.plate_label(["GANTRY SEEDER GS-1"], (0.0, -hy - 0.0305, 0.55), "-y", 0.52, 0.044, bg=GRAPH, fg=INK_W, size=0.026)
-  K.plate_label(["ROBOFARM ONE"], (1.2, -hy - 0.0305, 0.55), "-y", 0.34, 0.044, bg=GREEN, fg=INK_W, size=0.026)
+    K.extr(ALU, (-hx, y, rz), (hx2, y, rz), 0.06)
+    K.rbox(STEEL, (xm, y, rz + 0.036), (hx + hx2 - 0.16, 0.020, 0.012), r=0.002)
+    for ex in (-1, 1):                      # clear span: no middle posts in front of the work
+      x = xp if ex > 0 else -2.05
+      K.extr(ALU, (x, y, floor + 0.012), (x, y, rz - 0.03), 0.06, caps=None)
+      K.rbox(STEEL, (x, y, floor + 0.006), (0.16, 0.16, 0.012), r=0.003)
+      for dx in (-0.055, 0.055):
+        for dy in (-0.055, 0.055):
+          K.bolt((x + dx, y + dy, floor + 0.012), "z", 0.006, 0.004)
+      if True:
+        K.tri_plate(GRAPH, (x - ex * 0.03, y, rz - 0.15), (x - ex * 0.03, y, rz - 0.03), (x - ex * 0.16, y, rz - 0.03), 0.008)
+        K.rbox(RUBBER, ((hx2 - 0.08) if ex > 0 else -(hx - 0.08), y, rz + 0.05), (0.03, 0.03, 0.03), r=0.006)
+    K.box(RUBBER, (xm, y + sg * 0.0312, rz + 0.015), (hx + hx2 - 0.3, 0.002, 0.016))
+    K.box(RUBBER, (xm, y + sg * 0.0312, rz - 0.015), (hx + hx2 - 0.3, 0.002, 0.016))
+  for x in (-2.05, xp):
+    K.extr(ALU, (x, -hy + 0.03, rz - 0.06), (x, hy - 0.03, rz - 0.06), 0.04, caps=None)
+  K.rbox(GRAPH, (-hx + 0.15, hy + 0.075, rz), (0.09, 0.07, 0.09), r=0.008)
+  K.motor((-hx + 0.15, hy + 0.11, rz), "y", 0.036, 0.13, body=GRAPH, fins=5, cap=GREEN)
+  K.box(GALV, (0.1, hy + 0.075, rz - 0.034), (2 * hx - 0.5, 0.07, 0.003))
+  K.chain([-hx + 0.4, hy + 0.075, rz - 0.018], 0, 2 * hx - 0.9, (0.05, 0.026), pitch=0.065)
+  K.estop((xp, -hy - 0.031, 0.25), "-y")
+  K.warn((-2.05, -hy - 0.0312, 0.25), "-y", 0.045)
+  K.stack_light((xp, hy, rz + 0.032), r=0.022, seg=0.04, pole=0.16)
+  K.plate_label(["SEEDING LINE SL-1"], (-1.0, -hy - 0.0305, rz), "-y", 0.52, 0.044, bg=GRAPH, fg=INK_W, size=0.026)
+  K.plate_label(["ROBOFARM ONE"], (1.0, -hy - 0.0305, rz), "-y", 0.34, 0.044, bg=GREEN, fg=INK_W, size=0.026)
 
-  # ---- travelling bridge (origin: 0.62 above the table) -------------------------------------------------------
-  K.group = "seeder_bridge"
-  K.extr(ALU, (-0.07, -hy - 0.05, 0.045), (-0.07, hy + 0.05, 0.045), 0.06, 0.09, caps=YELLOW)
+  # ---- travelling bridge (origin: rail + 0.05) ---------------------------------------------------
+  K.group = "sl_bridge"
+  K.extr(ALU, (0, -hy - 0.06, 0.03), (0, hy + 0.06, 0.03), 0.08, 0.09, caps=YELLOW)
   for sg in (-1, 1):
     y = sg * hy
-    K.rbox(GRAPH, (-0.045, y, -0.012), (0.17, 0.085, 0.024), r=0.004)                          # saddle plate
-    for dx in (-0.10, 0.01):
-      K.rbox(STEEL, (dx, y, -0.030), (0.05, 0.046, 0.018), r=0.003)                             # bearing blocks
-      K.box(GREEN, (dx, y, -0.030), (0.052, 0.040, 0.004))
-    for dx in (-0.11, 0.02):
-      K.bolt((dx, y + 0.028, 0.0), "z", 0.005, 0.004)
-      K.bolt((dx, y - 0.028, 0.0), "z", 0.005, 0.004)
-    K.rbox(YELLOW, (-0.045, y + sg * 0.048, -0.022), (0.12, 0.008, 0.06), r=0.002)              # belt clamp
-  # y-axis: linear rail + belt on the front (+x) face, stepper, chain on top
-  K.rbox(STEEL, (-0.037, 0, 0.045), (0.008, 2 * hy - 0.12, 0.018), r=0.002)
-  K.box(RUBBER, (-0.039, 0, 0.078), (0.002, 2 * hy - 0.1, 0.012))
-  K.rbox(GRAPH, (-0.07, hy + 0.09, 0.05), (0.06, 0.06, 0.06), r=0.006)
-  K.motor((-0.07, hy + 0.09, 0.08), "z", 0.026, 0.07, body=GRAPH, fins=3, cap=GREEN)
-  K.box(GALV, (-0.07, -0.05, 0.0915), (0.05, 2 * hy - 0.3, 0.003))
-  K.chain([-0.07, -hy + 0.1, 0.105], 1, 2 * hy - 0.45, (0.04, 0.022), pitch=0.045)
-  K.led_bar((-0.1008, 0, 0.045), (0.0016, 0.5, 0.008), GLOW, axis_out=-1)
-  K.txt(INK_K, "GS-1", (-0.1008, 0.36, 0.045), "-x", 0.03)
+    K.rbox(GRAPH, (0, y, -0.012), (0.19, 0.09, 0.024), r=0.004)
+    for dx in (-0.06, 0.06):
+      K.rbox(STEEL, (dx, y, -0.022), (0.05, 0.046, 0.018), r=0.003)
+      K.box(GREEN, (dx, y, -0.022), (0.052, 0.040, 0.004))
+    K.rbox(YELLOW, (0, y + sg * 0.05, -0.02), (0.12, 0.008, 0.06), r=0.002)
+  K.rbox(STEEL, (0.042, 0, 0.03), (0.008, 2 * hy - 0.14, 0.018), r=0.002)
+  K.box(RUBBER, (0.044, 0, 0.062), (0.002, 2 * hy - 0.12, 0.012))
+  K.rbox(GRAPH, (0, hy + 0.10, 0.04), (0.06, 0.06, 0.06), r=0.006)
+  K.motor((0, hy + 0.10, 0.07), "z", 0.026, 0.07, body=GRAPH, fins=3, cap=GREEN)
+  K.led_bar((-0.0408, 0, 0.03), (0.0016, 0.7, 0.008), GLOW, axis_out=-1)
+  K.txt(INK_K, "SL-1", (-0.0408, 0.42, 0.03), "-x", 0.03)
 
-  # ---- seeding head (origin: bridge - 0.06; plunges 0.26 m) --------------------------------------------------
-  K.group = "seeder_head"
-  K.extr(ALU, (-0.014, 0, -0.02), (-0.014, 0, 0.44), 0.04, caps=DARK)                           # z ram
-  K.rbox(STEEL, (0.0075, 0, 0.21), (0.006, 0.014, 0.42), r=0.002)
-  K.rbox(GRAPH, (-0.014, 0, 0.455), (0.05, 0.05, 0.03), r=0.006)
-  K.motor((-0.014, 0, 0.47), "z", 0.022, 0.06, body=GRAPH, fins=3, cap=GREEN)
-  K.rbox(GRAPH, (0.016, 0, 0.0), (0.016, 0.15, 0.17), r=0.004)                                   # tool plate
+  # ---- y carriage ----------------------------------------------------------------------------------
+  K.group = "sl_carriage"
+  K.rbox(GRAPH, (0, 0, -0.02), (0.18, 0.18, 0.14), r=0.012, seg=3)
+  K.rbox(YELLOW, (0, 0, 0.056), (0.186, 0.186, 0.012), r=0.004)
+  K.motor((0.0, 0.0, 0.062), "z", 0.03, 0.09, body=GRAPH, fins=4, cap=GREEN)
   for sy in (-1, 1):
-    for z in (-0.06, 0.06):
-      K.bolt((0.024, sy * 0.06, z), "x", 0.005, 0.004)
-  # vacuum manifold + four seeding needles with brass tips
-  K.rbox(ALU, (0.062, 0, -0.078), (0.07, 0.14, 0.03), r=0.004)
-  K.box(GREEN, (0.0975, 0, -0.078), (0.0008, 0.12, 0.012))
-  for k in range(4):
-    y = -0.045 + 0.03 * k
-    K.can(STEEL, (0.062, y, -0.165), "z", 0.0045, 0.072, 8)
-    K.can(BRASS, (0.062, y, -0.19), "z", 0.0018, 0.025, 8, r1=0.0045)
-    K.can(BRASS, (0.062, y, -0.063), "z", 0.008, 0.012, 6)                                       # fittings
-    K.hose(PIPE, [(0.062, y, -0.051), (0.062, y * 0.8, -0.03), (0.035, y * 0.5, -0.02), (0.03, y * 0.3, 0.05)], 0.003, 5, 4)
-  # clear seed hopper with lid
-  K.rbox(WHITE, (0.068, 0, -0.045), (0.078, 0.12, 0.036), r=0.006)
-  K.rbox(SEED, (0.068, 0, 0.0), (0.078, 0.122, 0.055), r=0.008)
-  K.rbox(CLEAR, (0.068, 0, 0.022), (0.088, 0.132, 0.10), r=0.01, seg=3)
-  K.rbox(YELLOW, (0.068, 0, 0.078), (0.094, 0.138, 0.014), r=0.005)
-  K.can(GRAPH, (0.068, 0, 0.085), "z", 0.018, 0.008, 12, bv=0.002)
-  K.txt(INK_K, "SEED", (0.1125, 0, 0.045), "+x", 0.018)
-  # vision camera + ring light looking at the tray
-  K.rbox(WHITE, (0.062, -0.10, -0.06), (0.05, 0.045, 0.05), r=0.008, seg=3)
-  K.can(DARK, (0.062, -0.10, -0.094), "z", 0.016, 0.01, 12)
-  K.ring(GLOW, (0.062, -0.10, -0.095), "z", 0.021, 0.003, 14, 4)
-  K.ball(LED_G, (0.088, -0.10, -0.045), 0.0035, 6, 3)
+    K.led_bar((0, sy * 0.0908, -0.02), (0.10, 0.0016, 0.008), GLOW, axis_out=None)
+
+  # ---- z head: ram, tool plate (origin: head body; tool plate underside at -0.162) ----
+  K.group = "sl_head"
+  K.extr(ALU, (0, 0, -0.14), (0, 0, 0.30), 0.07, caps=DARK)
+  K.rbox(STEEL, (0.037, 0, 0.08), (0.006, 0.016, 0.42), r=0.002)
+  K.rbox(WHITE, (0, 0, -0.15), (0.48, 0.40, 0.024), r=0.008, seg=3)
+  K.rbox(GREEN, (0, 0, -0.136), (0.30, 0.26, 0.006), r=0.003)
+  K.rbox(GRAPH, (0, 0, -0.12), (0.12, 0.12, 0.04), r=0.006)
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      K.bolt((sx * 0.21, sy * 0.17, -0.138), "z", 0.006, 0.004)
+  K.txt(INK_K, "SOW  /  DIBBLE  /  LIFT", (0, -0.2008, -0.15), "-y", 0.012)
+  # vacuum generator with hoses to the needle bar side
+  K.rbox(ALU, (0.14, 0.10, -0.122), (0.09, 0.06, 0.032), r=0.004)
+  K.box(GREEN, (0.14, 0.131, -0.122), (0.07, 0.0008, 0.012))
+  for k in range(3):
+    yy = 0.08 + 0.02 * k
+    K.can(BRASS, (0.17, yy, -0.106), "z", 0.006, 0.01, 6)
+
+  # ---- conveyor frame: side channels, legs, drive box (rollers are separate bodies) ----------------
+  K.group = "sl_conveyor"
+  ln = S.N_ROLL * S.PITCH
+  xc = S.CONV_X0 + ln / 2
+  for sg in (-1, 1):
+    y = sg * (TW / 2 + 0.03)
+    K.rbox(GRAPH, (xc, y, S.ROLL_TOP / 2 - 0.004), (ln + 0.04, 0.024, S.ROLL_TOP - 0.008), r=0.003)
+    K.rbox(STEEL, (xc + 0.03, sg * (TW / 2 + 0.012), S.ROLL_TOP + 0.014), (ln + 0.06, 0.012, 0.032), r=0.003)   # tray guide rail
+    K.box(GREEN, (xc, y + sg * 0.0125, S.ROLL_TOP - 0.012), (ln, 0.0008, 0.010))
+    for i in range(0, S.N_ROLL, 2):
+      K.bolt((S.CONV_X0 + (i + 0.5) * S.PITCH, y + sg * 0.012, S.ROLL_TOP - 0.03), "y" if sg > 0 else "-y", 0.006, 0.004)
+  K.rbox(GRAPH, (S.CONV_X0 + 0.10, -(TW / 2 + 0.085), 0.045), (0.16, 0.08, 0.085), r=0.008)
+  K.motor((S.CONV_X0 + 0.10, -(TW / 2 + 0.125), 0.045), "-y", 0.03, 0.10, body=GRAPH, fins=4, cap=GREEN)
+
+  K.group = "sl_roller"                    # origin: roller axis
+  K.can(ROLLER, (0, -(TW / 2 + 0.004), 0), "y", S.ROLL_R, TW + 0.008, 14, bv=0.002)
+  K.can(STEEL, (0, -(TW / 2 + 0.018), 0), "y", 0.006, TW + 0.036, 8)
+
+  # ---- filler and coverer: hoods the trays roll through (origin: table top centre) ----------------------
+  HL, hw = S.HOOD_LEN, TW / 2 + 0.05
+  for grp, hx, band, text, fillm in (("sl_fill_hood", S.FILL_X, GREEN, "GROWING MIX", SOIL), ("sl_cover_hood", S.COVER_X, YELLOW, "VERMICULITE", VERM)):
+    K.group = grp
+    # tunnel: two side cheeks and a roof, open at both ends, rubber strip curtains at entry and exit
+    for sg in (-1, 1):
+      K.rbox(WHITE, (hx, sg * (hw - 0.01), 0.135), (HL, 0.02, 0.25), r=0.006)
+      K.rbox(STEEL, (hx, sg * (hw + 0.012), 0.012), (HL + 0.04, 0.05, 0.024), r=0.004)       # feet on the table
+    K.rbox(WHITE, (hx, 0, 0.25), (HL, 2 * hw, 0.02), r=0.006)
+    for ex in (-1, 1):
+      for q in range(9):
+        y = (q - 4) * (2 * hw - 0.05) / 9
+        K.box(RUBBER, (hx + ex * (HL / 2 - 0.002), y, 0.185), (0.003, (2 * hw - 0.05) / 9 - 0.004, 0.11))
+    # hopper on the roof: clear bin with material, coloured lid, feed motor
+    K.rbox(band, (hx, 0, 0.267), (HL + 0.006, 2 * hw + 0.006, 0.014), r=0.005)
+    K.rbox(CLEAR, (hx, 0, 0.34), (HL - 0.03, 2 * hw - 0.11, 0.13), r=0.01, seg=3)
+    K.rbox(fillm, (hx, 0, 0.315), (HL - 0.04, 2 * hw - 0.12, 0.08), r=0.006)
+    K.rbox(band, (hx, 0, 0.41), (HL - 0.02, 2 * hw - 0.10, 0.012), r=0.005)
+    K.motor((hx, -hw - 0.005, 0.20), "-y", 0.03, 0.09, body=GRAPH, fins=4, cap=GREEN)
+    K.plate_label([text], (hx, -hw - 0.0005, 0.10), "-y", HL - 0.04, 0.045, bg=GRAPH, fg=INK_W, size=0.026)
+    K.led_bar((hx, hw + 0.0008, 0.20), (HL - 0.06, 0.0016, 0.008), GLOW, axis_out=None)
+    # brush bearing blocks at the exit
+    for sg in (-1, 1):
+      K.rbox(GRAPH, (hx + HL / 2 + 0.035, sg * (TW / 2 + 0.012), S.ROLL_TOP + TH + 0.03), (0.04, 0.02, 0.05), r=0.004)
+      K.rbox(STEEL, (hx + HL / 2 + 0.035, sg * (TW / 2 + 0.03), 0.07), (0.03, 0.016, 0.14), r=0.003)
+
+  # ---- levelling brush (origin: brush axis, along y) ---------------------------------------------------
+  K.group = "sl_brush"
+  bl = TW - 0.012
+  K.can(STEEL, (0, -bl / 2 - 0.012, 0), "y", 0.006, bl + 0.024, 8)
+  K.can(GRAPH, (0, -bl / 2, 0), "y", 0.011, bl, 12)
+  for q in range(10):                        # bristle rows
+    a = q * math.pi / 5
+    with K.at((0, 0, 0), RY(math.degrees(a))):
+      K.box(BRISTLE, (0, 0, 0.017), (0.004, bl - 0.004, 0.013))
+
+  # ---- granule doser frame (origin: table top centre): side rails, posts; pockets and floor are physics geoms ----
+  K.group = "sl_doser"
+  depth = S.SLOTS_PER_TRAY * S.N_TRAYS * S.SLOT_PITCH + 0.02
+  dx = S.DROP_X + depth / 2
+  for sg in (-1, 1):
+    K.rbox(STEEL, (dx, sg * (TW / 2 + 0.002), S.SHELF_Z + 0.006), (depth + 0.03, 0.008, 0.028), r=0.002)
+    K.extr(ALU, (dx, sg * (TW / 2 + 0.06), 0.0), (dx, sg * (TW / 2 + 0.06), S.SHELF_Z + 0.02), 0.03, caps=None)
+    K.rbox(STEEL, (dx, sg * (TW / 2 + 0.035), S.SHELF_Z + 0.006), (0.03, 0.06, 0.012), r=0.003)
+    K.rbox(STEEL, (dx, sg * (TW / 2 + 0.06), 0.004), (0.07, 0.07, 0.008), r=0.002)
+  K.rbox(GRAPH, (dx + depth / 2 + 0.05, TW / 2 + 0.06, S.SHELF_Z), (0.05, 0.04, 0.04), r=0.005)     # floor actuator
+  K.plate_label(["TOP DRESS"], (dx, -(TW / 2 + 0.0065), S.SHELF_Z + 0.006), "-y", depth - 0.01, 0.02, bg=YELLOW, fg=INK_K, size=0.012)
+
+  # ---- 15-cell seed tray (origin: tray body = underside centre) ---------------------------------------
+  K.group = "sl_tray"
+  th = 0.004
+  K.rbox(TRAY, (0, 0, th / 2), (TL, TW, th), r=0.003)
+  for sg in (-1, 1):
+    K.rbox(TRAY, (0, sg * (TW / 2 - th / 2), TH / 2), (TL, th, TH), r=0.003)
+    K.rbox(TRAY, (sg * (TL / 2 - th / 2), 0, TH / 2), (th, TW, TH), r=0.003)
+    K.rbox(TRAY, (0, sg * (TW / 2 + 0.0075), TH - 0.002), (TL, 0.015, 0.004), r=0.003)       # rim lips
+  K.rbox(TRAY, (-TL / 2 - FL / 2, 0, TH - 0.002), (FL, TW, 0.004), r=0.003)
+  for sg in (-1, 1):                         # end ledges between the last cell row and the end walls
+    e0, e1 = S.NX * S.PX / 2, TL / 2 - th
+    K.box(TRAY, (sg * (e0 + e1) / 2, 0, (S.CAP_TOP + 0.002) / 2), (e1 - e0, TW - 2 * th, S.CAP_TOP + 0.002))                  # handling flange
+  for i in range(1, S.NX):
+    K.box(TRAY, ((i - S.NX / 2) * S.PX, 0, TH / 2), (0.003, TW - 2 * th, TH - 0.002))
+  for j in range(1, S.NY):
+    K.box(TRAY, (0, (j - S.NY / 2) * S.PY, TH / 2), (TL - 2 * th, 0.003, TH - 0.002))
+
+
+  # ---- one cell row of growing mix (origin: row centre on the tray floor; surface at CAP_TOP - SOIL_RISE) ----
+  K.group = "sl_soil_row"
+  hole, zt = 0.034, S.CAP_TOP - S.SOIL_RISE
+  iy = TW / 2 - th - 0.001
+  w = (S.PX - hole) / 2
+  for sg in (-1, 1):
+    K.box(SOIL, (sg * (S.PX / 2 - w / 2), 0, zt - 0.006), (w - 0.0004, 2 * iy, 0.012))
+  for j in range(S.NY + 1):
+    y = (j - S.NY / 2) * S.PY
+    lo, hi = max(y - (S.PY - hole) / 2, -iy), min(y + (S.PY - hole) / 2, iy)
+    K.box(SOIL, (0, (lo + hi) / 2, zt - 0.006), (hole, hi - lo, 0.012))
+  K.box(SOIL_D, (0, 0, zt - S.DIMPLE - 0.012), (S.PX - 0.0004, 2 * iy, 0.012))
+  # loose crumbs, perlite and bark flecks on the surface so it reads as granular mix, not a slab
+  g = np.random.default_rng(7)
+  for _ in range(110):
+    x, y = g.uniform(-S.PX / 2 + 0.004, S.PX / 2 - 0.004), g.uniform(-iy + 0.004, iy - 0.004)
+    j = int(np.clip(round(y / S.PY + (S.NY - 1) / 2), 0, S.NY - 1))
+    cy = S.cell_xy(0, j)[1]
+    if abs(x) < hole / 2 + 0.003 and abs(y - cy) < hole / 2 + 0.003:
+      continue                                      # keep the dimple openings clear
+    if min(abs(y - (k - S.NY / 2) * S.PY) for k in range(1, S.NY)) < 0.004:
+      continue                                      # and the cell dividers
+    r = g.uniform(0.0012, 0.0026)
+    K.ball((CRUMB, CRUMB, CRUMB, PERLITE, BARK)[int(g.integers(5))], (x, y, zt + 0.2 * r), r, 5, 3, squash=g.uniform(0.5, 0.9))
+  K.group = "sl_caps_row"                  # origin: cap top
+  for j in range(S.NY):
+    K.box(SOIL, (0, S.cell_xy(0, j)[1], -0.003), (0.0336, 0.0336, 0.006))
+  K.group = "sl_cover_row"                 # origin: cover top
+  K.box(VERM, (0, 0, -0.001), (S.PX - 0.0004, 2 * iy - 0.001, 0.002))
+
+
+def handoff_meshes(K: Kit) -> None:
+  """Visual meshes for the Seed -> Propagate hand-off (handoff.py): germination cart, the AMR under it and the
+  nursery unloader. Frames match the bodies there."""
+  import handoff as H
+  import seedline as S
+  TL, TW, FL = S.TL, S.TW, S.FLANGE
+  cx, dz = H.CX, H.DECK_Z
+  dhx, dhy = (TL + FL) / 2 + 0.02, 0.21
+  lx, ly = dhx - 0.03, dhy - 0.015
+  # ---- germination cart (origin: floor under the tray centre, x along the tray) ----------------------
+  K.group = "gc_cart"
+  K.rbox(GREEN, (cx, 0, dz - 0.008), (2 * dhx, 2 * dhy, 0.016), r=0.006, seg=3)
+  K.rbox(WHITE, (cx, 0, dz - 0.03), (2 * dhx - 0.02, 2 * dhy - 0.02, 0.03), r=0.006)
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      x, y = cx + sx * lx, sy * ly
+      K.extr(ALU, (x, y, 0.062), (x, y, dz - 0.04), 0.03, caps=None)
+      K.rbox(GRAPH, (x, y, 0.052), (0.05, 0.04, 0.02), r=0.004)            # caster fork
+      K.wheel((x, y, 0.024), "y", 0.024, 0.02, n=14)
+  for sy in (-1, 1):                                                        # side rails
+    for z in (0.60, H.SADDLE_Z + 0.02):
+      K.extr(ALU, (cx - lx, sy * ly, z), (cx + lx, sy * ly, z), 0.024, caps=None)
+  for sx in (-1, 1):
+    for z in (0.60, H.SADDLE_Z + 0.02):
+      K.extr(ALU, (cx + sx * lx, -ly, z), (cx + sx * lx, ly, z), 0.024, caps=None)
+  # saddle the AMR lifts by, with a locating skirt
+  K.rbox(GRAPH, (cx, 0, H.SADDLE_Z + 0.006), (2 * lx, 2 * ly, 0.012), r=0.004)
+  gap, sk = 0.004, 0.006
+  for sg in (-1, 1):
+    K.rbox(STEEL, (cx + sg * (H.PLATE_HX + gap + sk), 0, H.SADDLE_Z - 0.019), (2 * sk, 2 * (H.PLATE_HY + gap + 2 * sk), 0.038), r=0.002)
+    K.rbox(STEEL, (cx, sg * (H.PLATE_HY + gap + sk), H.SADDLE_Z - 0.019), (2 * (H.PLATE_HX + gap), 2 * sk, 0.038), r=0.002)
+  K.led_bar((cx, -ly - 0.0128, H.SADDLE_Z + 0.02), (0.30, 0.0016, 0.008), GLOW, axis_out=None)
+  # end posts that keep the tray stack square
+  for sg in (-1, 1):
+    for ex in (-1, 1):
+      K.rbox(STEEL, ((TL / 2 + 0.010) if ex > 0 else -(TL / 2 + FL + 0.010), sg * (TW / 2 - 0.03), dz + 0.085), (0.008, 0.04, 0.17), r=0.002)
+  # push handle and labels
+  for sy in (-1, 1):
+    K.can(ALU, (cx - lx - 0.03, sy * (ly - 0.02), dz - 0.02), "z", 0.011, 0.16, 10)
+  K.can(YELLOW, (cx - lx - 0.03, -(ly - 0.02), dz + 0.14), "y", 0.013, 2 * (ly - 0.02), 10)
+  K.plate_label(["GERMINATION CART", "GC-1"], (cx, -dhy - 0.0005, dz - 0.03), "-y", 0.30, 0.05, bg=GRAPH, fg=INK_W, size=0.016)
+  K.plate_label(["TO NURSERY"], (cx, dhy + 0.0005, dz - 0.03), "+y", 0.22, 0.04, bg=YELLOW, fg=INK_K, size=0.018)
+
+  # ---- AMR body (origin: floor under the tray centre; drives along +x) ------------------------------
+  K.group = "amr_body"
+  K.rbox(GRAPH, (cx, 0, 0.065), (0.66, 0.35, 0.07), r=0.02, seg=3)                 # bumper skirt
+  K.rbox(WHITE, (cx, 0, 0.145), (0.62, 0.33, 0.13), r=0.03, seg=4)                 # shell
+  K.rbox(GREEN, (cx, 0, 0.214), (0.50, 0.25, 0.008), r=0.004)
+  for sy in (-1, 1):
+    K.wheel((cx, sy * 0.158, 0.06), "y" if sy > 0 else "-y", 0.06, 0.028, n=18)
+    K.led_bar((cx, sy * 0.1658, 0.165), (0.44, 0.0016, 0.010), GLOW, axis_out=None)
+  for sx in (-1, 1):
+    K.led_bar((cx + sx * 0.3108, 0, 0.165), (0.0016, 0.20, 0.010), LED_G if sx > 0 else LED_R, axis_out=None)
+    K.rbox(LENS, (cx + sx * 0.311, 0, 0.115), (0.004, 0.16, 0.035), r=0.002)       # safety scanner window
+  K.can(GRAPH, (cx + 0.255, 0, 0.21), "z", 0.036, 0.03, 16)                       # lidar
+  K.can(LENS, (cx + 0.255, 0, 0.222), "z", 0.037, 0.012, 16)
+  K.estop((cx - 0.20, -0.166, 0.15), "-y")
+  K.txt(INK_K, "MULE M-1", (cx + 0.10, -0.1655, 0.115), "-y", 0.022)
+  K.txt(INK_K, "MULE M-1", (cx - 0.10, 0.1655, 0.115), "+y", 0.022)
+
+  # ---- AMR lift plate (origin: plate top centre) ----------------------------------------------------
+  K.group = "amr_lift"
+  K.rbox(RUBBER, (0, 0, -0.006), (2 * H.PLATE_HX, 2 * H.PLATE_HY, 0.012), r=0.003)
+  K.rbox(YELLOW, (0, 0, -0.016), (2 * H.PLATE_HX - 0.02, 2 * H.PLATE_HY - 0.02, 0.008), r=0.003)
+  for sx in (-1, 1):
+    K.can(STEEL, (sx * 0.11, 0, -0.10), "z", 0.028, 0.08, 12)
+
+  # ---- nursery unloader frame (origin: lane centre on the floor, x = zone u, y = zone v) -------------
+  K.group = "nu_frame"
+  rx, rz = H.RAIL_DU, H.RAIL_Z
+  v0, v1 = H.RAIL_V0, H.RAIL_V1
+  K.extr(ALU, (rx, v0 - 0.06, rz), (rx, v1 + 0.06, rz), 0.07, 0.09)
+  K.rbox(STEEL, (rx + 0.039, (v0 + v1) / 2, rz), (0.008, v1 - v0 - 0.1, 0.02), r=0.002)       # linear guide
+  K.box(RUBBER, (rx - 0.0362, (v0 + v1) / 2, rz), (0.002, v1 - v0 - 0.2, 0.03))
+  for vv in (v0, (v0 + v1) / 2 + 0.6, v1):
+    K.extr(ALU, (rx, vv, 0.012), (rx, vv, rz - 0.045), 0.07, caps=None)
+    K.rbox(STEEL, (rx, vv, 0.006), (0.20, 0.20, 0.012), r=0.003)
+    for dx in (-0.07, 0.07):
+      for dy in (-0.07, 0.07):
+        K.bolt((rx + dx, vv + dy, 0.012), "z", 0.006, 0.004)
+    sg = 1 if vv == v0 else -1
+    K.tri_plate(GRAPH, (rx, vv + sg * 0.035, rz - 0.20), (rx, vv + sg * 0.035, rz - 0.045), (rx, vv + sg * 0.19, rz - 0.045), 0.008)
+  K.chain([rx - 0.06, v0 + 0.25, rz + 0.06], 1, v1 - v0 - 0.5, (0.05, 0.026), pitch=0.065)
+  K.box(GALV, (rx - 0.06, (v0 + v1) / 2, rz + 0.045), (0.07, v1 - v0 - 0.3, 0.003))
+  K.estop((rx - 0.036, v0, 1.0), "-x")
+  K.stack_light((rx, v0, rz + 0.045), r=0.02, seg=0.035, pole=0.10)
+  K.plate_label(["NURSERY LOADER NL-1"], (rx - 0.0355, v0 + 1.3, rz), "-x", 0.50, 0.044, bg=GRAPH, fg=INK_W, size=0.024)
+
+  # ---- unloader carriage with its cantilever arm (origin: rail centre) -------------------------------
+  K.group = "nu_carriage"
+  reach = -rx
+  K.rbox(GRAPH, (0.03, 0, 0.0), (0.15, 0.20, 0.17), r=0.012, seg=3)
+  K.rbox(YELLOW, (0.03, 0, 0.091), (0.156, 0.206, 0.012), r=0.004)
+  K.motor((-0.01, 0, 0.097), "z", 0.03, 0.08, body=GRAPH, fins=4, cap=GREEN)
+  for sy in (-1, 1):
+    K.extr(ALU, (0.08, sy * 0.062, 0.02), (reach + 0.075, sy * 0.062, 0.02), 0.04, 0.07, caps=YELLOW)
+    K.led_bar((reach / 2 + 0.08, sy * 0.0828, 0.02), (reach - 0.2, 0.0016, 0.008), GLOW, axis_out=None)
+  K.rbox(GRAPH, (reach, 0.062 + 0.02, 0.02), (0.13, 0.012, 0.10), r=0.003)          # z-drive housing at the arm tip
+  K.rbox(GRAPH, (reach, -0.062 - 0.02, 0.02), (0.13, 0.012, 0.10), r=0.003)
+  K.motor((reach + 0.03, 0.062 + 0.026, 0.02), "y", 0.024, 0.06, body=GRAPH, fins=3, cap=GREEN)
+  K.txt(INK_K, "NL-1", (reach / 2 + 0.08, -0.0832, 0.045), "-y", 0.02)
+
+  # ---- unloader head: ram + hook tool plate (origin: head body) -------------------------------------
+  K.group = "nu_head"
+  K.extr(ALU, (0, 0, -0.14), (0, 0, 0.40), 0.06, caps=DARK)
+  K.rbox(STEEL, (0.032, 0, 0.13), (0.006, 0.016, 0.50), r=0.002)
+  K.rbox(WHITE, (0, 0, -0.15), (0.42, 0.40, 0.022), r=0.008, seg=3)
+  K.rbox(GREEN, (0, 0, -0.137), (0.26, 0.26, 0.006), r=0.003)
+  K.rbox(GRAPH, (0, 0, -0.12), (0.11, 0.11, 0.04), r=0.006)
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      K.bolt((sx * 0.18, sy * 0.17, -0.139), "z", 0.006, 0.004)
+  K.txt(INK_K, "TRAY LIFT", (0, -0.2008, -0.15), "-y", 0.012)
+
+
+LEAF_G = mat("fleet_seedling_leaf", (0.30, 0.68, 0.22, 1), specular=0.3, shininess=0.4, roughness=0.5)
+LEAF_GL = mat("fleet_seedling_leaf_light", (0.52, 0.82, 0.30, 1), specular=0.3, shininess=0.4, roughness=0.5)
+
+
+def growline_meshes(K: Kit) -> None:
+  """Visual meshes for the Propagate -> Grow hand-off (growline.py): the fill of the tray of grown seedlings and the
+  telescopic tray gripper on rack shuttle 0. Frames match the bodies there."""
+  import growline as G
+  import seedline as S
+  TL, TW, TH = S.TL, S.TW, S.TH
+  rng = np.random.default_rng(23)
+  # ---- growing mix + 15 grown seedlings (origin: tray body = underside centre) -------------------------------
+  K.group = "gt_fill"
+  K.box(SOIL, (0, 0, S.CAP_TOP - 0.003), (TL - 0.010, TW - 0.010, 0.006))
+  for i in range(S.NX):
+    for j in range(S.NY):
+      cx, cy = S.cell_xy(i, j)
+      cx += float(rng.uniform(-0.006, 0.006)); cy += float(rng.uniform(-0.006, 0.006))
+      z0 = S.CAP_TOP
+      hgt = float(rng.uniform(0.05, 0.075))
+      K.can(SPROUT_S, (cx, cy, z0), "z", 0.0028, hgt * 0.55, 5, r1=0.002)
+      nl = int(rng.integers(6, 9))
+      a0 = float(rng.uniform(0, 6.28))
+      for k in range(nl):
+        a = a0 + k * 2.4 + float(rng.uniform(-0.25, 0.25))          # golden-angle rosette
+        young = k >= nl - 2
+        ln = float(rng.uniform(0.055, 0.078)) * (0.6 if young else 1.0)
+        wd = ln * float(rng.uniform(0.50, 0.62))
+        up = math.radians(float(rng.uniform(55, 70)) if young else float(rng.uniform(18, 42)))
+        ca, sa, cu, su = math.cos(a), math.sin(a), math.cos(up), math.sin(up)
+        base = np.array([cx, cy, z0 + hgt * (0.45 + 0.1 * k / nl)])
+        d = np.array([ca * cu, sa * cu, su]); w = np.array([-sa, ca, 0.0]); nrm = np.cross(d, w)
+        prof = [(0.0, 0.0, 0.0), (0.30, 0.5, 0.05), (0.62, 0.5, 0.07), (1.0, 0.0, -0.02), (0.62, -0.5, 0.07), (0.30, -0.5, 0.05), (0.5, 0.0, 0.0)]
+        vs = [tuple(base + ln * t * d + wd * q * w + ln * c * nrm) for (t, q, c) in prof]
+        K.add(LEAF_GL if young else LEAF_G, vs, [(0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 5, 6), (5, 0, 6)], double=True)
+
+  # ---- lettuce leaves that grow out of the shelved tray (growline.GrowthFX): base at the origin, blade along +x ----
+  for q, (ln, wd, m) in enumerate(((G.LEAF_LEN[0], 0.074, LEAF_G), (G.LEAF_LEN[1], 0.050, LEAF_GL))):
+    K.group = f"gh_leaf{q}"
+    nt, nq = 6, 4
+    vs, fs = [], []
+    for it in range(nt + 1):
+      t = it / nt
+      half = 0.5 * wd * (math.sin(math.pi * min(1.0, t * 1.08) ** 0.62) * 0.96 + 0.04)
+      for iq in range(nq + 1):
+        c = 2.0 * iq / nq - 1.0
+        ruff = 0.006 * math.sin(7.0 * t + 2.3 * c + q) * t
+        z = 0.30 * half * c * c + 0.16 * ln * t * t + ruff * abs(c)
+        vs.append((ln * t, half * c, z))
+    for it in range(nt):
+      for iq in range(nq):
+        o = it * (nq + 1) + iq
+        fs.append((o, o + nq + 1, o + nq + 2, o + 1))
+    K.add(m, vs, fs, double=True)
+
+  # ---- plugs for the towers: one seedling in its block of mix (origin: underside centre) ----------------------
+  def plug(c):
+    cx, cy, z = c
+    K.rbox(SOIL_D, (cx, cy, z + G.PLUG_H / 2), (G.PLUG_W, G.PLUG_W, G.PLUG_H), r=0.003)
+    a0 = float(rng.uniform(0, 6.28))
+    for k in range(5):
+      a = a0 + k * 2.4
+      ln = float(rng.uniform(0.040, 0.055)) * (0.65 if k >= 3 else 1.0)
+      up = math.radians(float(rng.uniform(25, 45)) if k < 3 else 62)
+      ca, sa, cu, su = math.cos(a), math.sin(a), math.cos(up), math.sin(up)
+      base = np.array([cx, cy, z + G.PLUG_H + 0.004 + 0.004 * k])
+      d = np.array([ca * cu, sa * cu, su]); w = np.array([-sa, ca, 0.0]); nrm = np.cross(d, w)
+      prof = [(0.0, 0.0, 0.0), (0.30, 0.5, 0.05), (0.62, 0.5, 0.07), (1.0, 0.0, -0.02), (0.62, -0.5, 0.07), (0.30, -0.5, 0.05), (0.5, 0.0, 0.0)]
+      vs = [tuple(base + ln * t * d + 0.55 * ln * q * w + ln * cc * nrm) for (t, q, cc) in prof]
+      K.add(LEAF_GL if k >= 3 else LEAF_G, vs, [(0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 5, 6), (5, 0, 6)], double=True)
+  K.group = "gp_plug"
+  plug((0.0, 0.0, 0.0))
+  K.group = "gp_fill"                      # the plugs that stay in cart 2's tray (the real ones are free bodies)
+  for i in range(S.NX):
+    for j in range(S.NY):
+      if (i, j) not in G.PL_CELLS:
+        cx, cy = S.cell_xy(i, j)
+        plug((cx, cy, 0.004))
+
+  # ---- tower planter: floor plate, turning column, lift carriage, boom with vacuum pad ------------------------
+  K.group = "pl_base"
+  K.rbox(GRAPH, (0, 0, 0.012), (0.44, 0.44, 0.024), r=0.01)
+  K.can(YELLOW, (0, 0, 0.024), "z", 0.16, 0.05, 20, bv=0.008)
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      K.bolt((sx * 0.18, sy * 0.18, 0.024), "z", 0.008, 0.005)
+  K.group = "pl_column"
+  K.can(GRAPH, (0, 0, 0.074), "z", 0.13, 0.12, 20, bv=0.01)
+  K.extr(ALU, (0, 0, 0.19), (0, 0, 2.25), 0.11, caps=DARK)
+  K.rbox(STEEL, (0.058, 0, 1.25), (0.006, 0.03, 1.9), r=0.002)
+  K.led_bar((-0.0562, 0, 1.25), (0.0016, 0.02, 1.6), GLOW, axis_out=-1)
+  K.stack_light((0, 0, 2.25), r=0.022, seg=0.035, pole=0.04)
+  K.plate_label(["TOWER PLANTER TP-1"], (0, -0.0556, 0.62), "-y", 0.10, 0.30, bg=GRAPH, fg=INK_W, size=0.012)
+  K.group = "pl_carriage"                  # origin: pad height on the column axis; the boom runs 0.30 above it
+  K.rbox(WHITE, (0.02, 0, 0.30), (0.22, 0.20, 0.16), r=0.012, seg=3)
+  K.rbox(GREEN, (0.02, 0, 0.384), (0.224, 0.204, 0.01), r=0.004)
+  K.motor((-0.06, 0, 0.385), "z", 0.03, 0.08, body=GRAPH, fins=4, cap=GREEN)
+  K.group = "pl_arm"                       # origin: vacuum pad face; boom tail runs back through the carriage
+  K.extr(ALU, (-1.02, 0, 0.30), (0.04, 0, 0.30), 0.05, 0.06, caps=YELLOW)
+  K.led_bar((-0.45, -0.0258, 0.30), (0.80, 0.0016, 0.008), GLOW, axis_out=None)
+  K.rbox(GRAPH, (0.0, 0, 0.27), (0.07, 0.07, 0.06), r=0.006)
+  K.can(STEEL, (0, 0, 0.03), "z", 0.009, 0.22, 10)
+  K.can(RUBBER, (0, 0, 0.0), "z", 0.018, 0.03, 14, r1=0.010)
+  K.hose(PIPE, [(0.0, 0.02, 0.24), (-0.05, 0.04, 0.20), (-0.12, 0.035, 0.27), (-0.20, 0.03, 0.30)], 0.004, 6, 5)
+
+  # ---- shuttle 0: bridge on the lift car that carries the telescopic gripper (origin: car) -------------------
+  fz = G.FORK_Z
+  K.group = "gs_bridge"
+  for sy in (-1, 1):
+    K.rbox(WHITE, (0, sy * 0.236, fz / 2 + 0.035), (0.36, 0.012, fz + 0.03), r=0.004)
+    K.rbox(GREEN, (0, sy * 0.2425, fz - 0.02), (0.30, 0.002, 0.05), r=0.001)
+    K.led_bar((0, sy * 0.2432, fz + 0.03), (0.26, 0.0016, 0.008), GLOW, axis_out=sy)
+    for sx in (-1, 1):
+      K.bolt((sx * 0.15, sy * 0.2425, 0.05), "y" if sy > 0 else "-y", 0.006, 0.004)
+  K.rbox(GRAPH, (0, 0, fz + 0.062), (0.50, 0.484, 0.024), r=0.006, seg=3)                       # fixed stage housing
+  for sy in (-1, 1):
+    K.rbox(STEEL, (0, sy * 0.10, fz + 0.046), (0.50, 0.03, 0.010), r=0.002)                    # guide rails under it
+  K.motor((0.0, 0.0, fz + 0.074), "x", 0.028, 0.12, body=GRAPH, fins=4, cap=GREEN)
+  K.txt(INK_W, "TRAY GRIPPER", (0.0, -0.2422, fz + 0.062), "-y", 0.014)
+  # ---- middle telescopic stage (origin: car + FORK_Z, slides along x) -----------------------------------------
+  K.group = "gs_mid"
+  K.rbox(ALU, (0, 0, 0.032), (0.72, 0.26, 0.012), r=0.003)
+  for sy in (-1, 1):
+    K.rbox(STEEL, (0, sy * 0.10, 0.041), (0.72, 0.024, 0.008), r=0.002)
+    K.rbox(STEEL, (0, sy * 0.115, 0.022), (0.70, 0.02, 0.008), r=0.002)
+  K.box(RUBBER, (0, 0, 0.0255), (0.68, 0.016, 0.002))                                            # drive belt
+  for sx in (-1, 1):
+    K.rbox(YELLOW, (sx * 0.356, 0, 0.032), (0.010, 0.26, 0.020), r=0.003)
+  # ---- gripper head (origin: head body; hook fingers are MuJoCo boxes) ----------------------------------------
+  K.group = "gs_head"
+  K.rbox(WHITE, (0, 0, 0.004), (0.44, 0.42, 0.022), r=0.008, seg=3)
+  K.rbox(GREEN, (0, 0, 0.0155), (0.30, 0.20, 0.002), r=0.003)
+  for sy in (-1, 1):
+    K.rbox(GRAPH, (0, sy * 0.19, -0.016), (0.26, 0.05, 0.02), r=0.004)                         # finger actuators
+    K.rbox(STEEL, (0, sy * 0.115, 0.018), (0.40, 0.03, 0.008), r=0.002)
+    K.led_bar((0, sy * 0.2108, 0.004), (0.20, 0.0016, 0.006), GLOW, axis_out=sy)
+  for sx in (-1, 1):
+    K.led_bar((sx * 0.2208, 0, 0.004), (0.0016, 0.20, 0.006), LED_G, axis_out=sx)
+    K.rbox(DARK, (sx * 0.20, 0.0, -0.014), (0.02, 0.04, 0.016), r=0.003)                         # tray sensor
+
+
+def living_meshes(K: Kit) -> None:
+  """Machines of the living farm's crate flow (flow.py): the porter's conveyor deck, the Pack lid press, crate lids,
+  the Store palletiser and the empties dispenser. Frames match the bodies there."""
+  import flow as F
+  D, CL, CW, CH, LT = F.DECK, F.CR_L, F.CR_W, F.CR_H, F.LID_T
+  # ---- porter deck (on top of the AMR base; origin on the floor, x forward) ----
+  K.group = "lv_porter"
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      K.extr(ALU, (sx * 0.20, sy * 0.125, 0.232), (sx * 0.20, sy * 0.125, D - 0.05), 0.024, caps=None)
+  K.rbox(GRAPH, (0, 0, D - 0.043), (0.57, 0.39, 0.022), r=0.006)
+  for sy in (-1, 1):
+    K.rbox(WHITE, (0, sy * 0.186, D - 0.012), (0.58, 0.022, 0.056), r=0.007, seg=3)
+    K.led_bar((0, sy * 0.1978, D - 0.012), (0.42, 0.0016, 0.008), GLOW)
+    K.rbox(GREEN, (0.262, sy * 0.186, D + 0.022), (0.05, 0.024, 0.014), r=0.004)
+  for i in range(8):
+    K.can(ROLLER, (-0.238 + i * 0.068, -0.172, D - 0.014), "y", 0.014, 0.344, 12)
+  for sx in (-1, 1):
+    K.rbox(GRAPH, (sx * 0.283, 0, D - 0.022), (0.012, 0.35, 0.03), r=0.003)
+  K.motor((-0.20, 0.10, D - 0.075), "x", 0.022, 0.09)
+  K.plate_label(["RF1  PORTER"], (0.0, -0.1975, D - 0.036), "-y", 0.17, 0.022, bg=GRAPH, fg=INK_W)
+  K.can(ALU, (-0.262, 0.15, D + 0.01), "z", 0.008, 0.20, 8)
+  K.can(DARK, (-0.262, 0.15, D + 0.21), "z", 0.019, 0.008, 12)
+  K.can(GLOW, (-0.262, 0.15, D + 0.218), "z", 0.017, 0.026, 12)
+  K.can(DARK, (-0.262, 0.15, D + 0.244), "z", 0.019, 0.006, 12, bv=0.003)
+  # ---- crate lid (origin: underside centre) ----
+  K.group = "lv_lid"
+  K.rbox(WHITE, (0, 0, LT / 2), (CL + 0.014, CW + 0.014, LT), r=0.005, seg=3)
+  K.rbox(WHITE, (0, 0, LT + 0.002), (CL - 0.06, CW - 0.06, 0.006), r=0.003)
+  K.plate_label(["ROBOFARM ONE", "FRESH  GROWN ON MARS"], (0, 0, LT + 0.005), "+z", 0.22, 0.07, bg=GREEN, fg=INK_W, th=0.0015)
+  for sx in (-1, 1):
+    K.rbox(GREEN, (sx * (CL / 2 + 0.006), 0, LT / 2 - 0.008), (0.006, 0.10, 0.032), r=0.002)
+  # ---- lid press on the Pack apron (origin on the floor; x across the porter's spur, posts at +-0.46) ----
+  K.group = "lv_lidder"
+  for sx in (-1, 1):
+    K.rbox(GRAPH, (sx * 0.46, 0, 0.012), (0.20, 0.30, 0.024), r=0.008)
+    K.extr(ALU, (sx * 0.46, 0, 0.024), (sx * 0.46, 0, 1.62), 0.08)
+    for by in (-0.11, 0.11):
+      K.bolt((sx * 0.46 + 0.07, by, 0.024), "z", 0.008, 0.006)
+      K.bolt((sx * 0.46 - 0.07, by, 0.024), "z", 0.008, 0.006)
+    K.rbox(GREEN, (sx * 0.46, 0, 0.42), (0.086, 0.086, 0.06), r=0.004)
+    K.led_bar((sx * 0.416, 0, 0.78), (0.0016, 0.014, 0.62), LED_G)                     # light curtain
+    K.tri_plate(STEEL, (sx * 0.42, 0, 1.60), (sx * 0.26, 0, 1.60), (sx * 0.42, 0, 1.44), 0.008)
+  K.extr(ALU, (-0.52, 0, 1.66), (0.52, 0, 1.66), 0.10)
+  K.rbox(WHITE, (0, 0, 1.36), (0.54, 0.44, 0.50), r=0.025, seg=3)                      # lid magazine
+  K.rbox(GREEN, (0, 0, 1.165), (0.546, 0.446, 0.05), r=0.02)
+  K.rbox(GRAPH, (0, 0, 1.105), (0.50, 0.40, 0.012), r=0.006)
+  K.rbox(CLEAR, (0, -0.2215, 1.42), (0.34, 0.003, 0.24), r=0.001)
+  for k in range(7):                                                                     # lids stacked behind the window
+    K.rbox(WHITE, (0, -0.19, 1.315 + 0.03 * k), (0.32, 0.03, 0.012), r=0.002)
+  K.plate_label(["LID PRESS", "PACK 01"], (0, -0.2215, 1.225), "-y", 0.26, 0.07)
+  K.plate_label(["LID PRESS", "PACK 01"], (0, 0.2215, 1.36), "+y", 0.30, 0.09)
+  K.led_bar((0, -0.0515, 1.66), (0.60, 0.0016, 0.014), GLOW)
+  K.stack_light((0.36, 0.0, 1.71))
+  K.estop((-0.46, -0.041, 1.05), "-y")
+  K.warn((0.46, -0.041, 1.10), "-y", 0.06)
+  K.motor((0, 0.0, 1.71), "z", 0.035, 0.12)
+  # ---- press ram (origin: 8 mm above the lid it carries; the rod runs up into the magazine) ----
+  K.group = "lv_lid_ram"
+  K.can(STEEL, (0, 0, 0.024), "z", 0.022, 0.70, 14)
+  K.can(GRAPH, (0, 0, 0.024), "z", 0.04, 0.03, 14, bv=0.005)
+  K.rbox(GRAPH, (0, 0, 0.012), (0.30, 0.22, 0.024), r=0.008)
+  for sx in (-1, 1):
+    for sy in (-1, 1):
+      K.can(RUBBER, (sx * 0.11, sy * 0.07, -0.008), "z", 0.018, 0.010, 12)
+      K.can(BRASS, (sx * 0.11, sy * 0.07, 0.024), "z", 0.008, 0.012, 8)
+  # ---- palletiser frame at Store + Ship (origin on the floor at the rail line; y along the forklift bay) ----
+  K.group = "lv_pz_frame"
+  RZ_, V0, V1 = F.PZ_RAIL_Z, F.PZ_V0, F.PZ_V1
+  for i, pv in enumerate((V0 - 0.05, V1 + 0.05)):
+    K.rbox(GRAPH, (0, pv, 0.015), (0.40, 0.40, 0.03), r=0.01)
+    for bx in (-0.15, 0.15):
+      for by in (-0.15, 0.15):
+        K.bolt((bx, pv + by, 0.03), "z", 0.010, 0.008)
+    K.extr(ALU, (0, pv, 0.03), (0, pv, RZ_), 0.12)
+    K.rbox(PIPE, (0, pv, 0.45), (0.128, 0.128, 0.10), r=0.005)
+    sg = 1 if i == 0 else -1
+    K.tri_plate(STEEL, (0, pv + sg * 0.06, RZ_ - 0.02), (0, pv + sg * 0.42, RZ_ - 0.02), (0, pv + sg * 0.06, RZ_ - 0.40), 0.01)
+  K.extr(ALU, (0, V0 - 0.22, RZ_ + 0.07), (0, V1 + 0.22, RZ_ + 0.07), 0.14)
+  K.rbox(STEEL, (-0.074, (V0 + V1) / 2, RZ_ + 0.07), (0.008, V1 - V0 + 0.2, 0.03), r=0.002)       # linear guide
+  K.led_bar((-0.0715, (V0 + V1) / 2, RZ_ + 0.115), (0.0016, V1 - V0, 0.008), LED_UV)
+  K.chain((0.085, V0, RZ_ + 0.16), 1, V1 - V0, (0.05, 0.03))
+  K.stack_light((0.0, V0 - 0.05, RZ_ + 0.145))
+  K.plate_label(["PALLETISER", "STORE 01"], (-0.0605, V0 - 0.05, 1.45), "-x", 0.11, 0.07)
+  K.estop((-0.0605, V0 - 0.05, 1.15), "-x")
+  K.rbox(WHITE, (0.09, V0 - 0.05, 1.20), (0.07, 0.30, 0.44), r=0.012)                             # control cabinet
+  K.led_bar((0.126, V0 - 0.05, 1.33), (0.0016, 0.16, 0.05), LED_G)
+  # ---- carriage + cantilever arm (origin at rail height; the arm runs along -x) ----
+  K.group = "lv_pz_car"
+  K.rbox(PIPE, (0, 0, 0.07), (0.23, 0.33, 0.23), r=0.025, seg=3)
+  K.motor((0.0, 0.165, 0.09), "y", 0.04, 0.13)
+  K.extr(ALU, (-0.115, 0, -0.03), (-1.62, 0, -0.03), 0.10, 0.09)
+  K.rbox(PIPE, (-1.63, 0, -0.03), (0.02, 0.11, 0.105), r=0.006)
+  K.tri_plate(STEEL, (-0.115, 0, 0.02), (-0.70, 0, 0.02), (-0.115, 0, 0.19), 0.01)
+  K.rbox(STEEL, (-0.86, 0, 0.017), (1.44, 0.03, 0.006), r=0.001)
+  K.chain((-1.55, 0.062, 0.0), 0, 1.40, (0.035, 0.02))
+  K.plate_label(["RF1  PALLETISER"], (-0.80, -0.0455, -0.03), "-y", 0.36, 0.045, bg=WHITE)
+  # ---- trolley on the arm ----
+  K.group = "lv_pz_trolley"
+  K.rbox(GRAPH, (0, 0, -0.03), (0.19, 0.16, 0.16), r=0.012)
+  K.motor((0.0, -0.08, 0.0), "-y", 0.03, 0.09)
+  K.led_bar((0, 0.0808, -0.03), (0.10, 0.0016, 0.012), LED_UV)
+  # ---- hoist mast + crate gripper (origin: underside of the gripper frame = top of the crate it holds) ----
+  K.group = "lv_pz_head"
+  K.extr(ALU, (0, 0, 0.07), (0, 0, 2.66), 0.056)
+  K.can(GRAPH, (0, 0, 0.026), "z", 0.05, 0.05, 14, bv=0.006)
+  K.rbox(PIPE, (0, 0, 0.014), (CW + 0.07, CL + 0.07, 0.026), r=0.01, seg=3)
+  for sy in (-1, 1):
+    K.rbox(GRAPH, (0, sy * (CL / 2 + 0.020), -0.04), (CW - 0.04, 0.012, 0.11), r=0.004)
+    K.rbox(RUBBER, (0, sy * (CL / 2 + 0.013), -0.06), (CW - 0.08, 0.004, 0.05), r=0.001)
+    K.motor((0.06, sy * (CL / 2 - 0.02), 0.027), "z", 0.018, 0.05)
+  K.led_bar((CW / 2 + 0.0358, 0, 0.014), (0.0016, 0.20, 0.010), LED_UV)
+  K.led_bar((-CW / 2 - 0.0358, 0, 0.014), (0.0016, 0.20, 0.010), LED_UV)
+  # ---- empties dispenser (origin on the floor; crate long side along y; crates rise out of the top) ----
+  K.group = "lv_disp"
+  hw, hl, Z = CW / 2 + 0.04, CL / 2 + 0.04, F.DISP_Z
+  K.rbox(GRAPH, (0, 0, 0.02), (2 * hw + 0.10, 2 * hl + 0.10, 0.04), r=0.01)
+  for px, py, sx, sy in ((hw, 0, 0.024, 2 * hl + 0.024), (-hw, 0, 0.024, 2 * hl + 0.024), (0, hl, 2 * hw, 0.024), (0, -hl, 2 * hw, 0.024)):
+    K.rbox(WHITE, (px, py, Z / 2 + 0.01), (sx, sy, Z - 0.06), r=0.006)
+  for px, py, sx, sy in ((hw, 0, 0.030, 2 * hl + 0.03), (-hw, 0, 0.030, 2 * hl + 0.03), (0, hl, 2 * hw + 0.03, 0.030), (0, -hl, 2 * hw + 0.03, 0.030)):
+    K.rbox(GRAPH, (px, py, Z - 0.022), (sx, sy, 0.016), r=0.004)
+    K.box(LED_UV, (px, py, Z - 0.012), (max(sx - 0.02, 0.008), max(sy - 0.02, 0.008), 0.004))
+  K.rbox(PIPE, (hw + 0.0125, 0, 0.50), (0.004, 2 * hl - 0.06, 0.12), r=0.001)
+  K.plate_label(["CLEAN", "CRATES"], (hw + 0.0125, 0, 0.68), "+x", 0.24, 0.10)
+  K.plate_label(["CLEAN", "CRATES"], (-hw - 0.0125, 0, 0.60), "-x", 0.24, 0.10)
+  K.estop((0.0, -hl - 0.0125, 0.62), "-y")
+
+
+  # ---- robot forklift (body origin on the floor, +y towards the dock; the forks ride the lift body) ----
+  K.group = "lv_forklift"
+  K.rbox(WHITE, (0, -0.95, 0.47), (0.96, 1.30, 0.50), r=0.07, seg=3)                 # battery body
+  K.rbox(GRAPH, (0, -1.66, 0.44), (0.92, 0.24, 0.62), r=0.09, seg=3)                 # counterweight
+  K.rbox(GREEN, (0, -0.98, 0.745), (0.80, 1.00, 0.06), r=0.025, seg=3)               # hood
+  K.rbox(GRAPH, (0, -0.95, 0.20), (1.00, 1.36, 0.06), r=0.02)                        # skirt
+  for sx in (-1, 1):
+    K.wheel((sx * 0.50, -0.34, 0.21), "x", 0.21, 0.15, n=22)
+    K.wheel((sx * 0.44, -1.48, 0.16), "x", 0.16, 0.12, n=20)
+    K.rbox(GRAPH, (sx * 0.50, -0.34, 0.40), (0.19, 0.56, 0.10), r=0.04)               # mudguard
+    K.led_bar((sx * 0.4815, -0.95, 0.56), (0.0016, 0.80, 0.014), GLOW)
+    K.plate_label(["RF1  FORKLIFT"], (sx * 0.481, -0.95, 0.44), "+x" if sx > 0 else "-x", 0.50, 0.07, bg=WHITE, fg=INK_G)
+    K.extr(STEEL, (sx * 0.31, -0.07, 0.10), (sx * 0.31, -0.07, 2.25), 0.075, 0.11)    # mast uprights
+    K.extr(STEEL, (sx * 0.24, -0.075, 0.20), (sx * 0.24, -0.075, 2.05), 0.05, 0.07, caps=None)
+    K.can(STEEL, (sx * 0.12, -0.14, 0.25), "z", 0.028, 1.55, 12)                      # lift cylinders
+    K.can(ALU, (sx * 0.12, -0.14, 1.80), "z", 0.018, 0.35, 10)
+  for z in (0.30, 1.25, 2.20):
+    K.rbox(STEEL, (0, -0.08, z), (0.70, 0.06, 0.08), r=0.01)
+  K.chain((0.0, -0.11, 0.35), 2, 1.7, (0.05, 0.02))
+  K.led_bar((0, -1.782, 0.52), (0.60, 0.0016, 0.03), LED_R)                           # tail light
+  K.led_bar((0, -0.297, 0.62), (0.70, 0.0016, 0.02), GLOW)
+  K.warn((0.0, -1.781, 0.36), "-y", 0.10)
+  # sensor mast: lidar puck, beacon
+  K.can(ALU, (0, -1.35, 0.775), "z", 0.03, 0.55, 12)
+  K.can(GRAPH, (0, -1.35, 1.325), "z", 0.07, 0.07, 18, bv=0.008)
+  K.can(LENS, (0, -1.35, 1.345), "z", 0.072, 0.03, 18)
+  K.stack_light((0.0, -1.35, 1.395), r=0.03, seg=0.05, pole=0.06)
+  K.estop((0.0, -1.781, 0.66), "-y")
+  for sx in (-1, 1):                                                                  # camera pods
+    K.rbox(GRAPH, (sx * 0.36, -0.42, 0.80), (0.10, 0.08, 0.06), r=0.015)
+    K.can(LENS, (sx * 0.36, -0.38, 0.80), "y", 0.02, 0.012, 12)
+  K.group = "lv_fork"                                                                 # in the lift body's frame (pallet centre)
+  K.rbox(GRAPH, (0, -0.585, 0.33), (0.84, 0.035, 0.50), r=0.01)                       # carriage plate
+  for x in (-0.36, -0.18, 0.0, 0.18, 0.36):                                           # load backrest
+    K.rbox(STEEL, (x, -0.585, 0.85), (0.025, 0.025, 0.56), r=0.004)
+  K.rbox(STEEL, (0, -0.585, 1.13), (0.76, 0.03, 0.03), r=0.004)
+  for sx in (-1, 1):
+    K.rbox(STEEL, (sx * 0.20, -0.01, 0.055), (0.11, 1.12, 0.04), r=0.012)             # fork blade
+    K.rbox(STEEL, (sx * 0.20, -0.555, 0.26), (0.11, 0.045, 0.45), r=0.012)            # fork heel
+    K.rbox(HAZARD, (sx * 0.20, 0.54, 0.0555), (0.112, 0.06, 0.041), r=0.012)
 
 
 def boom(K: Kit) -> None:
@@ -1071,12 +1604,19 @@ def boom(K: Kit) -> None:
     K.box(GLOW, (x, 0, -0.0405), (0.04, 0.02, 0.001))
 
   # ---- mist cones ---------------------------------------------------------------------------------------------------
-  K.group = "boom_mist"
-  for k in range(15):
-    ux = -hs + 0.3 + k * (span - 0.6) / 14
-    with K.at((ux, 0, -0.095), AX["-z"]):
-      K.lathe2(MIST, [(0.17, 0.80), (0.006, 0.0)], 12, cap0=False, cap1=False)
-      K.lathe2(MIST, [(0.08, 0.55), (0.004, 0.0)], 10, cap0=False, cap1=False)
+  # seedling parts (sprouts.py): stem with its base at the origin; one seed leaf lying along +x from the origin
+  K.group = "sprout_stem"
+  K.can(SPROUT_S, (0, 0, 0), "z", 0.0019, 0.0285, 6, r1=0.0014)
+  K.group = "sprout_leaf"
+  with K.at((0.0110, 0, 0), None, (0.0105, 0.0060, 0.0011)):
+    K.ball(SPROUT_L, (0, 0, 0), 1.0, n=10, k=4)
+  # fine mist: small clusters of droplets (mist.py moves them from the nozzles down onto the plants)
+  drng = np.random.default_rng(5)
+  for q in range(4):
+    K.group = f"mist_puff{q}"
+    for _ in range(12):
+      p = drng.normal(0.0, 0.024, 3)
+      K.ball(DROPLET, (float(p[0]), float(p[1]), float(p[2]) * 1.6), float(drng.uniform(0.003, 0.0055)), n=6, k=3)
 
 
 def turntable(K: Kit) -> None:
@@ -1262,6 +1802,9 @@ def build() -> dict:
   shuttle(K)
   carousel(K)
   seeder(K)
+  handoff_meshes(K)
+  growline_meshes(K)
+  living_meshes(K)
   boom(K)
   turntable(K)
   express(K)

@@ -292,7 +292,7 @@ def build_wear_clutter(B: Builder) -> None:
     _fire_point(B, Frame(x, y, math.radians(a) + math.pi / 2))
     if z.key in ("reset", "pack", "propagate", "grow", "care", "harvest"):
       a = z.theta - z.span / 2 + 3.4
-      x, y = L.polar(r + 0.5, a)
+      x, y = L.polar(L.ZONE_R_OUT - 1.6 if z.key == "propagate" else r + 0.5, a)      # propagate: the cart run to the grow racks passes the Loop end
       _hose_station(B, Frame(x, y, math.radians(a) - math.pi / 2 + 0.35), rng)
     if z.key in ("seed", "care", "pack", "hall"):
       a = z.theta - z.span / 2 + 3.6

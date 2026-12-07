@@ -8,7 +8,7 @@ actuators (no welds, no teleports):
     FANUC CRX-10iA/L. Like the Unitree G1s, mobile robots ride an actuated
     planar base (x, y, yaw) while their own joints are position-controlled.
   * Motorized machines built from primitives: Harvest Express roller conveyor,
-    rack shuttle lifts, tower carousels, gantry seeder, misting boom,
+    rack shuttle lifts, tower carousels, seeding line (seedline.py), misting boom,
     pollinator drones, UV-C robot, robot forklift, harvest turntable.
 
 `FleetController.pre_step` writes actuator targets every physics step.
@@ -217,7 +217,7 @@ def _paths() -> dict[str, Path]:
       "m20": Path(racetrack("grow", -0.55, 0.55, -4.6, 4.2), 0.9),
       "g2": Path(racetrack("harvest", -0.45, 0.45, -4.4, 3.6), 0.45),
       "uvc": Path([L.zone_point("reset", 2.25 * math.cos(a), -2.3 + 2.25 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)], 0.35),
-      "tug": Path(loop_circle(7.65, clockwise=False), 1.1, phase=0.4),
+      "tug": Path(loop_circle(7.4, clockwise=False), 1.1, phase=0.4),
   }
 
 
@@ -294,6 +294,17 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     for k in range(3):
       base.add_geom(name=f"m20_scan_{k}", type=BOX, pos=[0, 0, 0.45 + 0.28 * k], size=[0.04, 0.12, 0.03], material="fl_glow", mass=0.0, **_VIS)
 
+  mat("fl_scan", [0.30, 1.0, 0.55, 0.16], emission=1.0, specular=0.0, shininess=0.0)
+  mat("fl_scan_line", [0.55, 1.0, 0.70, 0.9], emission=1.0, specular=0.0, shininess=0.0)
+  for sg, nm in ((1, "l"), (-1, "r")):      # sweeping scan light towards the rack on each side
+    sc = base.add_body(name=f"m20_scan_{nm}", pos=[0, sg * 0.05, 1.02])
+    _inertial(sc, 0.2, (0.1, 0.1, 0.1))
+    sc.add_joint(name=f"m20_scan_{nm}", type=HINGE, axis=[sg, 0, 0], range=[-0.7, 1.2], damping=0.5)
+    _pos_act(spec, f"m20_scan_{nm}", f"m20_scan_{nm}", 40.0, -0.7, 1.2)
+    sc.add_geom(name=f"m20_scan_{nm}_head", type=BOX, pos=[0, sg * 0.03, 0], size=[0.05, 0.03, 0.02], material="fl_dark", mass=0.0, **_VIS)
+    sc.add_geom(name=f"m20_scan_{nm}_fan", type=BOX, pos=[0, sg * 0.95, 0], size=[0.22, 0.90, 0.0015], material="fl_scan", mass=0.0, **_VIS)
+    sc.add_geom(name=f"m20_scan_{nm}_line", type=BOX, pos=[0, sg * 1.85, 0], size=[0.24, 0.006, 0.006], material="fl_scan_line", mass=0.0, **_VIS)
+
   # ---- Harvest porter (AgiBot G2) in the berry rows --------------------------
   x, y, yaw = paths["g2"].at(0.0)
   base = add_planar_base(spec, world, "g2_", (x, y), yaw, 0.0, 120.0)
@@ -367,12 +378,13 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
 
   # ---- Rack shuttle lifts in the Grow zone ----------------------------------
   gyaw = L.zone_yaw("grow")
+  shuttle_cars = []
   for s, ua in enumerate(L.GROW_SHUTTLE_AISLES):
     px, py = L.zone_point("grow", ua, 1.2)
     mast = world.add_body(name=f"shuttle{s}", pos=[px, py, 0.0], quat=quat_z(gyaw))
     _inertial(mast, 80.0, (0.5, 0.6, 4.0), (0, 0, 2.0))
-    mast.add_joint(name=f"shuttle{s}_run", type=SLIDE, axis=[0, 1, 0], range=[-2.3, 2.3], damping=400.0)
-    _pos_act(spec, f"shuttle{s}_run", f"shuttle{s}_run", 4000.0, -2.3, 2.3)
+    mast.add_joint(name=f"shuttle{s}_run", type=SLIDE, axis=[0, 1, 0], range=[-3.3, 2.3], damping=400.0)
+    _pos_act(spec, f"shuttle{s}_run", f"shuttle{s}_run", 4000.0, -3.3, 2.3)
     P(world, "shuttle_rail", f"cp_fl_shuttle{s}_rail", pos=(px, py, 0.0), quat=quat_z(gyaw))
     smesh = P(mast, "shuttle_mast", f"shuttle{s}_mast")
     if not smesh:
@@ -384,23 +396,18 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
     car = mast.add_body(name=f"shuttle{s}_car", pos=[0, 0, 0.45])
     _inertial(car, 12.0, (0.6, 0.6, 0.2))
     car.add_joint(name=f"shuttle{s}_lift", type=SLIDE, axis=[0, 0, 1], range=[0.0, 3.5], damping=120.0)
-    _pos_act(spec, f"shuttle{s}_lift", f"shuttle{s}_lift", 1500.0, 0.0, 3.5)
+    _pos_act(spec, f"shuttle{s}_lift", f"shuttle{s}_lift", 6000.0, 0.0, 3.5)
     if not P(car, "shuttle_car", f"shuttle{s}_car"):
       car.add_geom(name=f"shuttle{s}_plate", type=BOX, pos=[0, 0, 0.0], size=[0.20, 0.27, 0.02], material="fl_steel", mass=0.0, **_VIS)
-    fork = car.add_body(name=f"shuttle{s}_fork", pos=[0, 0, 0.03])
-    _inertial(fork, 3.0, (0.6, 0.5, 0.05))
-    fork.add_joint(name=f"shuttle{s}_reach", type=SLIDE, axis=[1, 0, 0], range=[-0.75, 0.75], damping=40.0)
-    _pos_act(spec, f"shuttle{s}_reach", f"shuttle{s}_reach", 400.0, -0.75, 0.75)
-    if not P(fork, "shuttle_fork", f"shuttle{s}_fork"):
-      fork.add_geom(name=f"shuttle{s}_tray", type=BOX, pos=[0, 0, 0.012], size=[0.30, 0.22, 0.012], material="fl_white", mass=0.0, **_VIS)
-    for k in range(6):
-      fork.add_geom(name=f"shuttle{s}_plant{k}", type=MESH, meshname="lettuce_aero_mesh", material="lettuce_green_mat",
-                    pos=[-0.2 + 0.2 * (k % 3), -0.1 + 0.2 * (k // 3), 0.03], mass=0.0, **_VIS)
+    shuttle_cars.append(car)      # both carry the real tray gripper (growline.py)
 
   # ---- Tower carousels in the Grow zone -------------------------------------
+  import growline as _gl
+  carousel_hubs = []
   for c, (u, v) in enumerate(L.GROW_CAROUSELS):
     px, py = L.zone_point("grow", u, v)
     hub = world.add_body(name=f"carousel{c}", pos=[px, py, 0.12])
+    carousel_hubs.append(hub)
     _inertial(hub, 40.0, (1.6, 1.6, 2.6), (0, 0, 1.3))
     hub.add_joint(name=f"carousel{c}_j", type=HINGE, axis=[0, 0, 1], damping=4.0)
     _vel_act(spec, f"carousel{c}", f"carousel{c}_j", 30.0)
@@ -419,42 +426,33 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
         for p in range(3):
           ang = a + p * 2.1 + ring * 0.7
           ax = np.array([math.cos(ang), math.sin(ang), 0.75]); ax /= np.linalg.norm(ax)
+          if c == 0 and (t, ring, p) in _gl.PL_POCKETS:      # empty cup: the tower planter sets a seedling in here
+            continue
           hub.add_geom(name=f"carousel{c}_t{t}_l{ring}_{p}", type=MESH, meshname="lettuce_aero_mesh",
                        material="lettuce_red_mat" if (ring + t) % 4 == 2 else "lettuce_green_mat",
                        pos=[tx + 0.075 * math.cos(ang), ty + 0.075 * math.sin(ang), 0.35 + ring * 0.34], zaxis=ax.tolist(), mass=0.0, **_VIS)
 
-  # ---- Gantry seeder over the Seed line -------------------------------------
+  # ---- Seeding line on the Seed table: destack, fill, dibble, vacuum-sow, cover ----
   su, sv, slen, swid, sz = L.SEED_LINE
   px, py = L.zone_point("seed", su, sv)
-  syaw = L.zone_yaw("seed")
-  gb = world.add_body(name="seeder", pos=[px, py, sz], quat=quat_z(syaw))
-  for sg in (() if P(gb, "seeder_frame", "cp_fl_seeder_frame") else (-1, 1)):
-    gb.add_geom(name=f"seeder_rail{sg}", type=BOX, pos=[0, sg * (swid / 2 + 0.06), 0.55], size=[slen / 2, 0.03, 0.03], material="fl_steel", mass=0.0, contype=0, conaffinity=0, group=2)
-    for ex in (-1, 1):
-      gb.add_geom(name=f"seeder_post{sg}{ex}", type=BOX, pos=[ex * (slen / 2 - 0.03), sg * (swid / 2 + 0.06), 0.26], size=[0.03, 0.03, 0.27], material="fl_steel", mass=0.0, contype=0, conaffinity=0, group=2)
-  br = gb.add_body(name="seeder_bridge", pos=[0, 0, 0.62])
-  _inertial(br, 8.0, (0.2, 1.0, 0.1))
-  br.add_joint(name="seeder_x", type=SLIDE, axis=[1, 0, 0], range=[-slen / 2 + 0.2, slen / 2 - 0.2], damping=60.0)
-  _pos_act(spec, "seeder_x", "seeder_x", 900.0, -slen / 2 + 0.2, slen / 2 - 0.2)
-  if not P(br, "seeder_bridge", "seeder_bridge"):
-    br.add_geom(name="seeder_beam", type=BOX, size=[0.05, swid / 2 + 0.10, 0.04], material="fl_yellow", mass=0.0, **_VIS)
-  hd = br.add_body(name="seeder_head", pos=[0, 0, -0.06])
-  _inertial(hd, 2.0, (0.15, 0.15, 0.3))
-  hd.add_joint(name="seeder_y", type=SLIDE, axis=[0, 1, 0], range=[-0.3, 0.3], damping=20.0)
-  hd.add_joint(name="seeder_z", type=SLIDE, axis=[0, 0, 1], range=[-0.30, 0.0], damping=20.0)
-  _pos_act(spec, "seeder_y", "seeder_y", 300.0, -0.3, 0.3)
-  _pos_act(spec, "seeder_z", "seeder_z", 300.0, -0.30, 0.0)
-  hmesh = P(hd, "seeder_head", "seeder_head")
-  # SimReady Robotiq Hand-E on the back of the seeding head: lifts the pulp trays on and off the line
-  if load_robot("robotiq_hand_e") is not None:
-    hd.add_geom(name="seeder_he_bracket", type=BOX, pos=[-0.075, 0.0, 0.02], size=[0.045, 0.045, 0.012], material="fl_dark", mass=0.0, **_VIS)
-    hd.add_geom(name="seeder_he_post", type=CYL, pos=[-0.075, 0.0, -0.005], size=[0.02, 0.02], material="fl_steel", mass=0.0, **_VIS)
-    add_usd_robot(spec, hd, "robotiq_hand_e", "seeder_he_", [-0.075, 0.0, -0.025], quat=[0.0, 1.0, 0.0, 0.0], kp=60.0)
-  if not hmesh:
-    hd.add_geom(name="seeder_hopper", type=BOX, pos=[0, 0, -0.02], size=[0.07, 0.07, 0.07], material="fl_white", mass=0.0, **_VIS)
-    hd.add_geom(name="seeder_band", type=BOX, pos=[0, 0, 0.03], size=[0.072, 0.072, 0.012], material="fl_yellow", mass=0.0, **_VIS)
-  for k in range(0 if hmesh else 4):
-    hd.add_geom(name=f"seeder_nozzle{k}", type=CYL, pos=[-0.045 + 0.03 * k, 0, -0.14], size=[0.006, 0.05], material="fl_steel", mass=0.0, **_VIS)
+  import seedline
+  seedline.add_seed_line(spec, world, [px, py, sz], L.zone_yaw("seed"), pack=P)
+  # ---- Seed -> Propagate hand-off: germination cart on an AMR, nursery unloader ----
+  import handoff
+  handoff.add_handoff(spec, world, pack=P)
+  # ---- Propagate -> Grow: tray of grown seedlings, cart run to rack A, shuttle 0 shelves it ----
+  import growline
+  _gm = lambda g: (f"{groups[g][0]['name']}_mesh", groups[g][0]["material"]) if groups.get(g) else (None, None)
+  growline.add_growline(spec, world, shuttle_cars[0], pack=P, leaf_meshes=(_gm("gh_leaf0"), _gm("gh_leaf1")), car1=shuttle_cars[1], hub=carousel_hubs[0])
+  # ---- the batch loop: bench twins, harvest cell at the rack A station (lifecycle.py) ----
+  import lifecycle
+  info["lifecycle"] = lifecycle.add_lifecycle(spec, world, groups)
+  # ---- crate flow: porter, lidder, palletiser, dispenser (flow.py) ----
+  import flow
+  info["flow"] = flow.add_flow(spec, world, groups, lifecycle.attach)
+  # ---- Grow lights: individual RGB LED chips on every rack bar + real RGB light rigs (runtime adjustable) ----
+  import growlights
+  growlights.add_grow_lights(spec, world, carousel_hubs)
 
   # ---- Misting boom over the nursery benches --------------------------------
   px, py = L.zone_point("propagate", 0.0, 0.0)
@@ -469,13 +467,24 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   _inertial(bm, 10.0, (span, 0.1, 0.1))
   bm.add_joint(name="boom_v", type=SLIDE, axis=[0, 1, 0], range=[L.NURSERY_V0, L.NURSERY_V1], damping=80.0)
   _pos_act(spec, "boom_v", "boom_v", 800.0, L.NURSERY_V0, L.NURSERY_V1)
-  bmesh_ok = P(bm, "boom", "boom") and P(bm, "boom_mist", "boom_mist")
+  bmesh_ok = P(bm, "boom", "boom")
   if not bmesh_ok:
     bm.add_geom(name="boom_beam", type=BOX, size=[span / 2, 0.035, 0.03], material="fl_white", mass=0.0, **_VIS)
   for k in range(0 if bmesh_ok else 15):
     ux = -span / 2 + 0.3 + k * (span - 0.6) / 14
     bm.add_geom(name=f"boom_nozzle{k}", type=CYL, pos=[ux, 0, -0.06], size=[0.012, 0.03], material="fl_steel", mass=0.0, **_VIS)
-    bm.add_geom(name=f"boom_mist{k}", type=CYL, pos=[ux, 0, -0.50], size=[0.11, 0.40], material="fl_mist", mass=0.0, **_VIS)
+
+  # fine mist from the nozzles over the benches (visual only; mist.py)
+  import mist
+  puffs = [f"{groups[f'mist_puff{q}'][0]['name']}_mesh" for q in range(mist.N_VARIANTS) if groups.get(f"mist_puff{q}")]
+  mat("fl_droplet", [0.90, 0.97, 1.0, 0.85], emission=0.45)
+  mat("fl_haze", [0.90, 0.96, 1.0, 0.04], emission=0.7, specular=0.0, shininess=0.0)
+  import sprouts
+  gm = lambda g: (f"{groups[g][0]['name']}_mesh", groups[g][0]["material"]) if groups.get(g) else (None, None)
+  (stem_mesh, stem_mat), (leaf_mesh, leaf_mat) = gm("sprout_stem"), gm("sprout_leaf")
+  mat("fl_sprout_stem", [0.80, 0.90, 0.62, 1]); mat("fl_sprout_leaf", [0.36, 0.75, 0.25, 1])
+  sprouts.add_sprouts(spec, world, stem_mesh, leaf_mesh, stem_mat or "fl_sprout_stem", leaf_mat or "fl_sprout_leaf")
+  mist.add_mist(spec, world, puffs, groups["mist_puff0"][0]["material"] if puffs else "fl_droplet", "fl_haze")
 
   # ---- UV-C robot circling the Reset pond ----------------------------------
   x, y, yaw = paths["uvc"].at(0.0)
@@ -503,18 +512,17 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   _inertial(fk, 900.0, (1.2, 2.4, 2.0), (0, 0, 0.8))
   fk.add_joint(name="forklift_drive", type=SLIDE, axis=[0, 1, 0], range=[L.FORKLIFT_PICK_V - 0.5, L.FORKLIFT_DROP_V + 0.5], damping=4000.0)
   _pos_act(spec, "forklift_drive", "forklift_drive", 30000.0, L.FORKLIFT_PICK_V - 0.5, L.FORKLIFT_DROP_V + 0.5)
-  info["forklift_mesh"] = _place_props_on(fk, catalog, "vehicle_forklift_blue_a01", "forklift_body", [0, 0, 0], yaw=0.0)
+  info["forklift_mesh"] = P(fk, "lv_forklift", "forklift_body") or _place_props_on(fk, catalog, "vehicle_forklift_blue_a01", "forklift_body", [0, 0, 0], yaw=math.pi)   # forks towards the dock
   if not info["forklift_mesh"]:
     fk.add_geom(name="forklift_body", type=BOX, pos=[0, -0.6, 0.6], size=[0.5, 0.8, 0.45], material="fl_yellow", mass=0.0, **_VIS)
-  lf = fk.add_body(name="forklift_load", pos=[0, 1.62, 0.10])
+  lf = fk.add_body(name="forklift_load", pos=[0, 0.58, 0.10])     # the pallet rides on the forks
   _inertial(lf, 60.0, (1.0, 1.2, 0.8))
   lf.add_joint(name="forklift_lift", type=SLIDE, axis=[0, 0, 1], range=[0.0, 1.6], damping=600.0)
   _pos_act(spec, "forklift_lift", "forklift_lift", 6000.0, 0.0, 1.6)
+  P(lf, "lv_fork", "forklift_fork")
   if not _place_props_on(lf, catalog, "pallet_rackable_blue_a01", "forklift_pallet", [0, 0, 0]):
     lf.add_geom(name="forklift_pallet", type=BOX, pos=[0, 0, 0.07], size=[0.5, 0.6, 0.07], material="fl_steel", mass=0.0, **_VIS)
-  for k, (cx_, cy_, cz_) in enumerate(((-0.25, -0.3, 0.16), (0.25, -0.3, 0.16), (-0.25, 0.3, 0.16), (0.25, 0.3, 0.16), (0.0, 0.0, 0.42))):
-    if not _place_props_on(lf, catalog, ("crate_green_a20", "crate_red_a19", "crate_yellow_a01", "crate_white_a20", "crate_gray_a14")[k], f"forklift_crate{k}", [cx_, cy_, cz_], yaw=math.pi / 2):
-      lf.add_geom(name=f"forklift_crate{k}", type=BOX, pos=[cx_, cy_, cz_ + 0.1], size=[0.2, 0.29, 0.1], material="fl_green", mass=0.0, **_VIS)
+  # (the crates on the pallet are the living farm's own: flow.py)
 
   # ---- Harvest Hall turntable ----------------------------------------------
   px, py = L.zone_point("hall", *L.HALL_CENTER)
@@ -644,6 +652,8 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
       info["tags"].append(nm)
     if cart is not None:  # mast camera on the far corner of the cart, looking across it at one vine row
       cart.add_camera(name=f"care_cam{si}", pos=[-side * 0.30, -0.44, 1.38], xyaxes=[0, -side, 0, 0, 0, 1], fovy=72.0)
+  import crops
+  info["crops"] = crops.add_crops(spec, world, info["flowers"], lifecycle.attach, groups)   # fruit stages of every truss
   sb = spec.body("scout_base")
   if sb is not None:      # forward depth camera on the scout
     sb.add_camera(name="scout_cam", pos=[0.40, 0.0, 0.10], xyaxes=[0, -1, 0, 0, 0, 1], fovy=58.0)
@@ -690,9 +700,14 @@ class FleetController:
     self.vision = None                      # FleetVision, created lazily on the simulation thread
     from living_plants import LivingPlants
     self.plants = LivingPlants(model)       # breeze on the vine shoots + Growth Lab time-lapse (visual only)
+    from growlights import GrowLights
+    self.lights = GrowLights(model)         # adjustable RGB grow lights; growth speeds follow them
+    self.plants.rate = self.lights.rate_avg
     self._lag: dict[str, float] = {}        # seconds a mobile base has been held back along its path
     self._held: dict[str, float] = {}       # sim time of the last hold request per base
     self.paths = _paths()
+    import mars_fleet
+    self.mars_rover = mars_fleet.RoverDriver()   # RF1-04 on the Martian haul road (outside the dome)
     self._a: dict[str, int] = {}
     for i in range(model.nu):
       self._a[mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_ACTUATOR, i)] = i
@@ -700,6 +715,24 @@ class FleetController:
     self.express_speed = 0.16
     self.enabled = True
     self._t_now = 0.0
+    from seedline import SeedLineController
+    self.seedline = SeedLineController(model)
+    from mist import MistFX
+    self.mist = MistFX(model)
+    from handoff import HandoffController
+    self.handoff = HandoffController(model, ready=lambda: self.seedline.stage == "done")
+    from growline import GrowController
+    self.grow = GrowController(model, self.handoff)
+    self.grow.light_rate = lambda: self.lights.rate(0)
+    from growline import ShuttleLoop
+    self.shuttle1 = ShuttleLoop(model)
+    from flow import FlowController, Ledger
+    self.ledger = Ledger()                  # totals, event feed, batch traces (stats panel, end-to-end check)
+    self.flow = FlowController(model, self, self.ledger)   # crates: harvest -> pack -> pallet -> dock -> rover
+    from crops import CropController
+    self.crops = CropController(model, self, [f"care_flower{d}_{k}" for d in range(len(L.CARE_DRONE_AISLES)) for k in range(4)])
+    from lifecycle import Lifecycle
+    self.life = Lifecycle(model, self)      # batch after batch: harvest cell, bench flow, restocks
 
   def has(self, name: str) -> bool:
     return name in self._a
@@ -742,11 +775,20 @@ class FleetController:
     return {k: v for k, v in ctrl.items()}
 
   def pre_step(self, data: mujoco.MjData) -> None:
+    self.lights.pre_step(data)
     self.plants.pre_step(data)
     if not self.enabled:
       return
     self._t_now = float(data.time)
     self._write(data.ctrl, self._t_now)
+    self.seedline.pre_step(data)
+    self.handoff.pre_step(data)
+    self.grow.pre_step(data)
+    self.life.pre_step(data)
+    self.flow.pre_step(data)
+    self.crops.pre_step(data)
+    self.shuttle1.pre_step(data)
+    self.mist.pre_step(data, self.handoff.wants_spray())
     if self.enable_vision:
       if self.vision is None:
         try:
@@ -761,7 +803,10 @@ class FleetController:
   def initialize_pose(self, data: mujoco.MjData) -> None:
     """Start every position-controlled fleet joint on its t=0 target (no start-up lurch)."""
     m = self.model
+    self.lights.initialize_pose(data)
     self.plants.initialize_pose(data)
+    self.seedline.initialize_pose(data)
+    self.handoff.initialize_pose(data)
     tmp = np.zeros(m.nu)
     self._write(tmp, 0.0)
     for name, i in self._a.items():
@@ -776,8 +821,13 @@ class FleetController:
       j = m.actuator_trnid[i, 0]
       data.qpos[m.jnt_qposadr[j]] = tmp[i]
       data.ctrl[i] = tmp[i]
+    self.shuttle1.initialize_pose(data)
+    self.grow.initialize_pose(data)
+    self.life.initialize_pose(data)
+    self.flow.initialize_pose(data)
+    self.crops.initialize_pose(data)
 
-  _PREFIXES = ("scout_", "m20_", "g2_", "care_", "drone", "shuttle", "seeder_", "boom_", "uvc_", "tug_", "forklift_")
+  _PREFIXES = ("scout_", "m20_", "g2_", "care_", "drone", "shuttle", "boom_", "uvc_", "tug_", "forklift_", "mrover_")
 
   def _is_fleet(self, name: str) -> bool:
     return name.startswith(self._PREFIXES)
@@ -788,9 +838,13 @@ class FleetController:
     # mobile bases
     self._base(ctrl, "scout_", "scout", t)
     self._base(ctrl, "m20_", "m20", t)
+    S(ctrl, "m20_scan_l", 0.30 + 0.75 * math.sin(2 * math.pi * t / 3.2))
+    S(ctrl, "m20_scan_r", 0.30 + 0.75 * math.sin(2 * math.pi * t / 3.2 + 1.3))
     self._base(ctrl, "g2_", "g2", t)
     self._base(ctrl, "uvc_", "uvc", t)
     self._base(ctrl, "tug_", "tug", t)
+    import mars_fleet
+    mars_fleet.write(self, ctrl, self.flow.rover_t if self.flow.rover is not None else t, self.mars_rover)
 
     # Lite3 trot
     ph = 2.0 * math.pi * 2.2 * t
@@ -851,7 +905,7 @@ class FleetController:
         S(ctrl, f"drone{d}_prop{k2}", 60.0 if k2 % 2 == 0 else -60.0)
 
     # Rack shuttles: travel, lift to a tier, reach into the rack, retract
-    for s in range(2):
+    for s in range(1):      # shuttle 1 is run by growline.ShuttleLoop
       ts = t + 9.0 * s
       cyc_s = 16.0
       ks = int(ts // cyc_s)
@@ -859,8 +913,13 @@ class FleetController:
       run = (-1.8, 0.2, 1.9, -0.6, 1.1)[ks % 5]
       tier = (1, 4, 2, 5, 3)[ks % 5]
       S(ctrl, f"shuttle{s}_run", run)
-      S(ctrl, f"shuttle{s}_lift", tier * L.RACK_PITCH if fs > 0.2 else 0.3)
       rsg = 1.0 if (ks % 2 == 0) else -1.0
+      if s == 0:      # empty tray gripper checking shelves until the grow hand-off takes it over (growline.py)
+        S(ctrl, "shuttle0_lift", tier * L.RACK_PITCH + 0.2 if fs > 0.2 else 0.5)
+        for jn in ("shuttle0_reach", "shuttle0_reach2"):
+          S(ctrl, jn, rsg * 0.3 if 0.5 < fs < 0.8 else 0.0)
+        continue
+      S(ctrl, f"shuttle{s}_lift", tier * L.RACK_PITCH if fs > 0.2 else 0.3)
       S(ctrl, f"shuttle{s}_reach", rsg * 0.7 if 0.5 < fs < 0.8 else 0.0)
 
     # Carousels + turntable + fan-like constant spins
@@ -868,34 +927,14 @@ class FleetController:
     S(ctrl, "carousel1", -0.35)
     S(ctrl, "hall_turntable", 0.3)
 
-    # Gantry seeder: step across the tray line, plunge at each stop
-    slen = L.SEED_LINE[2]
-    cyc_g = 2.4
-    kg = int(t // cyc_g)
-    fg = (t % cyc_g) / cyc_g
-    ncol = 12
-    col = kg % (2 * ncol)
-    col = col if col < ncol else 2 * ncol - 1 - col
-    S(ctrl, "seeder_x", -slen / 2 + 0.35 + col * (slen - 0.7) / (ncol - 1))
-    S(ctrl, "seeder_y", 0.22 * math.sin(2 * math.pi * kg / 5.0))
-    S(ctrl, "seeder_z", -0.26 if 0.45 < fg < 0.8 else 0.0)
-    he = 0.017 if 0.55 < fg < 0.9 else 0.0                 # Hand-E closes on the tray rim at the bottom of the plunge
-    S(ctrl, "seeder_he_left_finger_joint", he)
-    S(ctrl, "seeder_he_right_finger_joint", he)
-
     # Misting boom sweeps the nursery
-    S(ctrl, "boom_v", L.NURSERY_V0 + (L.NURSERY_V1 - L.NURSERY_V0) * _tri(t, 28.0))
+    bv = L.NURSERY_V0 + (L.NURSERY_V1 - L.NURSERY_V0) * _tri(t, 28.0)
+    tv, tw = self.handoff.boom_override()          # while the new trays are being misted the boom parks over them
+    S(ctrl, "boom_v", (1.0 - tw) * bv + tw * tv)
 
-    # Forklift: pick at the cold room, raise, drive to the truck dock, lower, return
-    cyc_f = 44.0
-    ff = (t % cyc_f) / cyc_f
-    v0, v1 = L.FORKLIFT_PICK_V, L.FORKLIFT_DROP_V - 1.6
-    if ff < 0.5:
-      drive = v0 + (v1 - v0) * min(1.0, max(0.0, (ff - 0.08) / 0.34))
-    else:
-      drive = v1 - (v1 - v0) * min(1.0, max(0.0, (ff - 0.58) / 0.34))
-    S(ctrl, "forklift_drive", drive)
-    S(ctrl, "forklift_lift", 0.9 if (0.04 < ff < 0.46) else (0.25 if ff < 0.54 else 0.05))
+    # Forklift: takes the pallet to the dock when it is full enough (flow.py decides)
+    S(ctrl, "forklift_drive", self.flow.fork["drive"])
+    S(ctrl, "forklift_lift", self.flow.fork["lift"])
 
     # Harvest Express rollers
     if len(self.express_ids):
