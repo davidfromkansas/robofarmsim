@@ -908,7 +908,7 @@ def build_landscape(B: Builder) -> None:
   # --- service yard: printed pad + graded haul road, kerbs, markings, bollards, lighting, cargo rover -----
   fr = M.yard_frame()
   B.box(M.PAD, (0, 9.0, 0.008), (9.0, 18.0, 0.016), frame=fr)
-  B.box(M.TRACK, (27.0, 15.0, 0.008), (66.0, 6.0, 0.016), frame=fr)
+  M.haul_road(B, fr, 4.5, 60.0, 12.0, 18.0)                 # starts at the pad edge (no overlap, no z-fight)
   kz = 0.07
   for cu, cv, su, sv in ((-4.58, 9.45, 0.16, 17.1), (4.58, 6.45, 0.16, 11.1)):
     bbox(B, S_CONC, (cu, cv, kz), (su, sv, 0.14), 0.02, frame=fr)                                             # kerbs

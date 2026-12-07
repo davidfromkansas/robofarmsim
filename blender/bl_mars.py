@@ -31,7 +31,8 @@ CLIFF = mat("mars_cliff", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, rou
             tile=1.0, uv="mesh")                           # layered bedrock: UVs from build_terrain keep the beds level
 CLIFF_TILE, CLIFF_BED = 6.0, 3.0                           # metres of rock face per texture repeat: along the hillside, in height
 PAD = mat("mars_pad", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, roughness=0.85, tex="mars_pad", tile=2.4)
-TRACK = mat("mars_track", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.9, tex="mars_track", tile=3.2)
+TRACK = mat("mars_track", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.9, tex="mars_scan_road",
+            tile=1.0, uv="mesh")                           # tread marks follow the road: UVs from haul_road()
 PV = mat("solar_pv", (1.0, 1.0, 1.0, 1), specular=0.85, shininess=0.9, roughness=0.12, tex="solar_cell", tile=1.0, uv="mesh")
 PV_BACK = mat("solar_back", (0.86, 0.87, 0.88, 1), specular=0.2, shininess=0.3, roughness=0.6)
 ALU = mat("mars_alu", (0.80, 0.82, 0.85, 1), specular=0.6, shininess=0.7, roughness=0.35, metallic=0.9, tex="steel_brushed", tile=0.8)
@@ -272,6 +273,13 @@ def terrain_height(x, y):
 # ----------------------------------------------------------------------------
 # Terrain, rocks
 # ----------------------------------------------------------------------------
+def haul_road(B: Builder, f: Frame, u0: float, u1: float, v0: float, v1: float, z: float = 0.016) -> None:
+  """Packed-dirt rover road in the yard frame, textured so the tyre tracks run along it (4 m of road per repeat)."""
+  vs = [f.pt(u0, v0, z), f.pt(u1, v0, z), f.pt(u1, v1, z), f.pt(u0, v1, z)]
+  uv = [((v - v0) / 4.0, u / 4.0) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]
+  B.add(TRACK, vs, [(0, 1, 2, 3)], uvs=np.array(uv))
+
+
 def build_terrain(B: Builder) -> None:
   r0 = A + 1.28
   rings = [r0]

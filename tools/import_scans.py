@@ -63,6 +63,7 @@ GENERATED = [
     ("martian_ground_4k_seamless.jpeg", "mars_scan_sand", 0.94, 1.5, True, 0.6),
     ("martian_gravel_slope.png", "mars_scan_gravel", 0.90, 2.2, False, 0.8),
     ("martian_cliff_rock.png", "mars_scan_cliff", 0.86, 2.6, False, 0.5),
+    ("martian_rover_road.png", "mars_scan_road", 0.92, 1.8, True, 0.2),             # tread marks run top to bottom
     ("martian_boulder_surface.png", "mars_scan_boulder", 0.84, 2.8, False, 0.5),   # loose rocks: keeps its own dark tone
 ]
 

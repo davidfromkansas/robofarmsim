@@ -1013,8 +1013,9 @@
    "specular": 0.03,
    "shininess": 0.04,
    "roughness": 0.9,
-   "tex": "mars_track",
-   "tile": 3.2
+   "tex": "mars_scan_road",
+   "tile": 1.0,
+   "uv": "mesh"
   },
   "cp_rover_orange": {
    "rgba": [
@@ -3352,8 +3353,8 @@
    "obj": "landscape__cp_mars_track.obj",
    "material": "cp_mars_track",
    "group": "landscape",
-   "verts": 24,
-   "faces": 12
+   "verts": 4,
+   "faces": 2
   },
   {
    "name": "landscape__cp_rover_orange",
