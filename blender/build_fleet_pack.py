@@ -1460,6 +1460,48 @@ def living_meshes(K: Kit) -> None:
   K.estop((0.0, -hl - 0.0125, 0.62), "-y")
 
 
+  # ---- robot forklift (body origin on the floor, +y towards the dock; the forks ride the lift body) ----
+  K.group = "lv_forklift"
+  K.rbox(WHITE, (0, -0.95, 0.47), (0.96, 1.30, 0.50), r=0.07, seg=3)                 # battery body
+  K.rbox(GRAPH, (0, -1.66, 0.44), (0.92, 0.24, 0.62), r=0.09, seg=3)                 # counterweight
+  K.rbox(GREEN, (0, -0.98, 0.745), (0.80, 1.00, 0.06), r=0.025, seg=3)               # hood
+  K.rbox(GRAPH, (0, -0.95, 0.20), (1.00, 1.36, 0.06), r=0.02)                        # skirt
+  for sx in (-1, 1):
+    K.wheel((sx * 0.50, -0.34, 0.21), "x", 0.21, 0.15, n=22)
+    K.wheel((sx * 0.44, -1.48, 0.16), "x", 0.16, 0.12, n=20)
+    K.rbox(GRAPH, (sx * 0.50, -0.34, 0.40), (0.19, 0.56, 0.10), r=0.04)               # mudguard
+    K.led_bar((sx * 0.4815, -0.95, 0.56), (0.0016, 0.80, 0.014), GLOW)
+    K.plate_label(["RF1  FORKLIFT"], (sx * 0.481, -0.95, 0.44), "+x" if sx > 0 else "-x", 0.50, 0.07, bg=WHITE, fg=INK_G)
+    K.extr(STEEL, (sx * 0.31, -0.07, 0.10), (sx * 0.31, -0.07, 2.25), 0.075, 0.11)    # mast uprights
+    K.extr(STEEL, (sx * 0.24, -0.075, 0.20), (sx * 0.24, -0.075, 2.05), 0.05, 0.07, caps=None)
+    K.can(STEEL, (sx * 0.12, -0.14, 0.25), "z", 0.028, 1.55, 12)                      # lift cylinders
+    K.can(ALU, (sx * 0.12, -0.14, 1.80), "z", 0.018, 0.35, 10)
+  for z in (0.30, 1.25, 2.20):
+    K.rbox(STEEL, (0, -0.08, z), (0.70, 0.06, 0.08), r=0.01)
+  K.chain((0.0, -0.11, 0.35), 2, 1.7, (0.05, 0.02))
+  K.led_bar((0, -1.782, 0.52), (0.60, 0.0016, 0.03), LED_R)                           # tail light
+  K.led_bar((0, -0.297, 0.62), (0.70, 0.0016, 0.02), GLOW)
+  K.warn((0.0, -1.781, 0.36), "-y", 0.10)
+  # sensor mast: lidar puck, beacon
+  K.can(ALU, (0, -1.35, 0.775), "z", 0.03, 0.55, 12)
+  K.can(GRAPH, (0, -1.35, 1.325), "z", 0.07, 0.07, 18, bv=0.008)
+  K.can(LENS, (0, -1.35, 1.345), "z", 0.072, 0.03, 18)
+  K.stack_light((0.0, -1.35, 1.395), r=0.03, seg=0.05, pole=0.06)
+  K.estop((0.0, -1.781, 0.66), "-y")
+  for sx in (-1, 1):                                                                  # camera pods
+    K.rbox(GRAPH, (sx * 0.36, -0.42, 0.80), (0.10, 0.08, 0.06), r=0.015)
+    K.can(LENS, (sx * 0.36, -0.38, 0.80), "y", 0.02, 0.012, 12)
+  K.group = "lv_fork"                                                                 # in the lift body's frame (pallet centre)
+  K.rbox(GRAPH, (0, -0.585, 0.33), (0.84, 0.035, 0.50), r=0.01)                       # carriage plate
+  for x in (-0.36, -0.18, 0.0, 0.18, 0.36):                                           # load backrest
+    K.rbox(STEEL, (x, -0.585, 0.85), (0.025, 0.025, 0.56), r=0.004)
+  K.rbox(STEEL, (0, -0.585, 1.13), (0.76, 0.03, 0.03), r=0.004)
+  for sx in (-1, 1):
+    K.rbox(STEEL, (sx * 0.20, -0.01, 0.055), (0.11, 1.12, 0.04), r=0.012)             # fork blade
+    K.rbox(STEEL, (sx * 0.20, -0.555, 0.26), (0.11, 0.045, 0.45), r=0.012)            # fork heel
+    K.rbox(HAZARD, (sx * 0.20, 0.54, 0.0555), (0.112, 0.06, 0.041), r=0.012)
+
+
 def boom(K: Kit) -> None:
   span = (L.NURSERY_BENCH_U[-1] - L.NURSERY_BENCH_U[0]) + L.NURSERY_BENCH_W + 0.5
   hs = span / 2

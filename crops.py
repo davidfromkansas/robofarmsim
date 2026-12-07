@@ -112,7 +112,7 @@ class CropController:
       self.back.append(self.u_axis * (0.30 if row_u > ua else -0.30))
     self.aisle = [int(n.split("care_flower")[1].split("_")[0]) for n in flowers]
     self.state = ["flower"] * len(flowers)
-    self.t_in = [0.0] * len(flowers)          # sim time the state began
+    self.t_in = [-10.0] * len(flowers)        # sim time the state began
     self.near = [0.0] * len(flowers)          # seconds a drone has hovered at the blossom
     self.carry: list[int | None] = [None] * len(self.drone)      # truss index a drone carries
     self.fly: list[tuple[int, np.ndarray, float]] = []           # (truss, start pos, t0): fruit dropping into the tote
@@ -155,6 +155,8 @@ class CropController:
     vision = getattr(self.fleet, "vision", None) is not None
     for i in range(len(self.state)):
       st, age = self.state[i], t - self.t_in[i]
+      if st == "flower" and age > SWAP_T:
+        self.home[i] = data.mocap_pos[self.flower[i]].copy()     # a blossom at rest stays wherever it is (tests move them)
       if st == "flower":
         dp = dpos[self.aisle[i]] - self.home[i]
         close = abs(float(dp @ self.v_axis)) < 0.22 and abs(dp[2] - 0.15) < 0.35 and (abs(float(dp @ self.u_axis)) < 0.5 or not vision)
@@ -176,7 +178,7 @@ class CropController:
           self.state[i], self.t_in[i] = "carried", t
       elif st == "bare" and age > T_BARE:
         self.state[i], self.t_in[i] = "flower", t
-      if st not in ("carried", "bare", "drop"):
+      if st not in ("carried", "bare", "drop") and not (st == "flower" and age > SWAP_T):
         self._place(data, i, t)
     # picked trusses: fly to the drone, ride under it, drop into the tote at the end of the aisle
     for d, i in enumerate(self.carry):

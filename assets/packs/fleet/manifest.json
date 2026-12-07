@@ -2310,6 +2310,158 @@
    "faces": 108
   },
   {
+   "name": "lv_fork__cp_fleet_graphite",
+   "obj": "lv_fork__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "lv_fork",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "lv_fork__cp_fleet_hazard",
+   "obj": "lv_fork__cp_fleet_hazard.obj",
+   "material": "cp_fleet_hazard",
+   "group": "lv_fork",
+   "verts": 192,
+   "faces": 216
+  },
+  {
+   "name": "lv_fork__cp_fleet_steel",
+   "obj": "lv_fork__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "lv_fork",
+   "verts": 960,
+   "faces": 1080
+  },
+  {
+   "name": "lv_forklift__cp_fleet_alu",
+   "obj": "lv_forklift__cp_fleet_alu.obj",
+   "material": "cp_fleet_alu",
+   "group": "lv_forklift",
+   "verts": 632,
+   "faces": 772
+  },
+  {
+   "name": "lv_forklift__cp_fleet_dark",
+   "obj": "lv_forklift__cp_fleet_dark.obj",
+   "material": "cp_fleet_dark",
+   "group": "lv_forklift",
+   "verts": 1640,
+   "faces": 1024
+  },
+  {
+   "name": "lv_forklift__cp_fleet_glow",
+   "obj": "lv_forklift__cp_fleet_glow.obj",
+   "material": "cp_fleet_glow",
+   "group": "lv_forklift",
+   "verts": 72,
+   "faces": 36
+  },
+  {
+   "name": "lv_forklift__cp_fleet_graphite",
+   "obj": "lv_forklift__cp_fleet_graphite.obj",
+   "material": "cp_fleet_graphite",
+   "group": "lv_forklift",
+   "verts": 720,
+   "faces": 868
+  },
+  {
+   "name": "lv_forklift__cp_fleet_green",
+   "obj": "lv_forklift__cp_fleet_green.obj",
+   "material": "cp_fleet_green",
+   "group": "lv_forklift",
+   "verts": 96,
+   "faces": 188
+  },
+  {
+   "name": "lv_forklift__cp_fleet_ink_black",
+   "obj": "lv_forklift__cp_fleet_ink_black.obj",
+   "material": "cp_fleet_ink_black",
+   "group": "lv_forklift",
+   "verts": 51,
+   "faces": 25
+  },
+  {
+   "name": "lv_forklift__cp_fleet_ink_green",
+   "obj": "lv_forklift__cp_fleet_ink_green.obj",
+   "material": "cp_fleet_ink_green",
+   "group": "lv_forklift",
+   "verts": 210,
+   "faces": 178
+  },
+  {
+   "name": "lv_forklift__cp_fleet_led_amber",
+   "obj": "lv_forklift__cp_fleet_led_amber.obj",
+   "material": "cp_fleet_led_amber",
+   "group": "lv_forklift",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "lv_forklift__cp_fleet_led_green",
+   "obj": "lv_forklift__cp_fleet_led_green.obj",
+   "material": "cp_fleet_led_green",
+   "group": "lv_forklift",
+   "verts": 48,
+   "faces": 44
+  },
+  {
+   "name": "lv_forklift__cp_fleet_led_red",
+   "obj": "lv_forklift__cp_fleet_led_red.obj",
+   "material": "cp_fleet_led_red",
+   "group": "lv_forklift",
+   "verts": 72,
+   "faces": 56
+  },
+  {
+   "name": "lv_forklift__cp_fleet_lens",
+   "obj": "lv_forklift__cp_fleet_lens.obj",
+   "material": "cp_fleet_lens",
+   "group": "lv_forklift",
+   "verts": 168,
+   "faces": 156
+  },
+  {
+   "name": "lv_forklift__cp_fleet_red",
+   "obj": "lv_forklift__cp_fleet_red.obj",
+   "material": "cp_fleet_red",
+   "group": "lv_forklift",
+   "verts": 112,
+   "faces": 108
+  },
+  {
+   "name": "lv_forklift__cp_fleet_rubber",
+   "obj": "lv_forklift__cp_fleet_rubber.obj",
+   "material": "cp_fleet_rubber",
+   "group": "lv_forklift",
+   "verts": 840,
+   "faces": 840
+  },
+  {
+   "name": "lv_forklift__cp_fleet_steel",
+   "obj": "lv_forklift__cp_fleet_steel.obj",
+   "material": "cp_fleet_steel",
+   "group": "lv_forklift",
+   "verts": 1456,
+   "faces": 988
+  },
+  {
+   "name": "lv_forklift__cp_fleet_white",
+   "obj": "lv_forklift__cp_fleet_white.obj",
+   "material": "cp_fleet_white",
+   "group": "lv_forklift",
+   "verts": 208,
+   "faces": 276
+  },
+  {
+   "name": "lv_forklift__cp_fleet_yellow",
+   "obj": "lv_forklift__cp_fleet_yellow.obj",
+   "material": "cp_fleet_yellow",
+   "group": "lv_forklift",
+   "verts": 99,
+   "faces": 109
+  },
+  {
    "name": "lv_lid__cp_fleet_green",
    "obj": "lv_lid__cp_fleet_green.obj",
    "material": "cp_fleet_green",

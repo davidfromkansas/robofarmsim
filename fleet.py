@@ -512,13 +512,14 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   _inertial(fk, 900.0, (1.2, 2.4, 2.0), (0, 0, 0.8))
   fk.add_joint(name="forklift_drive", type=SLIDE, axis=[0, 1, 0], range=[L.FORKLIFT_PICK_V - 0.5, L.FORKLIFT_DROP_V + 0.5], damping=4000.0)
   _pos_act(spec, "forklift_drive", "forklift_drive", 30000.0, L.FORKLIFT_PICK_V - 0.5, L.FORKLIFT_DROP_V + 0.5)
-  info["forklift_mesh"] = _place_props_on(fk, catalog, "vehicle_forklift_blue_a01", "forklift_body", [0, 0, 0], yaw=math.pi)   # forks towards the dock
+  info["forklift_mesh"] = P(fk, "lv_forklift", "forklift_body") or _place_props_on(fk, catalog, "vehicle_forklift_blue_a01", "forklift_body", [0, 0, 0], yaw=math.pi)   # forks towards the dock
   if not info["forklift_mesh"]:
     fk.add_geom(name="forklift_body", type=BOX, pos=[0, -0.6, 0.6], size=[0.5, 0.8, 0.45], material="fl_yellow", mass=0.0, **_VIS)
   lf = fk.add_body(name="forklift_load", pos=[0, 0.58, 0.10])     # the pallet rides on the forks
   _inertial(lf, 60.0, (1.0, 1.2, 0.8))
   lf.add_joint(name="forklift_lift", type=SLIDE, axis=[0, 0, 1], range=[0.0, 1.6], damping=600.0)
   _pos_act(spec, "forklift_lift", "forklift_lift", 6000.0, 0.0, 1.6)
+  P(lf, "lv_fork", "forklift_fork")
   if not _place_props_on(lf, catalog, "pallet_rackable_blue_a01", "forklift_pallet", [0, 0, 0]):
     lf.add_geom(name="forklift_pallet", type=BOX, pos=[0, 0, 0.07], size=[0.5, 0.6, 0.07], material="fl_steel", mass=0.0, **_VIS)
   # (the crates on the pallet are the living farm's own: flow.py)
