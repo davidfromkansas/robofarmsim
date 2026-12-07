@@ -1,7 +1,7 @@
 """Film-quality (path-traced) rendering of the RoboFarm One sim with Blender Cycles.
 
 MuJoCo still does all the physics. This tool replays a recorded episode (the cache written by
-`tools/film_demo.py record`) and draws it with Cycles: sun + physical sky through the glass dome,
+`tools/film_demo.py record`) and draws it with Cycles: sun + physical (Mars-tinted) sky through the glass dome,
 soft ray-traced shadows, reflections, emissive grow lights that really light the plants, depth of
 field and motion blur. It reuses the shot list and cameras of tools/film_demo.py.
 
@@ -492,7 +492,7 @@ def setup_world(look: dict) -> None:
       break
   elev, rot = math.radians(look["sun_elev"]), math.radians(look["sun_rot"])
   for attr, val in (("sun_elevation", elev), ("sun_rotation", rot), ("sun_size", math.radians(1.6)),
-                    ("sun_intensity", 1.0), ("air_density", 1.0), ("dust_density", 1.0),
+                    ("sun_intensity", 1.0), ("air_density", 0.6), ("dust_density", 4.0),
                     ("aerosol_density", 1.0), ("ozone_density", 1.0), ("sun_disc", True)):
     if hasattr(sky, attr):
       try:
@@ -502,7 +502,15 @@ def setup_world(look: dict) -> None:
   if sky.sky_type == "HOSEK_WILKIE":
     sky.sun_direction = (math.sin(rot) * math.cos(elev), math.cos(rot) * math.cos(elev), math.sin(elev))
   bg.inputs["Strength"].default_value = look["sky"]
-  nt.links.new(sky.outputs[0], bg.inputs["Color"])
+  # Mars: suspended iron-oxide dust turns the physical sky butterscotch (same look as the viewer's sky cube)
+  tint = nt.nodes.new("ShaderNodeMix")
+  tint.data_type = "RGBA"
+  tint.blend_type = "MULTIPLY"
+  tint.inputs[0].default_value = 1.0
+  ca, cb = [i for i in tint.inputs if i.type == "RGBA"][:2]          # (Mix has one A/B pair per data type)
+  cb.default_value = (1.0, 0.66, 0.46, 1.0)
+  nt.links.new(sky.outputs[0], ca)
+  nt.links.new([o for o in tint.outputs if o.type == "RGBA"][0], bg.inputs["Color"])
   nt.links.new(bg.outputs[0], out.inputs["Surface"])
   print("sky:", sky.sky_type, flush=True)
 

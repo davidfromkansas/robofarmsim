@@ -2554,10 +2554,10 @@ def build_farm_spec(
   spec.visual.headlight.diffuse = [0.24, 0.25, 0.26]
   spec.visual.headlight.ambient = [0.24, 0.26, 0.28]
   spec.visual.headlight.specular = [0.10, 0.10, 0.10]
-  spec.visual.rgba.haze = [0.74, 0.88, 0.98, 1.0]
+  spec.visual.rgba.haze = [0.82, 0.62, 0.46, 1.0]   # Martian dust haze on the horizon
 
-  # Bright sunny EPCOT Florida blue skybox visible right through the geodesic glass dome!
-  # (painted sky cube with soft clouds from blender/tex_shell.py; falls back to the plain gradient)
+  # Butterscotch Martian sky visible right through the geodesic glass dome
+  # (painted sky cube with dust haze and ice cirrus from blender/tex_shell.py; falls back to the plain gradient)
   sky_png = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "textures", "shell_sky.png")
   if os.path.isfile(sky_png):
     spec.add_texture(
@@ -2571,8 +2571,8 @@ def build_farm_spec(
     spec.add_texture(
         type=mujoco.mjtTexture.mjTEXTURE_SKYBOX,
         builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT,
-        rgb1=[0.28, 0.62, 0.96],
-        rgb2=[0.84, 0.94, 0.99],
+        rgb1=[0.52, 0.36, 0.28],
+        rgb2=[0.90, 0.74, 0.56],
         width=64,
         height=384,
     )
@@ -2624,7 +2624,7 @@ def build_farm_spec(
   world.add_geom(
       name="floor",
       type=mujoco.mjtGeom.mjGEOM_PLANE,
-      size=[0, 0, 0.05],
+      size=[24.5, 24.5, 0.05],
       material="conservatory_floor_mat",
       friction=[0.95, 0.02, 0.004],
       condim=4,
@@ -2656,6 +2656,7 @@ def build_farm_spec(
   import fleet as _fleet
   # The dome makes the scene ~4x larger; clip planes scale with model extent, so pull the near
   # plane back in or the close-up station cameras clip away the benches they look at.
+  spec.stat.extent = 175.0   # pinned: the Martian far terrain (r up to 420 m) must not push the clip planes out
   spec.visual.map.znear = 0.0008
   spec.visual.map.zfar = 6.0
   campus_man = _campus.register_campus_assets(spec)
@@ -2663,6 +2664,8 @@ def build_farm_spec(
   _campus.add_scan_props(spec, world)
   _campus.add_zone_dressing(world, sr_catalog, rng, _place_simready_asset)
   fleet_info = _fleet.add_fleet(spec, world, sr_catalog, rng)
+  import mars_fleet as _mars_fleet
+  fleet_info.update(_mars_fleet.add_mars_rover(spec, world))   # RF1-04 hauls the harvest out across the Martian yard
   import living_plants as _living_plants
   _living_plants.add_living_plants(spec, world)   # swaying vine shoots + Growth Lab time-lapse (own RNG)
 

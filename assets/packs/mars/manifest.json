@@ -1,0 +1,441 @@
+{
+ "materials": {
+  "cp_dark_steel": {
+   "rgba": [
+    0.17,
+    0.19,
+    0.22,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.4,
+   "shininess": 0.6
+  },
+  "cp_led_white": {
+   "rgba": [
+    1.0,
+    0.98,
+    0.92,
+    1.0
+   ],
+   "emission": 1.0,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_shell_steel": {
+   "rgba": [
+    0.8,
+    0.82,
+    0.84,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.7,
+   "shininess": 0.8,
+   "roughness": 0.3,
+   "metallic": 1.0,
+   "tex": "wear_stainless",
+   "tile": 0.8
+  },
+  "cp_shell_galv": {
+   "rgba": [
+    0.74,
+    0.77,
+    0.8,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.5,
+   "shininess": 0.6,
+   "roughness": 0.45,
+   "metallic": 0.9,
+   "tex": "galvanized",
+   "tile": 0.6
+  },
+  "cp_shell_white_paint": {
+   "rgba": [
+    0.95,
+    0.96,
+    0.97,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.45,
+   "shininess": 0.6,
+   "roughness": 0.4,
+   "tex": "wear_plastic",
+   "tile": 1.2
+  },
+  "cp_shell_joint": {
+   "rgba": [
+    0.33,
+    0.33,
+    0.32,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.05,
+   "shininess": 0.05,
+   "roughness": 0.9
+  },
+  "cp_shell_led_warm": {
+   "rgba": [
+    1.0,
+    0.9,
+    0.7,
+    1.0
+   ],
+   "emission": 1.0,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_shell_led_red": {
+   "rgba": [
+    0.95,
+    0.1,
+    0.08,
+    1.0
+   ],
+   "emission": 0.8,
+   "specular": 0.2,
+   "shininess": 0.4
+  },
+  "cp_shell_led_amber": {
+   "rgba": [
+    1.0,
+    0.62,
+    0.1,
+    1.0
+   ],
+   "emission": 0.8,
+   "specular": 0.2,
+   "shininess": 0.4
+  },
+  "cp_solar_pv": {
+   "rgba": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.85,
+   "shininess": 0.9,
+   "roughness": 0.12,
+   "tex": "solar_cell",
+   "tile": 1.0,
+   "uv": "mesh"
+  },
+  "cp_mars_alu": {
+   "rgba": [
+    0.8,
+    0.82,
+    0.85,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.6,
+   "shininess": 0.7,
+   "roughness": 0.35,
+   "metallic": 0.9,
+   "tex": "wear_stainless",
+   "tile": 0.8
+  },
+  "cp_rover_hull": {
+   "rgba": [
+    0.95,
+    0.95,
+    0.93,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.45,
+   "shininess": 0.6,
+   "roughness": 0.35,
+   "tex": "wear_plastic",
+   "tile": 1.5
+  },
+  "cp_rover_hull_dark": {
+   "rgba": [
+    0.2,
+    0.22,
+    0.25,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.4,
+   "shininess": 0.55,
+   "roughness": 0.4,
+   "tex": "wear_paint",
+   "tile": 1.2
+  },
+  "cp_rover_orange": {
+   "rgba": [
+    0.96,
+    0.42,
+    0.1,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.4,
+   "shininess": 0.55,
+   "roughness": 0.4,
+   "tex": "wear_plastic",
+   "tile": 1.5
+  },
+  "cp_rover_mli_gold": {
+   "rgba": [
+    0.92,
+    0.7,
+    0.3,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.8,
+   "shininess": 0.85,
+   "roughness": 0.25,
+   "metallic": 1.0,
+   "tex": "wear_stainless",
+   "tile": 0.6
+  },
+  "cp_rover_visor": {
+   "rgba": [
+    0.1,
+    0.11,
+    0.14,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.95,
+   "shininess": 0.95,
+   "roughness": 0.05
+  },
+  "cp_mars_led_green": {
+   "rgba": [
+    0.25,
+    1.0,
+    0.45,
+    1.0
+   ],
+   "emission": 1.0,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_mars_led_cyan": {
+   "rgba": [
+    0.35,
+    0.9,
+    1.0,
+    1.0
+   ],
+   "emission": 1.0,
+   "specular": 0.0,
+   "shininess": 0.4
+  },
+  "cp_zone_harvest": {
+   "rgba": [
+    0.9,
+    0.22,
+    0.24,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.15,
+   "shininess": 0.3
+  }
+ },
+ "meshes": [
+  {
+   "name": "rover_body__cp_dark_steel",
+   "obj": "rover_body__cp_dark_steel.obj",
+   "material": "cp_dark_steel",
+   "group": "rover_body",
+   "verts": 1110,
+   "faces": 952
+  },
+  {
+   "name": "rover_body__cp_led_white",
+   "obj": "rover_body__cp_led_white.obj",
+   "material": "cp_led_white",
+   "group": "rover_body",
+   "verts": 288,
+   "faces": 240
+  },
+  {
+   "name": "rover_body__cp_mars_alu",
+   "obj": "rover_body__cp_mars_alu.obj",
+   "material": "cp_mars_alu",
+   "group": "rover_body",
+   "verts": 192,
+   "faces": 96
+  },
+  {
+   "name": "rover_body__cp_mars_led_cyan",
+   "obj": "rover_body__cp_mars_led_cyan.obj",
+   "material": "cp_mars_led_cyan",
+   "group": "rover_body",
+   "verts": 56,
+   "faces": 52
+  },
+  {
+   "name": "rover_body__cp_mars_led_green",
+   "obj": "rover_body__cp_mars_led_green.obj",
+   "material": "cp_mars_led_green",
+   "group": "rover_body",
+   "verts": 48,
+   "faces": 24
+  },
+  {
+   "name": "rover_body__cp_rover_hull",
+   "obj": "rover_body__cp_rover_hull.obj",
+   "material": "cp_rover_hull",
+   "group": "rover_body",
+   "verts": 1072,
+   "faces": 1776
+  },
+  {
+   "name": "rover_body__cp_rover_hull_dark",
+   "obj": "rover_body__cp_rover_hull_dark.obj",
+   "material": "cp_rover_hull_dark",
+   "group": "rover_body",
+   "verts": 1856,
+   "faces": 1540
+  },
+  {
+   "name": "rover_body__cp_rover_mli_gold",
+   "obj": "rover_body__cp_rover_mli_gold.obj",
+   "material": "cp_rover_mli_gold",
+   "group": "rover_body",
+   "verts": 96,
+   "faces": 108
+  },
+  {
+   "name": "rover_body__cp_rover_orange",
+   "obj": "rover_body__cp_rover_orange.obj",
+   "material": "cp_rover_orange",
+   "group": "rover_body",
+   "verts": 516,
+   "faces": 476
+  },
+  {
+   "name": "rover_body__cp_rover_visor",
+   "obj": "rover_body__cp_rover_visor.obj",
+   "material": "cp_rover_visor",
+   "group": "rover_body",
+   "verts": 146,
+   "faces": 82
+  },
+  {
+   "name": "rover_body__cp_shell_joint",
+   "obj": "rover_body__cp_shell_joint.obj",
+   "material": "cp_shell_joint",
+   "group": "rover_body",
+   "verts": 192,
+   "faces": 96
+  },
+  {
+   "name": "rover_body__cp_shell_led_amber",
+   "obj": "rover_body__cp_shell_led_amber.obj",
+   "material": "cp_shell_led_amber",
+   "group": "rover_body",
+   "verts": 232,
+   "faces": 132
+  },
+  {
+   "name": "rover_body__cp_shell_led_red",
+   "obj": "rover_body__cp_shell_led_red.obj",
+   "material": "cp_shell_led_red",
+   "group": "rover_body",
+   "verts": 84,
+   "faces": 44
+  },
+  {
+   "name": "rover_body__cp_shell_led_warm",
+   "obj": "rover_body__cp_shell_led_warm.obj",
+   "material": "cp_shell_led_warm",
+   "group": "rover_body",
+   "verts": 144,
+   "faces": 72
+  },
+  {
+   "name": "rover_body__cp_shell_steel",
+   "obj": "rover_body__cp_shell_steel.obj",
+   "material": "cp_shell_steel",
+   "group": "rover_body",
+   "verts": 1090,
+   "faces": 784
+  },
+  {
+   "name": "rover_body__cp_shell_white_paint",
+   "obj": "rover_body__cp_shell_white_paint.obj",
+   "material": "cp_shell_white_paint",
+   "group": "rover_body",
+   "verts": 208,
+   "faces": 128
+  },
+  {
+   "name": "rover_body__cp_solar_pv",
+   "obj": "rover_body__cp_solar_pv.obj",
+   "material": "cp_solar_pv",
+   "group": "rover_body",
+   "verts": 4,
+   "faces": 2
+  },
+  {
+   "name": "rover_body__cp_zone_harvest",
+   "obj": "rover_body__cp_zone_harvest.obj",
+   "material": "cp_zone_harvest",
+   "group": "rover_body",
+   "verts": 432,
+   "faces": 216
+  },
+  {
+   "name": "rover_wheel_l__cp_rover_hull_dark",
+   "obj": "rover_wheel_l__cp_rover_hull_dark.obj",
+   "material": "cp_rover_hull_dark",
+   "group": "rover_wheel_l",
+   "verts": 240,
+   "faces": 336
+  },
+  {
+   "name": "rover_wheel_l__cp_shell_galv",
+   "obj": "rover_wheel_l__cp_shell_galv.obj",
+   "material": "cp_shell_galv",
+   "group": "rover_wheel_l",
+   "verts": 576,
+   "faces": 288
+  },
+  {
+   "name": "rover_wheel_l__cp_shell_steel",
+   "obj": "rover_wheel_l__cp_shell_steel.obj",
+   "material": "cp_shell_steel",
+   "group": "rover_wheel_l",
+   "verts": 300,
+   "faces": 192
+  },
+  {
+   "name": "rover_wheel_r__cp_rover_hull_dark",
+   "obj": "rover_wheel_r__cp_rover_hull_dark.obj",
+   "material": "cp_rover_hull_dark",
+   "group": "rover_wheel_r",
+   "verts": 240,
+   "faces": 336
+  },
+  {
+   "name": "rover_wheel_r__cp_shell_galv",
+   "obj": "rover_wheel_r__cp_shell_galv.obj",
+   "material": "cp_shell_galv",
+   "group": "rover_wheel_r",
+   "verts": 576,
+   "faces": 288
+  },
+  {
+   "name": "rover_wheel_r__cp_shell_steel",
+   "obj": "rover_wheel_r__cp_shell_steel.obj",
+   "material": "cp_shell_steel",
+   "group": "rover_wheel_r",
+   "verts": 300,
+   "faces": 192
+  }
+ ]
+}

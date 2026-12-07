@@ -693,6 +693,8 @@ class FleetController:
     self._lag: dict[str, float] = {}        # seconds a mobile base has been held back along its path
     self._held: dict[str, float] = {}       # sim time of the last hold request per base
     self.paths = _paths()
+    import mars_fleet
+    self.mars_rover = mars_fleet.RoverDriver()   # RF1-04 on the Martian haul road (outside the dome)
     self._a: dict[str, int] = {}
     for i in range(model.nu):
       self._a[mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_ACTUATOR, i)] = i
@@ -777,7 +779,8 @@ class FleetController:
       data.qpos[m.jnt_qposadr[j]] = tmp[i]
       data.ctrl[i] = tmp[i]
 
-  _PREFIXES = ("scout_", "m20_", "g2_", "care_", "drone", "shuttle", "seeder_", "boom_", "uvc_", "tug_", "forklift_")
+  _PREFIXES = ("scout_", "m20_", "g2_", "care_", "drone", "shuttle", "seeder_", "boom_", "uvc_", "tug_", "forklift_",
+               "mrover_")
 
   def _is_fleet(self, name: str) -> bool:
     return name.startswith(self._PREFIXES)
@@ -791,6 +794,8 @@ class FleetController:
     self._base(ctrl, "g2_", "g2", t)
     self._base(ctrl, "uvc_", "uvc", t)
     self._base(ctrl, "tug_", "tug", t)
+    import mars_fleet
+    mars_fleet.write(self, ctrl, t, self.mars_rover)
 
     # Lite3 trot
     ph = 2.0 * math.pi * 2.2 * t
