@@ -107,8 +107,7 @@ def grow_segments():
       (343.4, 362.0, 18.6 / 3.0, "SHELVE", "The shuttle lifts the tray off the cart and onto a shelf", close, shelf, 42, 12),
       (366.9, 374.0, 7.1 / 2.4, "GROW", "Under the lights the seedlings grow into heads (time-lapse)", shelf_in, rise, 50, 13),
       (374.0, 384.0, 10.0 / 5.0, "PLANT TOWERS", "An arm picks a seedling and plugs it into a rotating tower", plant0, plant1, 36, 14),
-      (386.5, 399.0, 12.5 / 2.3, "SHUTTLE 2", "A second shuttle moves another tray between racks", sh2_0, sh2_1, 40, 15),
-      (400.0, 406.0, 6.0 / 1.9, "SCOUT", "A walking robot scans every shelf for problems", scout0, scout1, 50, 16),
+      (386.5, 399.0, 12.5 / 4.2, "SHUTTLE 2", "A second shuttle moves another tray between racks", sh2_0, sh2_1, 40, 15),
   ]
 
 
@@ -165,7 +164,7 @@ def main() -> None:
   global WORLD, STEP0, T_END, NSTEPS
   if a.shots == "grow":
     SEGMENTS[:] = grow_segments()
-    WORLD, STEP0, T_END, NSTEPS = True, 9, SEGMENTS[-1][1], 16
+    WORLD, STEP0, T_END, NSTEPS = True, 9, SEGMENTS[-1][1], 15
   if a.shots == "handoff":
     SEGMENTS[:] = handoff_segments()
     WORLD, STEP0, T_END = True, 6, SEGMENTS[-1][1]

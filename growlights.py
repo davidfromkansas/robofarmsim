@@ -46,14 +46,14 @@ CHIP_R = 0.0062                           # dome radius (= height at full level)
 SPOT_CUTOFF = 72.0                        # spot half angle (deg)
 SPOT_RANGE = 2.6                          # Filament falloff radius (m)
 SPOT_H0 = 0.45                            # bar to canopy distance at full level
-LIGHT_GAIN = 3.0                          # web viewer brightness per channel (>1 is allowed; attenuation is ignored there; any light intensity > 0 turns the web view black)
+LIGHT_GAIN = 15.0                         # web viewer brightness per channel (>1 is allowed; attenuation is ignored there; any light intensity > 0 turns the web view black)
 TOWER_RANGE = 2.2
 PARK_Z = -60.0                            # off: parked under the floor
 # Light pools: the web viewer renders the real lights faintly next to the dome's daylight, so each rack tier also gets a
 # see-through glowing pool of light on its trays, one per colour channel. Brightness is shown by how
 # many stacked copies are in place (a copy is parked under the floor when not needed).
 GLOW_STEPS = 4                            # copies per channel; level 1 (100 %) shows half of them
-GLOW_ALPHA = 0.12
+GLOW_ALPHA = 0.18
 GLOW_RGB = ((1.0, 0.12, 0.30), (0.30, 1.0, 0.35), (0.40, 0.22, 1.0))
 PPFD_FULL = 320.0                         # µmol/m²/s at the canopy for intensity 1, r = g = b = 1
 PHOTOPERIOD_H = 16.0
@@ -164,11 +164,11 @@ def add_grow_lights(spec: mujoco.MjSpec, world, carousel_hubs=()) -> dict:
   for c, rgb in zip(CHANNELS, CH_RGB):
     mt = spec.add_material(name=f"gl_chip_{c}")
     mt.rgba = [*(0.12 + 0.88 * np.array(rgb)), 1.0]
-    mt.emission = 5.0                       # >1 makes the chips glow in the web viewer
+    mt.emission = 25.0                      # >1 makes the chips glow in the web viewer (5x brighter, David 2026-12-06)
     mt.specular = 0.0
     gl = spec.add_material(name=f"gl_glow_{c}")
     gl.rgba = [*GLOW_RGB[CHANNELS.index(c)], GLOW_ALPHA]
-    gl.emission = 5.0
+    gl.emission = 12.0
     gl.specular = 0.0
     gl.shininess = 0.0
   ln = L.RACK_LEN - 0.30 - 0.06
