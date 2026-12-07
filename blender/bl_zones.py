@@ -84,6 +84,7 @@ COLD_GLASS = mat("cold_glass", (0.66, 0.86, 0.98, 0.26), specular=0.9, shininess
 STRIP = mat("strip_curtain", (0.72, 0.92, 0.99, 0.42), specular=0.8, shininess=0.85)
 ROOF_ETFE = mat("roof_etfe", (0.92, 0.96, 0.98, 0.40), specular=0.6, shininess=0.7)
 LED_WARM = mat("z_led_warm", (1.0, 0.86, 0.62, 1), emission=1.0, specular=0.0)
+LED_PCB = mat("z_led_pcb", (0.09, 0.10, 0.10, 1), specular=0.25)   # rack LED bar board: the lit RGB chips are runtime bodies (growlights.py)
 LED_GREEN = mat("z_led_status", (0.30, 1.0, 0.45, 1), emission=1.0, specular=0.0)
 SCREEN = mat("z_screen", (0.05, 0.10, 0.14, 1), emission=0.25, specular=0.6, shininess=0.9)
 UI_C = mat("z_ui_cyan", (0.25, 0.85, 0.95, 1), emission=0.95, specular=0.0)
@@ -534,9 +535,8 @@ def grow_rack(B: Builder, f: Frame, rng, crop0: int = 0, aisle: int = 1, label: 
     # drip line along the closed side lip
     B.tube(BLACK, f.pt(-aisle * (tw / 2 - 0.03), -Ln / 2 + 0.03, z + 0.045), f.pt(-aisle * (tw / 2 - 0.03), Ln / 2 - 0.05, z + 0.045), 0.007, n=4)
     # LED bars under the tier above + driver box with status light
-    led = LED_M if t % 2 == 0 else LED_W
-    for su in (-0.22, 0.22):
-      led_bar(B, f, (su, 0, z + P - 0.105), Ln - 0.30, "v", led)
+    for su in (-0.22, 0.22):          # keep in step with growlights.BAR_SU / BAR_DZ
+      led_bar(B, f, (su, 0, z + P - 0.105), Ln - 0.30, "v", LED_PCB)
     ud_box = -aisle * (D / 2 - 0.075)
     cbox(B, GREY, (ud_box, -Ln / 2 - 0.075, z + 0.30), (0.11, 0.05, 0.085), frame=f, bev=0.005)
     B.box(LED_GREEN, (ud_box + 0.03, -Ln / 2 - 0.101, z + 0.32), (0.012, 0.003, 0.012), frame=f)

@@ -1980,17 +1980,6 @@
    "specular": 0.0,
    "shininess": 0.4
   },
-  "cp_led_magenta": {
-   "rgba": [
-    0.98,
-    0.4,
-    0.95,
-    1.0
-   ],
-   "emission": 1.0,
-   "specular": 0.0,
-   "shininess": 0.4
-  },
   "cp_pl_lettuce": {
    "rgba": [
     1.0,
@@ -2024,6 +2013,17 @@
    "uv": "mesh",
    "smooth": true,
    "twosided": true
+  },
+  "cp_z_led_pcb": {
+   "rgba": [
+    0.09,
+    0.1,
+    0.1,
+    1.0
+   ],
+   "emission": 0.0,
+   "specular": 0.25,
+   "shininess": 0.4
   },
   "cp_z_led_status": {
    "rgba": [
@@ -2230,6 +2230,17 @@
    "roughness": 0.1,
    "tex": "zones_water",
    "tile": 1.2
+  },
+  "cp_led_magenta": {
+   "rgba": [
+    0.98,
+    0.4,
+    0.95,
+    1.0
+   ],
+   "emission": 1.0,
+   "specular": 0.0,
+   "shininess": 0.4
   },
   "cp_pl_stem_pale": {
    "rgba": [
@@ -4404,22 +4415,6 @@
    "faces": 12
   },
   {
-   "name": "zone_grow__cp_led_magenta",
-   "obj": "zone_grow__cp_led_magenta.obj",
-   "material": "cp_led_magenta",
-   "group": "zone_grow",
-   "verts": 576,
-   "faces": 288
-  },
-  {
-   "name": "zone_grow__cp_led_white",
-   "obj": "zone_grow__cp_led_white.obj",
-   "material": "cp_led_white",
-   "group": "zone_grow",
-   "verts": 576,
-   "faces": 288
-  },
-  {
    "name": "zone_grow__cp_pl_lettuce",
    "obj": "zone_grow__cp_pl_lettuce.obj",
    "material": "cp_pl_lettuce",
@@ -4482,6 +4477,14 @@
    "group": "zone_grow",
    "verts": 10688,
    "faces": 5728
+  },
+  {
+   "name": "zone_grow__cp_z_led_pcb",
+   "obj": "zone_grow__cp_z_led_pcb.obj",
+   "material": "cp_z_led_pcb",
+   "group": "zone_grow",
+   "verts": 1152,
+   "faces": 576
   },
   {
    "name": "zone_grow__cp_z_led_status",

@@ -181,6 +181,9 @@ class LivingPlants:
       self.heads.append({"rise": a, "leaves": leaves})
       h += 1
     self.enabled = bool(self.sway or self.heads)
+    self.rate = None                     # callable -> growth speed from the grow lights (growlights.py); None = 1
+    self.age_t = 0.0                     # growth clock: sim seconds scaled by the light-driven growth speed
+    self._last_t = None
 
   # -- growth curve ----------------------------------------------------------------------------------------------
   def stage(self, h: int, t: float) -> float:
@@ -217,8 +220,13 @@ class LivingPlants:
       for adr, ph, gain in self.sway:
         tau = SWAY_STIFF * gain * self.breeze * gust * (0.16 * math.sin(2.1 * t - ph) + 0.07 * math.sin(5.3 * t - 1.7 * ph))
         data.qfrc_applied[adr] = tau
+    if self._last_t is None or t < self._last_t:
+      self.age_t = t
+    else:
+      self.age_t += (t - self._last_t) * (self.rate() if self.rate else 1.0)
+    self._last_t = t
     for h, hd in enumerate(self.heads):
-      rise, elev = self.targets(h, t)
+      rise, elev = self.targets(h, self.age_t)
       data.ctrl[hd["rise"]] = rise
       for al, e in zip(hd["leaves"], elev):
         data.ctrl[al] = e

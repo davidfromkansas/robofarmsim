@@ -444,6 +444,9 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   import growline
   _gm = lambda g: (f"{groups[g][0]['name']}_mesh", groups[g][0]["material"]) if groups.get(g) else (None, None)
   growline.add_growline(spec, world, shuttle_cars[0], pack=P, leaf_meshes=(_gm("gh_leaf0"), _gm("gh_leaf1")), car1=shuttle_cars[1], hub=carousel_hubs[0])
+  # ---- Grow lights: individual RGB LED chips on every rack bar + real RGB light rigs (runtime adjustable) ----
+  import growlights
+  growlights.add_grow_lights(spec, world, carousel_hubs)
 
   # ---- Misting boom over the nursery benches --------------------------------
   px, py = L.zone_point("propagate", 0.0, 0.0)
@@ -690,6 +693,9 @@ class FleetController:
     self.vision = None                      # FleetVision, created lazily on the simulation thread
     from living_plants import LivingPlants
     self.plants = LivingPlants(model)       # breeze on the vine shoots + Growth Lab time-lapse (visual only)
+    from growlights import GrowLights
+    self.lights = GrowLights(model)         # adjustable RGB grow lights; growth speeds follow them
+    self.plants.rate = self.lights.rate_avg
     self._lag: dict[str, float] = {}        # seconds a mobile base has been held back along its path
     self._held: dict[str, float] = {}       # sim time of the last hold request per base
     self.paths = _paths()
@@ -708,6 +714,7 @@ class FleetController:
     self.handoff = HandoffController(model, ready=lambda: self.seedline.stage == "done")
     from growline import GrowController
     self.grow = GrowController(model, self.handoff)
+    self.grow.light_rate = lambda: self.lights.rate(0)
     from growline import ShuttleLoop
     self.shuttle1 = ShuttleLoop(model)
 
@@ -752,6 +759,7 @@ class FleetController:
     return {k: v for k, v in ctrl.items()}
 
   def pre_step(self, data: mujoco.MjData) -> None:
+    self.lights.pre_step(data)
     self.plants.pre_step(data)
     if not self.enabled:
       return
@@ -776,6 +784,7 @@ class FleetController:
   def initialize_pose(self, data: mujoco.MjData) -> None:
     """Start every position-controlled fleet joint on its t=0 target (no start-up lurch)."""
     m = self.model
+    self.lights.initialize_pose(data)
     self.plants.initialize_pose(data)
     self.seedline.initialize_pose(data)
     self.handoff.initialize_pose(data)

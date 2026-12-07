@@ -392,7 +392,8 @@ class GrowController:
       self.cmd.update(pl_yaw=rest, pl_z=1.45, pl_r=0.42, pl_vacuum=0.0)
       self.car_act = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "carousel0")
       self.car_q = int(model.joint("carousel0_j").qposadr[0])
-    self._tau = None                       # seconds since the shelved tray started growing
+    self._tau = None                       # growth dose (s at default light) since the tray was shelved
+    self.light_rate = None                 # callable -> growth speed under rack A's lights (growlights.py)
     self.planting = False
     self._data = None
     self._gen = self._script()
@@ -563,9 +564,9 @@ class GrowController:
     yield from self._move(3.0, reach=0.0)
     # ---- the seedlings grow into heads under the lights (time-lapse) ----
     self.stage = "grow"
-    t0 = float(self._data.time)
-    while float(self._data.time) - t0 < GROW_T:
-      self._tau = float(self._data.time) - t0
+    self._tau = 0.0                       # light dose: seconds of growth at the default light
+    while self._tau < GROW_T:
+      self._tau += self.dt * (self.light_rate() if self.light_rate else 1.0)
       yield
     self._tau = 1e3
     # ---- shuttle 0: take the grown tray off the shelf and set it back on the cart ----
