@@ -27,7 +27,9 @@ ROCK = mat("mars_rock", (1.0, 1.0, 1.0, 1), specular=0.08, shininess=0.1, roughn
 # real-terrain surfaces: scanned ground (Poly Haven, see tools/import_scans.py) pulled to Mars colours
 DUNE = mat("mars_dune", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.95, tex="mars_scan_sand", tile=5.0)
 SCREE = mat("mars_scree", (1.0, 1.0, 1.0, 1), specular=0.04, shininess=0.05, roughness=0.92, tex="mars_scan_gravel", tile=4.0)
-CLIFF = mat("mars_cliff", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, roughness=0.88, tex="mars_scan_cliff", tile=7.0)
+CLIFF = mat("mars_cliff", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, roughness=0.88, tex="mars_scan_cliff",
+            tile=1.0, uv="mesh")                           # layered bedrock: UVs from build_terrain keep the beds level
+CLIFF_TILE, CLIFF_BED = 6.0, 3.0                           # metres of rock face per texture repeat: along the hillside, in height
 PAD = mat("mars_pad", (1.0, 1.0, 1.0, 1), specular=0.06, shininess=0.08, roughness=0.85, tex="mars_pad", tile=2.4)
 TRACK = mat("mars_track", (1.0, 1.0, 1.0, 1), specular=0.03, shininess=0.04, roughness=0.9, tex="mars_track", tile=3.2)
 PV = mat("solar_pv", (1.0, 1.0, 1.0, 1), specular=0.85, shininess=0.9, roughness=0.12, tex="solar_cell", tile=1.0, uv="mesh")
@@ -45,7 +47,7 @@ LED_CYAN = mat("mars_led_cyan", (0.35, 0.90, 1.0, 1), emission=1.0, specular=0.0
 A = L.DOME_BASE_R
 STORE = L.ZONE_BY_KEY["store"].theta
 SUN_AZ = math.degrees(math.atan2(-0.58, 0.42))     # matches the sky's sun (blender/tex_shell.py) and sun_key light
-R_OUT_DTM = 150.0                                  # inner terrain edge when a real HiRISE DTM is loaded
+R_OUT_DTM = 300.0                                  # inner terrain edge when a real HiRISE DTM is loaded
 R_OUT = 62.0                                       # inner terrain edge; a coarse far skirt runs on to R_FAR
 R_FAR_DTM = 590.0
 R_FAR = 420.0                                      # (facility_spec pins stat.extent, so the skirt does not move the clip planes)
@@ -276,7 +278,7 @@ def build_terrain(B: Builder) -> None:
   r_out = R_OUT_DTM if dtm() is not None else R_OUT            # real ground: crisp regolith runs further out
   while rings[-1] < r_out:
     rr = rings[-1]
-    rings.append(min(r_out, rr + (0.55 if rr < 34 else 0.8 if rr < 48 else 1.1 if rr < 62 else 1.7)))
+    rings.append(min(r_out, rr + (0.55 if rr < 34 else 0.8 if rr < 48 else 1.1 if rr < 62 else 1.7 if rr < 150 else 2.6)))
   rings = np.array(rings)
   na = 600 if dtm() is not None else 400
   th = np.linspace(0, 2 * math.pi, na, endpoint=False)
@@ -287,7 +289,8 @@ def build_terrain(B: Builder) -> None:
   D = dune_mask(X, Y)
   verts = np.stack([X, Y, Z], -1).reshape(-1, 3)
   nr = len(rings)
-  faces = {REGOLITH: [], SAND: [], DUNE: [], SCREE: [], CLIFF: []}
+  faces = {REGOLITH: [], SAND: [], DUNE: [], SCREE: []}
+  cliff_x, cliff_y = [], []
   # real ground, rebuilt sharp: smooth sand on the flats, pebbly regolith on the slopes, bare bedrock on the cliffs
   real = dtm() is not None
   if real:
@@ -299,13 +302,28 @@ def build_terrain(B: Builder) -> None:
       q = ((i + 1) * na + j, (i + 1) * na + j2, i * na + j2, i * na + j)
       if real:
         sl = 0.25 * (S[i, j] + S[i + 1, j] + S[i, j2] + S[i + 1, j2]) + DZ[i, j]
-        faces[CLIFF if sl > 0.55 else SCREE if sl > 0.30 else DUNE].append(q)
+        if sl > 0.45:
+          # beds lie level: v follows height, u runs along the hillside (x or y, whichever the face is not facing)
+          dx = abs(Z[i, j] + Z[i, j2] - Z[i + 1, j] - Z[i + 1, j2]) * abs(math.cos(th[j]))
+          dy = abs(Z[i, j] + Z[i, j2] - Z[i + 1, j] - Z[i + 1, j2]) * abs(math.sin(th[j]))
+          tx = abs(Z[i, j] + Z[i + 1, j] - Z[i, j2] - Z[i + 1, j2]) * abs(math.sin(th[j])) / max(rings[i] * (th[1] - th[0]), 1e-6) * (rings[i + 1] - rings[i])
+          ty = abs(Z[i, j] + Z[i + 1, j] - Z[i, j2] - Z[i + 1, j2]) * abs(math.cos(th[j])) / max(rings[i] * (th[1] - th[0]), 1e-6) * (rings[i + 1] - rings[i])
+          (cliff_x if dx + tx > dy + ty else cliff_y).append(q)
+        else:
+          faces[SCREE if sl > 0.27 else DUNE].append(q)
       else:
         sand = (D[i, j] + D[i + 1, j] + D[i, j2] + D[i + 1, j2]) > 1.4
         faces[SAND if sand else REGOLITH].append(q)
   for m, fs in faces.items():
     if fs:                                                        # a face-less mesh would render as its convex hull
       B.add(m, verts, fs, group="mars_terrain")
+  for fs, ax in ((cliff_x, 1), (cliff_y, 0)):                     # faces looking along x take u from y, and the reverse
+    if fs:
+      used = sorted({k for f in fs for k in f})
+      remap = {k: n for n, k in enumerate(used)}
+      vv = verts[used]
+      uv = np.stack([vv[:, ax] / CLIFF_TILE, vv[:, 2] / CLIFF_BED], 1)
+      B.add(CLIFF, vv, [tuple(remap[k] for k in f) for f in fs], group="mars_terrain", uvs=uv)
   # far skirt (separate collection, coarse): rim back slope, plains, distant highlands
   fr_ = [r_out]
   r_far = min(R_FAR_DTM, 0.49 * dtm()[0].shape[0] * dtm()[1]) if real else R_FAR

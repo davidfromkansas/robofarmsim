@@ -20,7 +20,6 @@ N = 2048
 
 # scan folder, output set, Mars colour (mean), how far the hue is pulled to it, normal strength, roughness
 SCANS = [
-    ("rock_face", "mars_scan_cliff", (0.67, 0.51, 0.40), 0.70, 2.6, 0.86),
 ]
 
 
@@ -63,6 +62,7 @@ def main() -> None:
 GENERATED = [
     ("martian_ground_4k_seamless.jpeg", "mars_scan_sand", 0.94, 1.5, True, 0.6),
     ("martian_gravel_slope.png", "mars_scan_gravel", 0.90, 2.2, False, 0.8),
+    ("martian_cliff_rock.png", "mars_scan_cliff", 0.86, 2.6, False, 0.5),
 ]
 
 
@@ -101,7 +101,7 @@ def generated() -> None:
       sand_mean = a.reshape(-1, 3).mean(0)
     else:
       # terrain materials meet along hard face edges: keep the overall tone next to the sand's so the joins do not show
-      a = a * (0.93 * sand_mean / a.reshape(-1, 3).mean(0))
+      a = a * ((0.86 if "cliff" in name else 0.93) * sand_mean / a.reshape(-1, 3).mean(0))
     T.save_set(name, a, h, rough, nstr)
     nrm = (np.clip(T.normal_from_height(h, nstr), 0, 1) * 255.0 + 0.5).astype(np.uint8)
     Image.fromarray(nrm, "RGB").resize((N // 2, N // 2), Image.BOX).save(os.path.join(T.TEX_DIR, f"{name}_normal.png"), optimize=True)

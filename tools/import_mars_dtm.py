@@ -144,7 +144,7 @@ def bake(terrain_dir: str, span: float) -> None:
     return np.asarray(Image.open(q).convert("RGB"), dtype=np.float64).reshape(-1, 3).mean(0) / 255.0 if os.path.isfile(q) else np.array(fallback)
   sand, reg, rock = mean("mars_scan_sand", (0.76, 0.43, 0.23)), mean("mars_scan_gravel", (0.60, 0.35, 0.21)), mean("mars_scan_cliff", (0.50, 0.29, 0.18))
   ss = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
-  w_reg = ss(0.24, 0.36, slope)[..., None]; w_rock = ss(0.48, 0.62, slope)[..., None]
+  w_reg = ss(0.22, 0.32, slope)[..., None]; w_rock = ss(0.40, 0.50, slope)[..., None]
   strata = 0.86 + 0.14 * np.sin(1.7 * Hd + 0.6 * mid)               # layered beds across the cliffs
   rgb = sand * (1 - w_reg) + reg * w_reg
   rgb = rgb * (1 - w_rock) + 1.25 * rock * strata[..., None] * w_rock

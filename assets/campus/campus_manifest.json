@@ -1399,7 +1399,8 @@
    "shininess": 0.08,
    "roughness": 0.88,
    "tex": "mars_scan_cliff",
-   "tile": 7.0
+   "tile": 1.0,
+   "uv": "mesh"
   },
   "cp_mars_dune": {
    "rgba": [
@@ -3687,8 +3688,8 @@
    "obj": "mars_far__cp_mars_ortho.obj",
    "material": "cp_mars_ortho",
    "group": "mars_far",
-   "verts": 23401,
-   "faces": 45600
+   "verts": 12600,
+   "faces": 24000
   },
   {
    "name": "mars_mast__cp_mars_pad",
@@ -4015,24 +4016,24 @@
    "obj": "mars_terrain__cp_mars_cliff.obj",
    "material": "cp_mars_cliff",
    "group": "mars_terrain",
-   "verts": 61200,
-   "faces": 72
+   "verts": 3667,
+   "faces": 4790
   },
   {
    "name": "mars_terrain__cp_mars_dune",
    "obj": "mars_terrain__cp_mars_dune.obj",
    "material": "cp_mars_dune",
    "group": "mars_terrain",
-   "verts": 61200,
-   "faces": 118678
+   "verts": 96001,
+   "faces": 170570
   },
   {
    "name": "mars_terrain__cp_mars_scree",
    "obj": "mars_terrain__cp_mars_scree.obj",
    "material": "cp_mars_scree",
    "group": "mars_terrain",
-   "verts": 61200,
-   "faces": 2450
+   "verts": 96001,
+   "faces": 15440
   },
   {
    "name": "signage__cp_shell_dark_paint",
