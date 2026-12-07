@@ -54,7 +54,7 @@ PARK_Z = -60.0                            # off: parked under the floor
 # many stacked copies are in place (a copy is parked under the floor when not needed).
 GLOW_STEPS = 4                            # copies per channel; level 1 (100 %) shows half of them
 GLOW_ALPHA = 0.18
-GLOW_RGB = ((1.0, 0.12, 0.30), (0.30, 1.0, 0.35), (0.40, 0.22, 1.0))
+GLOW_RGB = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))   # pure: strong emission keeps the hue (mixed values clamp to white)
 PPFD_FULL = 320.0                         # µmol/m²/s at the canopy for intensity 1, r = g = b = 1
 PHOTOPERIOD_H = 16.0
 USE = (1.0, 0.7, 0.85)                    # photosynthetic use of red, green, blue light
@@ -163,7 +163,7 @@ def add_grow_lights(spec: mujoco.MjSpec, world, carousel_hubs=()) -> dict:
   made = {"chips": [], "lights": [], "glows": []}
   for c, rgb in zip(CHANNELS, CH_RGB):
     mt = spec.add_material(name=f"gl_chip_{c}")
-    mt.rgba = [*(0.12 + 0.88 * np.array(rgb)), 1.0]
+    mt.rgba = [*rgb, 1.0]                   # pure colour: with emission 25 any other channel clamps to white
     mt.emission = 25.0                      # >1 makes the chips glow in the web viewer (5x brighter, David 2026-12-06)
     mt.specular = 0.0
     gl = spec.add_material(name=f"gl_glow_{c}")
