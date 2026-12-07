@@ -218,6 +218,7 @@ class HandoffController:
     x, y, yaw = cart_path(0.0)
     self.cmd: dict[str, float] = {"amr_x": x, "amr_y": y, "amr_yaw": yaw, "amr_lift": 0.0, "nu_v": SLOT_V[1], "nu_z": 0.0}
     self.stage = "wait"
+    self._restart = False
     self._data = None
     from sprouts import Sprouts, TOTAL_T
     self.sprouts = Sprouts(model)
@@ -251,6 +252,19 @@ class HandoffController:
     return z_world - HOOK_LEDGE - HEAD_Z0
 
   def _script(self):
+    while True:
+      yield from self._cycle()
+      self.stage = "done"
+      while not self._restart:               # the living farm (lifecycle.py) starts the next batch
+        yield
+      self._restart = False
+      self.stage = "wait"
+
+  def restart(self) -> None:
+    """Next batch: wait for the seeding line again (call once the cart is back at the seeding line)."""
+    self._restart = True
+
+  def _cycle(self):
     while not self.ready():
       yield
     yield from self._wait(1.5)
@@ -299,9 +313,6 @@ class HandoffController:
     self.sprouts.update(self._data, 1e3)
     self.cmd["_spray"] = 0.0
     yield from self._move(3.0, _boom_w=0.0)
-    self.stage = "done"
-    while True:
-      yield
 
   def pre_step(self, data: mujoco.MjData) -> None:
     if not self.ok:

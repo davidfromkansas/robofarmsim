@@ -402,6 +402,9 @@ class SeedLineController:
     self.dt = model.opt.timestep
     self.log: list[tuple[float, str]] = []
     self.stage = "start"
+    self._restart = False
+    self._return_tray = False
+    self.batch = 0                 # batches finished so far
     self._gen = self._script()
     self._data = None
 
@@ -435,13 +438,55 @@ class SeedLineController:
 
   # ---- the workflow ---------------------------------------------------------------------------
   def _script(self):
-    yield from self._wait(0.6)
-    for k in reversed(range(N_TRAYS)):          # top tray first
-      level = k
-      yield from self._tray_cycle(k, level, N_TRAYS - 1 - k)
-    self._say("done")
     while True:
-      yield
+      yield from self._wait(0.6)
+      for k in reversed(range(N_TRAYS)):          # top tray first
+        level = k
+        yield from self._tray_cycle(k, level, N_TRAYS - 1 - k)
+      self._say("done")
+      while not self._restart:                    # the living farm (lifecycle.py) restocks the line for the next batch
+        if self._return_tray:                     # the cart is back with the cut tray: set it down in the tray magazine
+          self._return_tray = False
+          self._say("return_tray")
+          yield from self._grab(CART_X, CART_Z + TH - 0.004)
+          yield from self._move(1.0, sl_gz=0.0)
+          yield from self._move(4.5, sl_gx=STACK_X)
+          yield from self._wait(0.3)
+          yield from self._move(1.3, sl_gz=self._gz(STACK_Z + TH - 0.004 - 0.003, HOOK_LEDGE))
+          yield from self._move(0.5, sl_hook_l=0.0, sl_hook_r=0.0)
+          yield from self._wait(0.3)
+          yield from self._move(0.9, sl_gz=0.0)
+          self._say("returned")
+        yield
+      self._restart = False
+      self.batch += 1
+
+  def return_tray(self) -> None:
+    """The cart is back at the end of the line with a used tray on it: lift it off into the tray magazine."""
+    self._return_tray = True
+
+  GANTRY = ("sl_gx", "sl_gy", "sl_gz", "sl_hook_l", "sl_hook_r", "sl_pins", "sl_needles")
+
+  def restock(self, data: mujoco.MjData) -> None:
+    """New batch: clean trays on the stack, fresh seeds on the plate, cover granules back in the doser. Everything
+    of the line except the gantry returns to its start pose (the seeded trays have left for the nursery; this is
+    the supply side of the line being refilled). Only call it once the line reports `done`."""
+    if not self.ok:
+      return
+    m = self.m
+    for j in range(m.njnt):
+      n = m.joint(j).name
+      if not n.startswith("sl_") or n in self.GANTRY:
+        continue
+      qa, da = int(m.jnt_qposadr[j]), int(m.jnt_dofadr[j])
+      nq, nv = (7, 6) if m.jnt_type[j] == mujoco.mjtJoint.mjJNT_FREE else (1, 1)
+      data.qpos[qa:qa + nq] = m.qpos0[qa:qa + nq]
+      data.qvel[da:da + nv] = 0.0
+    for n in list(self.cmd):
+      if n not in self.GANTRY:
+        self.cmd[n] = 0.0
+    self.roll = 0.0
+    self._restart = True
 
   def _grab(self, x: float, lip_z: float):
     """Hover over a tray at x, come down with the hooks open, close under the rim lips."""

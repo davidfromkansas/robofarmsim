@@ -2680,9 +2680,10 @@ def build_farm_spec(
   spec.visual.map.znear = 0.0008
   spec.visual.map.zfar = 6.0
   campus_man = _campus.register_campus_assets(spec)
-  _campus.add_campus_statics(world, campus_man)
-  _campus.add_scan_props(spec, world)
-  _campus.add_zone_dressing(world, sr_catalog, rng, _place_simready_asset)
+  if os.environ.get("ROBOFARM_FAST_BUILD") != "1":     # test builds: same bodies and physics, no static scenery
+    _campus.add_campus_statics(world, campus_man)
+    _campus.add_scan_props(spec, world)
+    _campus.add_zone_dressing(world, sr_catalog, rng, _place_simready_asset)
   fleet_info = _fleet.add_fleet(spec, world, sr_catalog, rng)
   import living_plants as _living_plants
   _living_plants.add_living_plants(spec, world)   # swaying vine shoots + Growth Lab time-lapse (own RNG)

@@ -74,6 +74,11 @@ class Sprouts:
     self.height = rng.uniform(0.78, 1.0, n)            # how far each one gets out of the mix
     self.open = np.radians(rng.uniform(12.0, 30.0, n))  # final leaf angle above horizontal
 
+  def park(self, data: mujoco.MjData) -> None:
+    """Out of sight under the floor (the trays they grew in have moved on down the bench)."""
+    if self.ok:
+      data.mocap_pos[self.ids.reshape(-1), 2] = -1.0
+
   def update(self, data: mujoco.MjData, tau: float) -> None:
     """tau: seconds since sprouting started."""
     if not self.ok:

@@ -339,6 +339,15 @@ class GrowthFX:
     """tau: seconds since growth started."""
     if not self.ok:
       return
+    data.mocap_pos[self.ids], data.mocap_quat[self.ids] = self.poses(data, tau)
+
+  def park(self, data: mujoco.MjData) -> None:
+    """Out of sight under the floor (the heads have been harvested)."""
+    if self.ok:
+      data.mocap_pos[self.ids, 2] = -1.0
+
+  def poses(self, data: mujoco.MjData, tau: float) -> tuple[np.ndarray, np.ndarray]:
+    """World position and quaternion of every leaf at growth time tau (they ride the tray body)."""
     g = np.clip((tau - self.delay) / RISE_T, 0.0, 1.0)
     out = g * g * (3 - 2 * g)
     e = math.radians(78.0) + (self.elev - math.radians(78.0)) * np.clip((g - 0.25) / 0.75, 0.0, 1.0) ** 1.5
@@ -346,13 +355,14 @@ class GrowthFX:
     d = np.column_stack([ca * ce, sa * ce, se])
     loc = self.base + ((out - 1.0) * self.len)[:, None] * d
     R = data.xmat[self.tray].reshape(3, 3)
-    data.mocap_pos[self.ids] = data.xpos[self.tray] + loc @ R.T
+    pos = data.xpos[self.tray] + loc @ R.T
     # q = q_tray * qz(yaw) * qy(-e)
     cz, sz, cy, sy = np.cos(self.yaw / 2), np.sin(self.yaw / 2), np.cos(-e / 2), np.sin(-e / 2)
     w1, x1, y1, z1 = cz * cy, -sz * sy, cz * sy, sz * cy
     w0, x0, y0, z0 = data.xquat[self.tray]
-    data.mocap_quat[self.ids] = np.column_stack([w0 * w1 - x0 * x1 - y0 * y1 - z0 * z1, w0 * x1 + x0 * w1 + y0 * z1 - z0 * y1,
-                                                 w0 * y1 - x0 * z1 + y0 * w1 + z0 * x1, w0 * z1 + x0 * y1 - y0 * x1 + z0 * w1])
+    quat = np.column_stack([w0 * w1 - x0 * x1 - y0 * y1 - z0 * z1, w0 * x1 + x0 * w1 + y0 * z1 - z0 * y1,
+                            w0 * y1 - x0 * z1 + y0 * w1 + z0 * x1, w0 * z1 + x0 * y1 - y0 * x1 + z0 * w1])
+    return pos, quat
 
 
 class GrowController:
@@ -395,6 +405,13 @@ class GrowController:
     self._tau = None                       # growth dose (s at default light) since the tray was shelved
     self.light_rate = None                 # callable -> growth speed under rack A's lights (growlights.py)
     self.planting = False
+    self.batch = 0                         # full seed-to-harvest rounds finished
+    self.harvest_hook = None               # generator factory: the harvest cell cuts the grown heads (lifecycle.py)
+    self.tray_return_hook = None           # generator factory: the seeding gantry takes the used tray off the cart
+    self.round_hook = None                 # called when the cart is back at the seeding line (lifecycle.py restocks)
+    self.convoy_home_hook = None           # called when cart 2 is back at its queue spot
+    self._idle = False                     # shuttle 0 patrols its aisle between batches
+    self.convoy_home = self.c2_clear = False
     self._data = None
     self._gen = self._script()
 
@@ -491,9 +508,66 @@ class GrowController:
     return z_world - HOOK_DROP - FORK_Z - CAR_Z0
 
   def _script(self):
+    while True:
+      yield from self._round()
+      self.batch += 1
+      if self.round_hook is not None:
+        self.round_hook()
+      self.stage = "wait"
+      yield
+
+  def _shuttle_idle(self):
+    """Between batches shuttle 0 keeps checking shelves along its aisle (ramped moves, gripper retracted)."""
+    k = 0
+    while self._idle:
+      run = (-1.8, 0.2, 1.9, -0.6, 1.1)[k % 5]
+      tier = (1, 4, 2, 5, 3)[k % 5]
+      mv = self._move(5.0, shuttle0_run=run, shuttle0_lift=tier * L.RACK_PITCH + 0.2)
+      while self._idle and next(mv, 0) is None:
+        yield None
+      for _ in range(int(2.5 / self.dt)):
+        if not self._idle:
+          break
+        yield None
+      k += 1
+
+  def _convoy_home(self):
+    """Carts 3 and 2 drive back to their queue spots at the nursery, the way they came (the AMRs run both ways)."""
+    while self.planting or self.stage in ("drive", "turn", "set_down"):
+      yield None
+    yield from self._move(2.0, amr3_lift=H.LIFT_UP)
+    g3 = self._follow("3", self.p3[::-1], 15.0)
+    for _ in range(int(CONVOY_GAP_T / self.dt)):
+      next(g3, None)
+      yield None
+    yield from self._move(2.0, amr2_lift=H.LIFT_UP)
+    x, y, yaw = self.p2[-1]
+    mv = self._move(4.0, amr2_x=float(x), amr2_y=float(y), amr2_yaw=float(yaw))
+    while next(mv, 0) is None:
+      next(g3, None)
+      yield None
+    g2 = self._follow("2", self.p2[::-1], DRIVE_T)
+    n = 0
+    while next(g2, 0) is None:
+      next(g3, None)
+      n += 1
+      self.c2_clear = n * self.dt > 7.0          # cart 2 is out of the rack A lane: cart 1 may follow
+      yield None
+    self.c2_clear = True
+    for _ in g3:
+      yield None
+    yield from self._wait(0.5)
+    yield from self._move(2.0, amr2_lift=0.0, amr3_lift=0.0)
+    self.convoy_home = True
+    if self.convoy_home_hook is not None:
+      self.convoy_home_hook()
+
+  def _round(self):
     h = self.h
     while h.stage != "done":
       yield
+    self._idle = False
+    self.convoy_home = self.c2_clear = False
     yield from self._wait(1.0)
     # ---- nursery loader: fetch the tray of grown seedlings and set it on the cart ----
     self.stage = "fetch"
@@ -588,8 +662,42 @@ class GrowController:
     yield from self._wait(0.3)
     yield from self._move(1.6, shuttle0_lift=z_over)
     yield from self._move(3.0, reach=0.0)
-    self.stage = "done"
-    while True:
+    self.stage = "done"                    # (one-shot runs ended here; the living farm carries on)
+    self._idle = True
+    self._side.append(self._shuttle_idle())
+    if self.side_ok:
+      self._side.append(self._convoy_home())
+    # ---- harvest cell: the grown heads are cut and crated right at the station ----
+    if self.harvest_hook is not None:
+      self.stage = "harvest"
+      yield from self.harvest_hook()
+    self._tau = None
+    # ---- AMR: the empty cart drives back past the nursery, behind carts 3 and 2 ----
+    while self.side_ok and not self.c2_clear:
+      yield
+    self.stage = "to_nursery"
+    yield from self._move(2.0, amr_lift=H.LIFT_UP)
+    yield from self._wait(0.5)
+    yield from self._move(SPIN_T, amr_yaw=self.cmd["amr_yaw"] + math.pi / 2)
+    yield from self._wait(0.5)
+    yield from self._follow("", self.path[::-1], DRIVE_T)
+    yield from self._wait(0.5)
+    # ---- AMR: the empty cart goes back to the end of the seeding line ----
+    self.stage = "to_seed"
+    n = max(1, int(H.DRIVE_T / self.dt))
+    for i in range(1, n + 1):
+      u = i / n
+      x, y, yaw = H.cart_path(1.0 - u * u * u * (10 - 15 * u + 6 * u * u))
+      self.cmd.update(amr_x=x, amr_y=y, amr_yaw=yaw)
+      yield
+    yield from self._wait(1.0)
+    yield from self._move(2.0, amr_lift=0.0)
+    yield from self._wait(0.8)
+    # ---- seeding gantry: the used tray goes from the cart into the tray magazine ----
+    if self.tray_return_hook is not None:
+      self.stage = "tray_return"
+      yield from self.tray_return_hook()
+    while self.side_ok and not self.convoy_home:
       yield
 
   def pre_step(self, data: mujoco.MjData) -> None:

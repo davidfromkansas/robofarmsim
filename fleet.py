@@ -444,6 +444,9 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
   import growline
   _gm = lambda g: (f"{groups[g][0]['name']}_mesh", groups[g][0]["material"]) if groups.get(g) else (None, None)
   growline.add_growline(spec, world, shuttle_cars[0], pack=P, leaf_meshes=(_gm("gh_leaf0"), _gm("gh_leaf1")), car1=shuttle_cars[1], hub=carousel_hubs[0])
+  # ---- the batch loop: bench twins, harvest cell at the rack A station (lifecycle.py) ----
+  import lifecycle
+  info["lifecycle"] = lifecycle.add_lifecycle(spec, world, groups)
   # ---- Grow lights: individual RGB LED chips on every rack bar + real RGB light rigs (runtime adjustable) ----
   import growlights
   growlights.add_grow_lights(spec, world, carousel_hubs)
@@ -717,6 +720,8 @@ class FleetController:
     self.grow.light_rate = lambda: self.lights.rate(0)
     from growline import ShuttleLoop
     self.shuttle1 = ShuttleLoop(model)
+    from lifecycle import Lifecycle
+    self.life = Lifecycle(model, self)      # batch after batch: harvest cell, bench flow, restocks
 
   def has(self, name: str) -> bool:
     return name in self._a
@@ -768,6 +773,7 @@ class FleetController:
     self.seedline.pre_step(data)
     self.handoff.pre_step(data)
     self.grow.pre_step(data)
+    self.life.pre_step(data)
     self.shuttle1.pre_step(data)
     self.mist.pre_step(data, self.handoff.wants_spray())
     if self.enable_vision:
@@ -804,6 +810,7 @@ class FleetController:
       data.ctrl[i] = tmp[i]
     self.shuttle1.initialize_pose(data)
     self.grow.initialize_pose(data)
+    self.life.initialize_pose(data)
 
   _PREFIXES = ("scout_", "m20_", "g2_", "care_", "drone", "shuttle", "boom_", "uvc_", "tug_", "forklift_")
 
