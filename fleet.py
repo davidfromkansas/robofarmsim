@@ -651,6 +651,8 @@ def add_fleet(spec, world, catalog: dict[str, Any], rng: np.random.Generator) ->
       info["tags"].append(nm)
     if cart is not None:  # mast camera on the far corner of the cart, looking across it at one vine row
       cart.add_camera(name=f"care_cam{si}", pos=[-side * 0.30, -0.44, 1.38], xyaxes=[0, -side, 0, 0, 0, 1], fovy=72.0)
+  import crops
+  info["crops"] = crops.add_crops(spec, world, info["flowers"], lifecycle.attach, groups)   # fruit stages of every truss
   sb = spec.body("scout_base")
   if sb is not None:      # forward depth camera on the scout
     sb.add_camera(name="scout_cam", pos=[0.40, 0.0, 0.10], xyaxes=[0, -1, 0, 0, 0, 1], fovy=58.0)
@@ -726,6 +728,8 @@ class FleetController:
     from flow import FlowController, Ledger
     self.ledger = Ledger()                  # totals, event feed, batch traces (stats panel, end-to-end check)
     self.flow = FlowController(model, self, self.ledger)   # crates: harvest -> pack -> pallet -> dock -> rover
+    from crops import CropController
+    self.crops = CropController(model, self, [f"care_flower{d}_{k}" for d in range(len(L.CARE_DRONE_AISLES)) for k in range(4)])
     from lifecycle import Lifecycle
     self.life = Lifecycle(model, self)      # batch after batch: harvest cell, bench flow, restocks
 
@@ -781,6 +785,7 @@ class FleetController:
     self.grow.pre_step(data)
     self.life.pre_step(data)
     self.flow.pre_step(data)
+    self.crops.pre_step(data)
     self.shuttle1.pre_step(data)
     self.mist.pre_step(data, self.handoff.wants_spray())
     if self.enable_vision:
@@ -819,6 +824,7 @@ class FleetController:
     self.grow.initialize_pose(data)
     self.life.initialize_pose(data)
     self.flow.initialize_pose(data)
+    self.crops.initialize_pose(data)
 
   _PREFIXES = ("scout_", "m20_", "g2_", "care_", "drone", "shuttle", "boom_", "uvc_", "tug_", "forklift_", "mrover_")
 

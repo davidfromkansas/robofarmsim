@@ -65,8 +65,8 @@ class FarmHud:
     flags = int(imgui.TableFlags.SizingStretchSame)
     if imgui.BeginTable("##fl_totals", 4, flags):
       imgui.TableNextRow()
-      for value, label, rgb in ((f"{s.items:,}", "items grown", (0.45, 0.90, 0.45)), (f"{s.kilograms:,.0f} kg", "produce", (0.45, 0.90, 0.45)),
-                                (f"{s.crates_packed}", "crates packed", (0.95, 0.60, 0.20)), (f"{s.crates_hauled}", "hauled to Mars base", (0.95, 0.50, 0.25))):
+      for value, label, rgb in ((f"{s.items:,}", "items grown", (0.45, 0.90, 0.45)), (f"{s.kilograms:,.1f} kg" if s.kilograms < 100 else f"{s.kilograms:,.0f} kg", "produce", (0.45, 0.90, 0.45)),
+                                (f"{s.crates_packed}", "crates packed", (0.95, 0.60, 0.20)), (f"{s.crates_hauled}", "crates hauled", (0.95, 0.50, 0.25))):
         imgui.TableNextColumn()
         self._big(imgui, value, label, rgb)
       imgui.EndTable()
@@ -97,7 +97,7 @@ class FarmHud:
     imgui.AlignTextToFramePadding()
     imgui.TextUnformatted("Stock waiting")
     imgui.SameLine(130)
-    imgui.ProgressBar(min(1.0, s.stock / 3.0), (-1, 0), f"{s.stock} crate{'s' if s.stock != 1 else ''}  (rover leaves at 3)")
+    imgui.ProgressBar(min(1.0, s.stock / 3.0), (-1, 0), f"{s.stock} of 3 crates")
     imgui.SetItemTooltip("Crates pile up at the dock. When there are enough, the cargo rover\nhauls them away and comes back empty.")
     imgui.TextUnformatted("Cargo rover")
     imgui.SameLine(130)

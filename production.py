@@ -131,8 +131,9 @@ class LiveStats:
     t = float(data.time)
     cur = ctrl.metrics
     core_items = c["core_items"] + sum(cur.get(k, 0) for k in PRODUCE_KEYS)
-    items = c["heads_cut"] + core_items
-    kg = c["heads_cut"] * HEAD_KG + core_items * CORE_ITEM_KG
+    items = c["heads_cut"] + core_items + c["tomatoes_picked"]
+    kg = c["heads_cut"] * HEAD_KG + (core_items + c["tomatoes_picked"]) * CORE_ITEM_KG
+    cc = f.crops.counts() if f.crops.ok else {}
     if not self.hist or t - self.hist[-1][0] >= 10.0:
       self.hist.append((t, items, c["crates_hauled"]))
       del self.hist[:-180]
@@ -147,18 +148,19 @@ class LiveStats:
     flowers = c["flowers_pollinated"] + c["core_flowers_pollinated"] + cur.get("flowers_pollinated", 0)
     pruned = c["leaves_pruned"] + c["core_leaves_pruned"] + cur.get("leaves_pruned", 0)
     pipeline = (
-        ("Seed", SEED_TEXT.get(ls["seed"], ls["seed"]), _prog(SEED_ORDER, ls["seed"]), f"batch {ls['sow_batch']} | {int(c['trays_sown'])} trays sown"),
-        ("Nursery", HAND_TEXT.get(ls["hand"], ls["hand"]), _prog(HAND_ORDER, ls["hand"]), f"{sum(bench) + 1} trays on the bench"),
-        ("Grow", GROW_TEXT.get(ls["grow"], ls["grow"]), growth if growth else 0.6 * _prog(GROW_ORDER, ls["grow"]), f"batch {ls['gt_batch']} | {int(c['trays_shelved'])} trays grown"),
-        ("Care", "Drones pollinate, arm prunes", (t % 30.0) / 30.0, f"{int(flowers)} flowers | {int(pruned)} leaves"),
+        ("Seed", SEED_TEXT.get(ls["seed"], ls["seed"]), _prog(SEED_ORDER, ls["seed"]), f"batch {ls['sow_batch']} | {int(c['trays_sown'])} trays"),
+        ("Nursery", HAND_TEXT.get(ls["hand"], ls["hand"]), _prog(HAND_ORDER, ls["hand"]), f"{sum(bench) + 1} trays on bench"),
+        ("Grow", GROW_TEXT.get(ls["grow"], ls["grow"]), growth if growth else 0.6 * _prog(GROW_ORDER, ls["grow"]), f"batch {ls['gt_batch']} | {int(c['trays_shelved'])} grown"),
+        ("Care", f"{cc.get('flower', 0)} in flower, {cc.get('set', 0) + cc.get('green', 0)} growing, {cc.get('ripe', 0)} ripe" if cc else "Drones pollinate, arm prunes",
+         (cc.get("green", 0) + 2 * cc.get("ripe", 0) + 0.5 * cc.get("set", 0)) / 8.0 if cc else 0.0, f"{int(c['trusses_set'])} set | {int(c['tomatoes_picked'])} picked"),
         ("Harvest", "Cutting heads" if ls["cutting"] else "Robots picking in the core", 1.0 if ls["cutting"] else (t - ctrl.t0) / CORE_CYCLE_S,
-         f"{int(c['heads_cut'])} heads | {int(core_items)} picked"),
+         f"{int(c['heads_cut'])} heads | {int(core_items + c['tomatoes_picked'])} fruit"),
         ("Pack", PORTER_TEXT.get(fs["porter"], fs["porter"]) if fs["porter"] in ("to_pack", "lidding") else "Packing clamshells in the core",
          1.0 if fs["porter"] == "lidding" else 0.5 if fs["porter"] == "to_pack" else (t - ctrl.t0) / CORE_CYCLE_S,
-         f"{int(c['crates_packed'])} crates lidded | {int(c['core_clamshells_closed'] + cur.get('clamshells_closed', 0))} clamshells"),
-        ("Store + Ship", FORK_TEXT.get(fs["forklift"], fs["forklift"]), min(1.0, fs["pallet"] / 2.0), f"{fs['pallet']} on the pallet | {fs['stock']} at the dock"),
+         f"{int(c['crates_packed'])} crates | {int(c['core_clamshells_closed'] + cur.get('clamshells_closed', 0))} packs"),
+        ("Store + Ship", FORK_TEXT.get(fs["forklift"], fs["forklift"]), min(1.0, fs["pallet"] / 2.0), f"pallet {fs['pallet']} | dock {fs['stock']}"),
         ("Mars haul", ROVER_TEXT.get(fs["rover"], fs["rover"]), min(1.0, fs["stock"] / 3.0) if fs["rover"] == "loading" else 1.0,
-         f"{int(c['crates_hauled'])} crates hauled | {int(c['rover_trips'])} trips"),
+         f"{int(c['crates_hauled'])} crates | {int(c['rover_trips'])} trips"),
     )
     robots = (
         ("Seeding line", SEED_TEXT.get(ls["seed"], ls["seed"])),

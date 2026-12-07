@@ -62,6 +62,7 @@ FORK_MIN = 2                                    # crates on the pallet that send
 FORK_WAIT = 150.0                               # ... or seconds the first crate has waited
 ROVER_MIN = 3                                   # crates of stock at the dock that send the rover off ...
 ROVER_WAIT = 420.0                              # ... or seconds the first one has waited
+ROVER_AWAY = 50.0                               # seconds it stays away beyond the crater rim
 
 
 def _qz(yaw: float) -> np.ndarray:
@@ -285,6 +286,8 @@ class FlowController:
         drv.at(float(tt))
       self.rover_t = apron[0] + 0.5
       self._apron = (apron[0], apron[1])
+      self._out = [l for l in drv.legs if l[2] == "wait"][-1][:2]
+      self._away = 0.0
       self.rover_state = "loading"
     self.stock: list[Crate] = []                   # crates gone into the dock airlock, waiting for the rover
     self.stock_n = 0
@@ -579,13 +582,12 @@ class FlowController:
     led = self.led
     tt = self.rover_t % self.rover.period
     if self._apron[0] <= tt < self._apron[1]:
-      if self.rover_state != "loading":
+      if self.rover_state == "returning":
         self.rover_state = "loading"
         led.say("rover", "Cargo rover RF1-04 is back on the apron")
-      go = self.stock_n >= ROVER_MIN or (self.stock_n > 0 and led.t - self.stock_since > ROVER_WAIT)
-      if tt > self._apron[1] - 1.0 and not go:
-        return                                      # hold here until there is enough to haul
-      if go and tt > self._apron[1] - 1.0 and self.stock_n:
+      if self.rover_state == "loading" and tt > self._apron[1] - 1.0:
+        if not (self.stock_n >= ROVER_MIN or (self.stock_n > 0 and led.t - self.stock_since > ROVER_WAIT)):
+          return                                    # hold here until there is enough to haul
         n = self.stock_n
         for c in self.stock:
           led.mark(c.batch, "hauled")
@@ -595,6 +597,10 @@ class FlowController:
         led.add("crates_hauled", n); led.add("rover_trips")
         led.say("rover", f"Cargo rover RF1-04 hauls {n} crate{'s' if n != 1 else ''} away")
         self.rover_state = "hauling"
+        self._away = 0.0
+    elif self.rover_state == "hauling" and tt >= self._out[0] + 1.0 and self._away < ROVER_AWAY:
+      self._away += self.dt                       # out of sight beyond the rim: unloading at the base
+      return
     elif self.rover_state == "hauling" and tt < self._apron[0]:
       self.rover_state = "returning"
       self.onboard = 0
