@@ -182,7 +182,7 @@ def care_segments():
        (c(-1.6, -2.0, 2.0), c(-5.2, -3.9, 0.8)), (c(-1.9, -2.4, 1.8), c(-4.3, -3.3, 0.9)), 50, 16),
       (377.0, 400.5, 1.0, "TRANSPLANT", "An arm sets each young plant on the growing slab",
        (c(-2.2, -3.9, 1.5), c(-3.4, -2.6, 0.95)), (c(-2.4, -3.6, 1.45), c(-3.4, -2.5, 0.9)), 45, 17),
-      (401.0, 411.0, 1.0, "PRUNE + PICK", "Drones pick ripe tomatoes while the arm prunes",
+      (401.0, 434.0, 1.0, "PRUNE + PICK", "Drones pick ripe tomatoes while the arm prunes",
        (c(0.0, -4.9, 2.4), c(0.0, -1.5, 1.3)), (c(0.0, -4.3, 2.1), c(0.0, -1.0, 1.3)), 55, 18),
   ]
 
