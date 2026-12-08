@@ -125,11 +125,35 @@ def ease(u: float) -> float:
   return u * u * (3.0 - 2.0 * u)
 
 
-def set_cam(cam: mujoco.MjvCamera, model, seg, u: float) -> None:
+_TRACK = {}
+
+
+def set_cam(cam: mujoco.MjvCamera, model, seg, u: float, data=None, t: float = 0.0) -> None:
   (p0, t0), (p1, t1), fov = seg[5], seg[6], seg[7]
   e = ease(u)
   pos = to_world(np.asarray(p0) * (1 - e) + np.asarray(p1) * e)
   tgt = to_world(np.asarray(t0) * (1 - e) + np.asarray(t1) * e)
+  tr = seg[9] if len(seg) > 9 else None
+  if tr and data is not None:
+    # follow a body: smoothed (causal) look-at point, camera at a fixed offset in the zone frame; ease in from the start view
+    b = model.body(tr["track"]).id
+    key = (id(seg), tr["track"])
+    p = np.array(data.xpos[b])
+    prev = _TRACK.get(key)
+    if prev is None:
+      sm = p
+    else:
+      a = 1.0 - math.exp(-max(0.0, t - prev[1]) / 0.8)
+      sm = prev[0] + (p - prev[0]) * a
+    _TRACK[key] = (sm, t)
+    yaw = L.zone_yaw(tr["zone"])
+    du, dv, dz = tr["off"]
+    c_, s_ = math.cos(yaw), math.sin(yaw)
+    cp = sm + np.array([c_ * du - s_ * dv, s_ * du + c_ * dv, dz])
+    w = ease(min(1.0, u / tr.get("blend", 0.15)))
+    pos = pos * (1 - w) + cp * w
+    tgt = tgt * (1 - w) + sm * w
+    fov = tr.get("fov0", fov) * (1 - w) + fov * w
   d = tgt - pos
   cam.type = mujoco.mjtCamera.mjCAMERA_FREE
   cam.lookat[:] = tgt
@@ -182,8 +206,12 @@ def care_segments():
        (c(-1.6, -2.0, 2.0), c(-5.2, -3.9, 0.8)), (c(-1.9, -2.4, 1.8), c(-4.3, -3.3, 0.9)), 50, 16),
       (377.0, 400.5, 1.0, "TRANSPLANT", "An arm sets each young plant on the growing slab",
        (c(-2.2, -3.9, 1.5), c(-3.4, -2.6, 0.95)), (c(-2.4, -3.6, 1.45), c(-3.4, -2.5, 0.9)), 45, 17),
-      (401.0, 434.0, 1.0, "PRUNE + PICK", "Drones pick ripe tomatoes while the arm prunes",
-       (c(0.0, -4.9, 2.4), c(0.0, -1.5, 1.3)), (c(0.0, -4.3, 2.1), c(0.0, -1.0, 1.3)), 55, 18),
+      (401.0, 405.0, 1.0, "PRUNE + PICK", "Drones pick ripe tomatoes while the arm prunes",
+       (c(0.0, -4.9, 2.4), c(0.0, -1.5, 1.3)), (c(0.0, -4.5, 2.25), c(0.0, -1.2, 1.3)), 55, 18),
+      # then zoom in behind the vine-care arm and follow its gripper from leaf to leaf
+      (405.0, 434.0, 1.0, "PRUNE + PICK", "Drones pick ripe tomatoes while the arm prunes",
+       (c(0.0, -4.5, 2.25), c(0.0, -1.2, 1.3)), (c(0.0, -4.5, 2.25), c(0.0, -1.2, 1.3)), 42, 18,
+       dict(track="care_rg2_base_link", zone="care", off=(-0.05, -1.25, 0.55), blend=0.18, fov0=55)),
   ]
 
 
@@ -303,11 +331,13 @@ def main() -> None:
       mujoco.mj_step(model, data)
     segs = clips[ci]
     seg = segs[si]
-    set_cam(cam, model, seg, u)
+    set_cam(cam, model, seg, u, data, t)
     ren.update_scene(data, camera=cam)
     im = post.grade(ren.render())
     dur = (seg[1] - seg[0]) / seg[2]
     fade = (1.0 if a.total > 0 else min(1.0, u * dur / 0.35, (1 - u) * dur / 0.25)) if a.mode == "render" and si < len(segs) - 1 else min(1.0, u * dur / 0.35 + (a.mode != "render"))
+    if si > 0 and segs[si - 1][3] == seg[3]:
+      fade = 1.0                 # same step continues in a new shot: keep the caption up
     num = seg[8] if len(seg) > 8 else STEP0 + si + 1
     im = post.caption(im, str(num), seg[3], seg[4], max(0.0, fade), step=num, nsteps=NSTEPS)
     if seg[2] != 1.0:
